@@ -5,6 +5,7 @@ import type { SocialLinks } from "@shared/types";
 import { useSite } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/defaults";
 import { cx, fmtDate, isExternal, safeHref } from "@/lib/format";
+import { logoSources } from "@/lib/logo";
 import { Badge, Wordmark } from "./Brand";
 import { ArrowRight, ArrowUpRight, Close, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
 import { SmartLink } from "./ui";
@@ -106,7 +107,7 @@ function TopStrip() {
   const inner = (
     <span className="flex items-center gap-3 py-2 pr-12 sm:gap-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/20">
-        <img src={strip.image || settings.logoUrl || "/brand/logo-badge.png"} alt="" className="h-full w-full object-cover" width={32} height={32} />
+        <img {...logoSources(strip.image || settings.logoUrl, 32)} alt="" className="h-full w-full object-cover" width={32} height={32} />
       </span>
       <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
         {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}.</span>
