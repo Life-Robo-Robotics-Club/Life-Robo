@@ -21,6 +21,7 @@ export default function Blog() {
           </>
         }
         intro="Build logs, event recaps and tutorials written by our members."
+        figure="terminal"
       />
       <section className="container-x pb-24 md:pb-32" aria-labelledby="posts-title">
         <h2 id="posts-title" className="sr-only">

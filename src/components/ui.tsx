@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { cx, isExternal, safeHref } from "@/lib/format";
 import { Instagram, Refresh } from "./icons";
+import { Figure, type FigureName } from "./Figure";
 
 /* ---------- Image with lazy loading, reserved aspect ratio and graceful fallback ---------- */
 
@@ -121,12 +122,15 @@ export function SectionHeader({
   intro,
   action,
   id,
+  figure,
 }: {
   eyebrow?: string;
   title: ReactNode;
   intro?: ReactNode;
   action?: ReactNode;
   id?: string;
+  /** A small Hairline figure beside the action, from md up. */
+  figure?: { name: FigureName; surface?: "canvas" | "ink" | "elev" };
 }) {
   return (
     <Block className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
@@ -135,7 +139,12 @@ export function SectionHeader({
         <h2 id={id} className="headline text-fg">{title}</h2>
         {intro && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{intro}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {(action || figure) && (
+        <div className="flex shrink-0 items-end gap-8">
+          {figure && <Figure name={figure.name} surface={figure.surface} width={150} className="hidden md:block" />}
+          {action}
+        </div>
+      )}
     </Block>
   );
 }
@@ -168,14 +177,18 @@ export function EmptyState({
   body,
   instagram,
   action,
+  figure = "drawer",
 }: {
   title: string;
   body?: ReactNode;
   instagram?: string;
   action?: ReactNode;
+  /** The Hairline figure drawn above the title; an empty drawer unless the page has a better one. */
+  figure?: FigureName;
 }) {
   return (
-    <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
+    <div className="card flex flex-col items-center gap-4 px-6 py-12 text-center">
+      <Figure name={figure} surface="elev" width={140} className="mb-1" />
       <p className="title text-fg">{title}</p>
       {body && <p className="max-w-md text-muted">{body}</p>}
       <div className="flex flex-wrap justify-center gap-3">
@@ -206,16 +219,32 @@ export function ErrorState({ error, onRetry, compact }: { error?: Error; onRetry
 
 /* ---------- Page hero (inner pages) ---------- */
 
-export function PageHero({ eyebrow, title, intro, children }: { eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode }) {
+export function PageHero({
+  eyebrow,
+  title,
+  intro,
+  children,
+  figure,
+  figureTone,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  intro?: ReactNode;
+  children?: ReactNode;
+  /** A Hairline figure for the page's subject, set right of the text on large screens only. */
+  figure?: FigureName;
+  figureTone?: "muted" | "accent" | "violet";
+}) {
   return (
     <header className="pb-14 pt-36 md:pb-20 md:pt-44">
-      <div className="container-x">
-        <Enter>
+      <div className="container-x lg:flex lg:items-end lg:justify-between lg:gap-12">
+        <Enter className="min-w-0">
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
           <h1 className="display max-w-5xl">{title}</h1>
           {intro && <p className="mt-6 max-w-2xl text-lg text-muted md:text-xl">{intro}</p>}
           {children}
         </Enter>
+        {figure && <Figure name={figure} tone={figureTone} width={300} className="hidden lg:block" />}
       </div>
     </header>
   );

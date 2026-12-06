@@ -44,6 +44,7 @@ export default function Projects() {
           </>
         }
         intro="From line followers to autonomous rovers: a look at what our members have designed, wired and coded."
+        figure="phone"
       />
       <section className="container-x pb-24 md:pb-32" aria-labelledby="projects-title">
         <h2 id="projects-title" className="sr-only">
@@ -80,6 +81,7 @@ export default function Projects() {
             {visible.length === 0 ? (
               <EmptyState
                 title={`No ${active} projects yet`}
+                figure="basket"
                 action={
                   <button type="button" className="btn btn-ghost" onClick={() => select(ALL)}>
                     Show all projects

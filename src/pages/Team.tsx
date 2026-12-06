@@ -134,6 +134,7 @@ export default function Team() {
           </>
         }
         intro="Mentors, leads and makers who keep the soldering irons warm and the ideas moving."
+        figure="hub"
       />
       <div className="container-x space-y-20 pb-24 md:space-y-28 md:pb-32">
         {loading ? (
@@ -141,7 +142,7 @@ export default function Team() {
         ) : error ? (
           <ErrorState error={error} onRetry={retry} />
         ) : groups.length === 0 ? (
-          <EmptyState title="Team announcement coming soon" body="We're putting together this year's team. Check back shortly." />
+          <EmptyState title="Team announcement coming soon" body="We're putting together this year's team. Check back shortly." figure="rail" />
         ) : (
           groups.map((g) => (
             <section key={g.key} aria-labelledby={`team-${g.key}`}>

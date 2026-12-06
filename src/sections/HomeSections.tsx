@@ -198,7 +198,7 @@ export function FeaturedProjects() {
   return (
     <section className="py-24 md:py-32" aria-labelledby="projects-title">
       <div className="container-x">
-        <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members" action={<MoreLink to="/projects">All projects</MoreLink>} />
+        <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members" figure={{ name: "phone" }} action={<MoreLink to="/projects">All projects</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.slice(0, 3).map((p) => (
             <Block key={p.id}>
@@ -220,7 +220,7 @@ export function EventsSection() {
   return (
     <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="events-title">
       <div className="container-x">
-        <SectionHeader id="events-title" eyebrow="Events" title="On the calendar" action={<MoreLink to="/events">All events</MoreLink>} />
+        <SectionHeader id="events-title" eyebrow="Events" title="On the calendar" figure={{ name: "keyboard", surface: "ink" }} action={<MoreLink to="/events">All events</MoreLink>} />
         {next ? (
           <Block>
             <Link to={`/events/${next.slug}`} className="card group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -246,6 +246,7 @@ export function EventsSection() {
             title="No upcoming events right now"
             body="New workshops and talks are announced on Instagram first, so follow us so you don't miss the next one."
             instagram={settings.socials.instagram}
+            figure="plot"
           />
         )}
         {upcoming.length > 1 && (
@@ -417,7 +418,7 @@ export function LatestPosts() {
   return (
     <section className="py-24 md:py-32" aria-labelledby="posts-title">
       <div className="container-x">
-        <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench" action={<MoreLink to="/blog">All posts</MoreLink>} />
+        <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench" figure={{ name: "terminal" }} action={<MoreLink to="/blog">All posts</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {posts.slice(0, 3).map((p) => (
             <Block key={p.id}><PostCard post={p} /></Block>

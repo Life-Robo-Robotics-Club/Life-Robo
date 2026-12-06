@@ -7,6 +7,7 @@ import { usePageMeta } from "@/lib/seo";
 import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Instagram, LinkedIn, Pin } from "@/components/icons";
 import { Block, CardSkeletons, EmptyState, Enter, ErrorState, Img, SmartLink } from "@/components/ui";
+import { Figure } from "@/components/Figure";
 import { ImageGrid } from "./_shared";
 
 const linkIcon = (label: string) => (/insta/i.test(label) ? Instagram : /linked/i.test(label) ? LinkedIn : ArrowUpRight);
@@ -71,6 +72,7 @@ export default function Vortex() {
       <header className="flex min-h-[88svh] items-center pb-16 pt-32 md:pt-40">
         <div className="container-x text-center">
           <Enter>
+            <Figure name="turntable" tone="violet" width={160} className="mx-auto mb-6" />
             <p className="eyebrow mb-6">{settings.shortName} presents</p>
             <h1 className="font-vortex vortex-word text-[clamp(3.5rem,17vw,13rem)] font-semibold leading-[0.9] tracking-[0.06em]">
               {name.toUpperCase()}
@@ -145,7 +147,7 @@ export default function Vortex() {
         ) : error ? (
           <ErrorState error={error} onRetry={retry} />
         ) : events.length === 0 ? (
-          <EmptyState title="First session announced soon" body={`Follow ${name} on Instagram and LinkedIn for the date.`} />
+          <EmptyState title="First session announced soon" body={`Follow ${name} on Instagram and LinkedIn for the date.`} figure="plot" />
         ) : (
           <ol className="space-y-5">
             {events.map((e) => (
