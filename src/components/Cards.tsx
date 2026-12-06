@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { ClubEvent, Post, Project } from "@shared/types";
-import { dateParts, fmtDate, fmtTime } from "@/lib/format";
+import { dateParts, fmtDate, fmtTime, partNo } from "@/lib/format";
 import { ArrowRight, Calendar, Pin } from "./icons";
 import { Img } from "./ui";
 
@@ -25,7 +25,8 @@ export function EventCard({ event, priority }: { event: ClubEvent; priority?: bo
         )}
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-[20px] font-medium leading-tight tracking-tight">{event.title}</h3>
+        <p className="part-no">{partNo("WS", event.id)}</p>
+        <h3 className="mt-2 text-[20px] font-medium leading-tight tracking-tight">{event.title}</h3>
         <p className="mt-2 line-clamp-3 text-[15px] text-muted">{event.summary}</p>
         <div className="mt-auto space-y-1 pt-5 text-[13px] text-dim">
           {event.venue && (
@@ -43,7 +44,10 @@ export function ProjectCard({ project }: { project: Project }) {
     <Link to={`/projects/${project.slug}`} className="card group flex h-full flex-col transition-colors hover:border-line-strong">
       <Img src={project.cover} alt={project.coverAlt || project.title} aspect="4/3" imgClassName="group-hover:scale-[1.04]" />
       <div className="flex flex-1 flex-col p-6">
-        {project.category && <p className="eyebrow">{project.category}</p>}
+        <p className="flex items-baseline gap-3">
+          <span className="part-no">{partNo("PRJ", project.id)}</span>
+          {project.category && <span className="text-[14px] text-muted">{project.category}</span>}
+        </p>
         <h3 className="mt-2 text-[20px] font-medium leading-tight tracking-tight">{project.title}</h3>
         <p className="mt-2 line-clamp-3 text-[15px] text-muted">{project.summary}</p>
         <span className="link mt-auto pt-5 text-[15px]">

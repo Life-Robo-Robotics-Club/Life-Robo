@@ -3,7 +3,7 @@ import type { ClubEvent, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { fmtDate, fmtTime } from "@/lib/format";
+import { fmtDate, fmtTime, partNo } from "@/lib/format";
 import { EventCard } from "@/components/Cards";
 import { ArrowRight, Calendar, Clock, Pin } from "@/components/icons";
 import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Reveal, SectionHeader, Skeleton } from "@/components/ui";
@@ -13,7 +13,10 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
     <Reveal>
       <article className="card grid md:grid-cols-2" aria-labelledby={`fe-${event.id}`}>
         <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
-          <p className="eyebrow">Featured event</p>
+          <p className="flex items-baseline gap-3">
+            <span className="eyebrow">Featured event</span>
+            <span className="part-no">{partNo("WS", event.id)}</span>
+          </p>
           <h3 id={`fe-${event.id}`} className="title">
             {event.title}
           </h3>

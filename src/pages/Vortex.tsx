@@ -4,14 +4,14 @@ import type { ClubEvent, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { fmtDate, fmtTime, safeHref } from "@/lib/format";
+import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Instagram, LinkedIn, Pin } from "@/components/icons";
 import { CardSkeletons, EmptyState, ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
 import { ImageGrid } from "./_shared";
 
 const linkIcon = (label: string) => (/insta/i.test(label) ? Instagram : /linked/i.test(label) ? LinkedIn : ArrowUpRight);
 
-function SessionRow({ event, index }: { event: ClubEvent; index: number }) {
+function SessionRow({ event }: { event: ClubEvent }) {
   const upcoming = event.status === "upcoming";
   return (
     <Link
@@ -25,19 +25,19 @@ function SessionRow({ event, index }: { event: ClubEvent; index: number }) {
         )}
       </div>
       <div className="flex flex-col p-6 sm:p-8 md:col-span-8">
-        <p className="font-vortex text-[13px] font-bold tracking-[0.3em] text-accent">WORKSHOP {String(index + 1).padStart(2, "0")}</p>
-        <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight md:text-[26px]">{event.title.replace(/^Vortex Workshop \d+:\s*/i, "")}</h3>
+        <p className="part-no">{partNo("WS", event.id)}</p>
+        <h3 className="mt-2 text-[22px] font-medium leading-tight tracking-tight md:text-[26px]">{event.title.replace(/^Vortex\s+/i, "")}</h3>
         {event.summary && <p className="mt-3 text-[15px] text-muted md:text-[17px]">{event.summary}</p>}
         <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-[14px] text-dim">
           <li className="flex items-center gap-2">
-            <Calendar size={15} /> {fmtDate(event.startsAt)}
+            <Calendar size={16} /> {fmtDate(event.startsAt)}
           </li>
           <li className="flex items-center gap-2">
-            <Clock size={15} /> {fmtTime(event.startsAt)} IST
+            <Clock size={16} /> {fmtTime(event.startsAt)} IST
           </li>
           {event.venue && (
             <li className="flex items-center gap-2">
-              <Pin size={15} /> {event.venue}
+              <Pin size={16} /> {event.venue}
             </li>
           )}
         </ul>
@@ -85,22 +85,19 @@ export default function Vortex() {
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               {next ? (
-                <Link to={`/events/${next.slug}`} className="btn btn-primary">
-                  Next: {fmtDate(next.startsAt)} <ArrowRight size={18} />
-                </Link>
+                <>
+                  <Link to={`/events/${next.slug}`} className="btn btn-primary">
+                    Next: {fmtDate(next.startsAt)} <ArrowRight size={18} />
+                  </Link>
+                  <a href="#sessions" className="btn btn-ghost">
+                    See the sessions
+                  </a>
+                </>
               ) : (
                 <a href="#sessions" className="btn btn-primary">
                   See the sessions <ArrowRight size={18} />
                 </a>
               )}
-              {links.map((l) => {
-                const Icon = linkIcon(l.label);
-                return (
-                  <SmartLink key={l.url} href={l.url} className="btn btn-ghost" ariaLabel={`${name} on ${l.label}`}>
-                    <Icon size={18} /> {l.label}
-                  </SmartLink>
-                );
-              })}
             </div>
             {events.length > 0 && (
               <dl className="mx-auto mt-14 grid max-w-xl grid-cols-3 gap-4 text-center">
@@ -153,7 +150,7 @@ export default function Vortex() {
           <ol className="space-y-5">
             {events.map((e, i) => (
               <Reveal as="li" key={e.id} delay={Math.min(i, 3) * 0.05}>
-                <SessionRow event={e} index={i} />
+                <SessionRow event={e} />
               </Reveal>
             ))}
           </ol>
@@ -172,7 +169,7 @@ export default function Vortex() {
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Reveal className="card p-8 text-center sm:p-14">
+        <Reveal className="card p-8 text-center sm:p-12">
           <div>
             <p className="eyebrow">Be in the next one</p>
             <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year, no experience needed</h2>
@@ -184,6 +181,20 @@ export default function Vortex() {
                 All events
               </Link>
             </div>
+            {links.length > 0 && (
+              <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
+                {links.map((l) => {
+                  const Icon = linkIcon(l.label);
+                  return (
+                    <li key={l.url}>
+                      <SmartLink href={l.url} className="link" ariaLabel={`${name} on ${l.label}`}>
+                        <Icon size={16} /> {l.label}
+                      </SmartLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </Reveal>
       </section>

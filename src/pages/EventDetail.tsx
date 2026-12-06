@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router";
 import type { ClubEvent, ItemResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
-import { fmtDate, fmtTime, safeHref } from "@/lib/format";
+import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Pin } from "@/components/icons";
 import { ShareButton } from "@/components/ShareButton";
 import { QrButton } from "@/components/QrButton";
@@ -54,10 +54,13 @@ export default function EventDetail() {
         <>
           <div className="mt-8 grid gap-10 md:grid-cols-12 md:gap-14">
             <Reveal className="md:col-span-5">
-              <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="rounded-[28px] border border-line" />
+              <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="rounded-[20px] border border-line" />
             </Reveal>
             <Reveal className="md:col-span-7" delay={0.08}>
-              <p className="eyebrow mb-4">{event.status === "upcoming" ? "Upcoming event" : "Past event"}</p>
+              <p className="mb-4 flex items-baseline gap-3">
+                <span className="eyebrow">{event.status === "upcoming" ? "Upcoming event" : "Past event"}</span>
+                <span className="part-no">{partNo("WS", event.id)}</span>
+              </p>
               <h1 className="headline">{event.title}</h1>
               <ul className="mt-8 space-y-3 text-[17px] text-muted">
                 <li className="flex items-center gap-3">

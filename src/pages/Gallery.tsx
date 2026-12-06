@@ -37,7 +37,7 @@ export default function Gallery() {
         {loading ? (
           <div role="status" aria-label="Loading" className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
             {SKELETON_ASPECTS.map((a, i) => (
-              <Skeleton key={i} className="break-inside-avoid !rounded-[24px]" style={{ aspectRatio: a }} />
+              <Skeleton key={i} className="break-inside-avoid !rounded-[20px]" style={{ aspectRatio: a }} />
             ))}
           </div>
         ) : error ? (
@@ -56,7 +56,7 @@ export default function Gallery() {
                   <button
                     type="button"
                     onClick={() => setOpen(i)}
-                    className="group relative block w-full overflow-hidden rounded-[24px] border border-line text-left"
+                    className="group relative block w-full overflow-hidden rounded-[20px] border border-line text-left"
                     aria-label={`Open photo: ${g.caption || g.alt || `${i + 1} of ${images.length}`}`}
                   >
                     <Img

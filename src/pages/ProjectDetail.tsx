@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router";
 import type { ItemResponse, Project } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
-import { safeHref } from "@/lib/format";
+import { partNo, safeHref } from "@/lib/format";
 import { ArrowUpRight } from "@/components/icons";
 import { ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
@@ -31,14 +31,17 @@ export default function ProjectDetail() {
       ) : (
         <>
           <Reveal className="mt-8 max-w-4xl">
-            {project.category && (
-              <Link
-                to={`/projects?category=${encodeURIComponent(project.category)}`}
-                className="eyebrow hover:text-fg hover:underline"
-              >
-                {project.category}
-              </Link>
-            )}
+            <p className="flex items-baseline gap-3">
+              <span className="part-no">{partNo("PRJ", project.id)}</span>
+              {project.category && (
+                <Link
+                  to={`/projects?category=${encodeURIComponent(project.category)}`}
+                  className="eyebrow hover:text-fg hover:underline"
+                >
+                  {project.category}
+                </Link>
+              )}
+            </p>
             <h1 className="headline mt-4">{project.title}</h1>
             {project.summary && <p className="mt-6 max-w-2xl text-lg text-muted md:text-xl">{project.summary}</p>}
             {tags.length > 0 && (
@@ -66,7 +69,7 @@ export default function ProjectDetail() {
               alt={project.coverAlt || project.title}
               aspect="16/9"
               priority
-              className="rounded-[28px] border border-line"
+              className="rounded-[20px] border border-line"
             />
           </Reveal>
           <Markdown source={project.body} className="prose-lr mx-auto mt-14 max-w-2xl md:mt-20" />

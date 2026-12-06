@@ -68,7 +68,7 @@ export function RoboBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_8px_24px_rgb(0_0_0/0.4)] light:shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[20px] border border-line p-5 shadow-[0_8px_24px_rgb(0_0_0/0.4)] light:shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
           >
             <div className="flex items-start justify-between gap-3">
               <p id="robo-fact-title" className="flex items-center gap-2 text-[14px] font-medium text-fg">

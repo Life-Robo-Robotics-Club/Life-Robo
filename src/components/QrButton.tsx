@@ -41,7 +41,7 @@ export function QrButton({ path, title, fileName, className }: { path: string; t
         aria-label={title}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
-        className="m-auto w-[calc(100vw-32px)] max-w-sm rounded-[28px] border border-line-strong bg-elev p-0 text-fg shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100vw-32px)] max-w-sm rounded-[20px] border border-line-strong bg-elev p-0 text-fg shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm"
       >
         {open && (
           <div className="flex flex-col items-center gap-4 p-6">

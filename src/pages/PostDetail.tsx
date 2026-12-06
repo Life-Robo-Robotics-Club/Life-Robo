@@ -12,7 +12,7 @@ function PostSkeleton() {
     <div role="status" aria-label="Loading" className="mx-auto mt-8 max-w-3xl space-y-5">
       <Skeleton className="h-4 w-40" />
       <Skeleton className="h-14 w-4/5" />
-      <Skeleton className="!rounded-[28px]" style={{ aspectRatio: "16/9" }} />
+      <Skeleton className="!rounded-[20px]" style={{ aspectRatio: "16/9" }} />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-2/3" />
@@ -50,7 +50,7 @@ export default function PostDetail() {
           </Reveal>
           {post.cover && (
             <Reveal className="mx-auto mt-12 max-w-5xl" delay={0.08}>
-              <Img src={post.cover} alt={post.coverAlt || post.title} aspect="16/9" priority className="rounded-[28px] border border-line" />
+              <Img src={post.cover} alt={post.coverAlt || post.title} aspect="16/9" priority className="rounded-[20px] border border-line" />
             </Reveal>
           )}
           <Markdown source={post.body} className="prose-lr mx-auto mt-14 max-w-2xl" />

@@ -4,9 +4,9 @@
 */
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useSite } from "@/lib/site";
-import { cx, fmtDate, fmtTime, noStop, safeHref } from "@/lib/format";
+import { cx, fmtDate, fmtTime, noStop, partNo, safeHref } from "@/lib/format";
 import { EventCard, PostCard, ProjectCard } from "@/components/Cards";
 import { EmptyState, Img, Reveal, SectionHeader, SmartLink } from "@/components/ui";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, Pin } from "@/components/icons";
@@ -93,7 +93,7 @@ export function Statement() {
         </Reveal>
         {settings.aboutImage && (
           <Reveal className="md:col-span-12" delay={0.1}>
-            <Img src={settings.aboutImage} alt="Life Robo members at a club session" aspect="21/9" className="rounded-[28px]" />
+            <Img src={settings.aboutImage} alt="Life Robo members at a club session" aspect="21/9" className="rounded-[20px]" />
           </Reveal>
         )}
       </div>
@@ -162,7 +162,7 @@ export function Tracks() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10" aria-hidden="true" />
                 </>
               )}
-              <span className="absolute right-7 top-6 font-mono text-[13px] text-dim">0{i + 1}</span>
+              <span className="part-no absolute right-7 top-6 md:right-9 md:top-8">{partNo("TRK", i + 1)}</span>
               <div className="relative">
                 <h3 className={cx("font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
@@ -175,11 +175,9 @@ export function Tracks() {
   );
 }
 
-/* ---------- Process: sticky left, scrolling steps right ---------- */
+/* ---------- Process: heading on the left, every step readable on the right ---------- */
 export function Process() {
   const { settings } = useSite();
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
   const steps = settings.process;
   if (!steps.length) return null;
   return (
@@ -189,27 +187,15 @@ export function Process() {
           <div className="md:sticky md:top-32">
             <p className="eyebrow">How it works</p>
             <h2 id="process-title" className="headline mt-4">From first spark to the arena</h2>
-            <div className="mt-10 hidden items-end gap-4 md:flex" aria-hidden="true">
-              <span className="text-[120px] font-semibold leading-none tracking-[-0.05em] text-fg tabular-nums">0{active + 1}</span>
-              <span className="mb-4 text-dim">/ 0{steps.length}</span>
-            </div>
-            <div className="mt-6 hidden h-px w-full bg-overlay/10 md:block" aria-hidden="true">
-              <motion.div className="h-full origin-left bg-accent" animate={{ scaleX: (active + 1) / steps.length }} transition={{ duration: reduce ? 0 : 0.5 }} />
-            </div>
           </div>
         </div>
-        <ol className="space-y-6 md:col-span-6 md:col-start-7 md:space-y-4">
+        <ol className="space-y-4 md:col-span-6 md:col-start-7">
           {steps.map((s, i) => (
-            <motion.li
-              key={i}
-              onViewportEnter={() => setActive(i)}
-              viewport={{ margin: "-45% 0px -45% 0px" }}
-              className={cx("card p-8 transition-[opacity,border-color] duration-500 md:p-10", active === i ? "border-line-strong opacity-100" : "md:opacity-40")}
-            >
-              <p className="font-mono text-[13px] text-accent">Step 0{i + 1}</p>
+            <li key={i} className="card p-6 md:p-8">
+              <p className="part-no">{partNo("STEP", i + 1)}</p>
               <h3 className="mt-3 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
-              <p className="mt-3 text-[17px] text-muted">{s.description}</p>
-            </motion.li>
+              <p className="mt-2 text-[17px] text-muted">{s.description}</p>
+            </li>
           ))}
         </ol>
       </div>
@@ -253,7 +239,10 @@ export function EventsSection() {
             <Link to={`/events/${next.slug}`} className="card group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
               <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" imgClassName="group-hover:scale-[1.03]" />
               <div className="flex flex-col justify-center p-8 md:p-14">
-                <span className="w-fit rounded-full bg-accent-strong px-3 py-1 text-[12px] font-medium text-white">Next up</span>
+                <p className="flex items-baseline gap-3">
+                  <span className="eyebrow">Next up</span>
+                  <span className="part-no">{partNo("WS", next.id)}</span>
+                </p>
                 <h3 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">{next.title}</h3>
                 <p className="mt-4 text-[17px] text-muted md:text-[19px]">{next.summary}</p>
                 <dl className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
@@ -359,7 +348,7 @@ export function Highlights() {
           {items.map((g, i) => (
             <li key={g.id} className="w-[84vw] shrink-0 snap-start sm:w-[560px] lg:w-[680px]" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
               <Link to="/gallery" className="group block">
-                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[24px]" imgClassName="group-hover:scale-[1.03]" />
+                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[20px]" imgClassName="group-hover:scale-[1.03]" />
                 {g.caption && <p className="mt-3 text-[14px] text-muted">{g.caption}</p>}
               </Link>
             </li>
