@@ -50,7 +50,7 @@ export function QrButton({ path, title, fileName, className }: { path: string; t
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-fg"
+                className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-overlay/10 hover:text-fg"
                 aria-label="Close"
               >
                 <Close size={18} />

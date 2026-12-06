@@ -162,7 +162,7 @@ export function Tracks() {
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
                   <Img src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]} alt="" className="!absolute inset-0 opacity-40" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" aria-hidden="true" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10" aria-hidden="true" />
                 </>
               )}
               <span className="absolute right-7 top-6 font-mono text-[13px] text-dim">0{i + 1}</span>
@@ -196,7 +196,7 @@ export function Process() {
               <span className="text-[120px] font-semibold leading-none tracking-[-0.05em] text-gradient tabular-nums">0{active + 1}</span>
               <span className="mb-4 text-dim">/ 0{steps.length}</span>
             </div>
-            <div className="mt-6 hidden h-px w-full bg-white/10 md:block" aria-hidden="true">
+            <div className="mt-6 hidden h-px w-full bg-overlay/10 md:block" aria-hidden="true">
               <motion.div className="h-full origin-left bg-accent" animate={{ scaleX: (active + 1) / steps.length }} transition={{ duration: reduce ? 0 : 0.5 }} />
             </div>
           </div>
@@ -338,10 +338,10 @@ export function Highlights() {
           action={
             <div className="flex items-center gap-4">
               <div className="hidden gap-2 md:flex">
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-fg hover:bg-white/[0.14] disabled:opacity-30" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous photo">
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous photo">
                   <ChevronLeft size={20} />
                 </button>
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-fg hover:bg-white/[0.14] disabled:opacity-30" onClick={() => go(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label="Next photo">
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label="Next photo">
                   <ChevronRight size={20} />
                 </button>
               </div>
@@ -377,7 +377,7 @@ export function Highlights() {
               aria-selected={i === active}
               aria-label={`Show photo ${i + 1}`}
               onClick={() => go(i)}
-              className={cx("h-2 rounded-full transition-all duration-300", i === active ? "w-7 bg-fg" : "w-2 bg-white/25 hover:bg-white/45")}
+              className={cx("h-2 rounded-full transition-all duration-300", i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 hover:bg-overlay/45")}
             />
           ))}
         </div>
@@ -410,7 +410,7 @@ export function TeamPreview() {
                 <Img src={m.photo} alt={m.name} aspect="1/1" className="mx-auto w-full max-w-[200px] rounded-full" />
               ) : (
                 <div
-                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-[radial-gradient(circle_at_30%_25%,rgb(41_151_255/0.35),rgb(139_92_246/0.15)_55%,#141416)] text-[clamp(1.5rem,4vw,2.5rem)] font-semibold tracking-tight text-fg/90"
+                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-[radial-gradient(circle_at_30%_25%,rgb(41_151_255/0.35),rgb(139_92_246/0.15)_55%,var(--color-elev))] text-[clamp(1.5rem,4vw,2.5rem)] font-semibold tracking-tight text-fg/90"
                   role="img"
                   aria-label={m.name}
                 >

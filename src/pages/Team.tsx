@@ -45,7 +45,7 @@ function Avatar({ member }: { member: TeamMember }) {
   return (
     <div
       className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-line"
-      style={{ background: "radial-gradient(120% 120% at 30% 20%, rgb(41 151 255 / 0.35), rgb(139 92 246 / 0.22) 45%, #141416 80%)" }}
+      style={{ background: "radial-gradient(120% 120% at 30% 20%, rgb(41 151 255 / 0.35), rgb(139 92 246 / 0.22) 45%, var(--color-elev) 80%)" }}
       role="img"
       aria-label={member.name}
     >
@@ -77,7 +77,7 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
               <SmartLink
                 href={href}
                 ariaLabel={`${member.name} on ${label}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-muted transition-colors hover:bg-white/[0.12] hover:text-fg"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.06] text-muted transition-colors hover:bg-overlay/[0.12] hover:text-fg"
               >
                 <Icon size={18} />
               </SmartLink>

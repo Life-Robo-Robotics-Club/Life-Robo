@@ -14,7 +14,7 @@ export function Badge({ src, size = 36, className }: { src?: string; size?: numb
       aria-hidden="true"
       decoding="async"
       onError={() => setErr(true)}
-      className={cx("shrink-0 rounded-full object-cover ring-1 ring-white/10", className)}
+      className={cx("shrink-0 rounded-full object-cover ring-1 ring-overlay/10", className)}
       style={{ width: size, height: size }}
     />
   );

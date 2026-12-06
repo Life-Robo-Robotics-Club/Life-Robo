@@ -49,7 +49,7 @@ function ProgressBar({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-2 text-[13px] text-muted">
       <Spinner size={14} />
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-overlay/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
         <div className="h-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
       </div>
       <span className="w-10 text-right tabular-nums">{pct}%</span>

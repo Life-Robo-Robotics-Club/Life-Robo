@@ -18,12 +18,12 @@ const adminModules = import.meta.glob<Mod>("./admin/AdminApp.tsx");
 const ErrorPage = lazy(() => import("@/pages/ErrorPage"));
 function RootError() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <ErrorPage />
     </Suspense>
   );
 }
-const Blank = () => <div className="min-h-screen bg-black" aria-busy="true" />;
+const Blank = () => <div className="min-h-screen bg-canvas" aria-busy="true" />;
 
 const isAdmin = window.location.pathname.startsWith("/admin");
 if (!isAdmin) void preloadSite(); // start fetching before React mounts

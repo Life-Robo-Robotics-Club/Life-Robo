@@ -65,7 +65,7 @@ export function RoboBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_20px_60px_rgb(0_0_0/0.6)]"
+            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_20px_60px_rgb(0_0_0/0.6)] light:shadow-[0_20px_60px_rgb(0_0_0/0.15)]"
           >
             <div className="flex items-start justify-between gap-3">
               <p id="robo-fact-title" className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-warn">
@@ -74,7 +74,7 @@ export function RoboBubble() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-fg"
+                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-overlay/10 hover:text-fg"
                 aria-label="Close"
               >
                 <Close size={16} />

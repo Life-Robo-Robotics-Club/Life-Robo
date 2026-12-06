@@ -121,7 +121,7 @@ export default function EventDetail() {
                   .filter((r) => safeHref(r.url))
                   .map((r) => (
                     <li key={r.url}>
-                      <SmartLink href={r.url} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:bg-white/[0.04]">
+                      <SmartLink href={r.url} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:bg-overlay/[0.04]">
                         <span className="min-w-0">
                           <span className="block truncate text-[17px] font-semibold">{r.label}</span>
                           <span className="text-[13px] uppercase tracking-wide text-dim">{fileKind(r.url)}</span>
