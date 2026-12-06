@@ -59,10 +59,12 @@ export function StatsMarquee() {
           ))}
         </div>
       )}
+      {/* Decorative repeat of the track titles (listed in full in Tracks), so hidden from assistive tech.
+          fg/50 is ~5:1 on ink: AA even at the 20px mobile size, where the text no longer counts as large. */}
       <div className={cx("mask-fade-x overflow-hidden py-6", settings.stats.length > 0 && "border-t border-line")} aria-hidden="true">
         <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
           {[...words, ...words, ...words, ...words].map((w, i) => (
-            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/25">
+            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/50">
               {w} <span className="text-accent/60">✦</span>
             </span>
           ))}
