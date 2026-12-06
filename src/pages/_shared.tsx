@@ -35,7 +35,7 @@ export function DetailSkeleton({ aspect = "4/5" }: { aspect?: string }) {
   return (
     <div role="status" aria-label="Loading" className="mt-8 grid gap-10 md:grid-cols-12 md:gap-14">
       <div className="md:col-span-5">
-        <Skeleton className="!rounded-[28px]" style={{ aspectRatio: aspect }} />
+        <Skeleton className="!rounded-[20px]" style={{ aspectRatio: aspect }} />
       </div>
       <div className="space-y-5 md:col-span-7">
         <Skeleton className="h-4 w-32" />
@@ -80,7 +80,7 @@ export function ImageGrid({ images, title }: { images: string[]; title: string }
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="block h-auto w-full [aspect-ratio:auto_4/3] transition-transform duration-500 group-hover:scale-[1.03]"
+                className="block h-auto w-full [aspect-ratio:auto_4/3]"
               />
             </button>
           </li>

@@ -168,11 +168,11 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
                 aria-invalid={missing ? true : undefined}
               >
                 <legend className="sr-only">Question {i + 1}</legend>
-                <p className="text-[13px] font-medium uppercase tracking-wide text-dim">
+                <p className="text-[13px] font-medium text-dim">
                   Question {i + 1} of {quiz.questions.length}
                 </p>
                 <p className="mt-2 whitespace-pre-line text-[19px] font-semibold leading-snug">{q.q}</p>
-                <div className="mt-5 grid gap-2.5">
+                <div className="mt-5 grid gap-3">
                   {q.options.map((opt, j) => {
                     const checked = answers[i] === j;
                     return (
@@ -272,7 +272,7 @@ function Result({ quiz, answers, result, slug }: { quiz: PublicQuiz; answers: nu
                   {i + 1}. {q.q}
                 </span>
               </p>
-              <ul className="mt-3 space-y-1.5 pl-9 text-[15px]">
+              <ul className="mt-3 space-y-2 pl-9 text-[15px]">
                 {q.options.map((opt, j) => (
                   <li
                     key={j}

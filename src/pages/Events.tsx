@@ -3,30 +3,30 @@ import type { ClubEvent, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { fmtDate, fmtTime } from "@/lib/format";
+import { fmtDate, fmtTime, partNo } from "@/lib/format";
 import { EventCard } from "@/components/Cards";
 import { ArrowRight, Calendar, Clock, Pin } from "@/components/icons";
-import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Block, SectionHeader, Skeleton } from "@/components/ui";
 
 function FeaturedEvent({ event }: { event: ClubEvent }) {
   return (
-    <Reveal>
+    <Block>
       <article className="card grid md:grid-cols-2" aria-labelledby={`fe-${event.id}`}>
         <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-[13px] font-medium text-accent">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            Featured event
-          </span>
+          <p className="flex items-baseline gap-3">
+            <span className="eyebrow">Featured event</span>
+            <span className="part-no">{partNo("WS", event.id)}</span>
+          </p>
           <h3 id={`fe-${event.id}`} className="title">
             {event.title}
           </h3>
           <ul className="space-y-2 text-[15px] text-muted">
             <li className="flex items-center gap-3">
-              <Calendar size={18} className="shrink-0 text-accent" />
+              <Calendar size={16} className="shrink-0 text-dim" />
               <span>{fmtDate(event.startsAt, { weekday: "long" })}</span>
             </li>
             <li className="flex items-center gap-3">
-              <Clock size={18} className="shrink-0 text-accent" />
+              <Clock size={16} className="shrink-0 text-dim" />
               <span>
                 {fmtTime(event.startsAt)}
                 {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""}
@@ -34,7 +34,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
             </li>
             {event.venue && (
               <li className="flex items-center gap-3">
-                <Pin size={18} className="shrink-0 text-accent" />
+                <Pin size={16} className="shrink-0 text-dim" />
                 <span>{event.venue}</span>
               </li>
             )}
@@ -51,7 +51,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
           <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="h-full" />
         </div>
       </article>
-    </Reveal>
+    </Block>
   );
 }
 
@@ -80,7 +80,7 @@ function Upcoming() {
 
   return (
     <section className="container-x pb-20 md:pb-28" aria-labelledby="upcoming-title">
-      <SectionHeader eyebrow="Featured / Upcoming" title="What's next." id="upcoming-title" />
+      <SectionHeader eyebrow="Upcoming" title="What's next" id="upcoming-title" />
       {loading ? (
         <FeaturedSkeleton />
       ) : error ? (
@@ -96,10 +96,10 @@ function Upcoming() {
           <FeaturedEvent event={featured} />
           {rest.length > 0 && (
             <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((e, i) => (
-                <Reveal as="li" key={e.id} delay={Math.min(i, 5) * 0.06}>
+              {rest.map((e) => (
+                <Block as="li" key={e.id}>
                   <EventCard event={e} />
-                </Reveal>
+                </Block>
               ))}
             </ul>
           )}
@@ -115,7 +115,7 @@ function Past() {
   return (
     <section className="border-t border-line bg-ink py-20 md:py-28" aria-labelledby="past-title">
       <div className="container-x">
-        <SectionHeader eyebrow="Archive" title="Past events." intro="Workshops, competitions and build nights we've run so far." id="past-title" />
+        <SectionHeader eyebrow="Archive" title="Past events" intro="Workshops, competitions and build nights we've run so far." id="past-title" />
         {loading ? (
           <CardSkeletons count={6} aspect="4/5" />
         ) : error ? (
@@ -124,10 +124,10 @@ function Past() {
           <EmptyState title="No past events yet" body="Once our first events wrap up, you'll find them here." />
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((e, i) => (
-              <Reveal as="li" key={e.id} delay={Math.min(i % 3, 2) * 0.06}>
+            {items.map((e) => (
+              <Block as="li" key={e.id}>
                 <EventCard event={e} />
-              </Reveal>
+              </Block>
             ))}
           </ul>
         )}
@@ -144,7 +144,7 @@ export default function Events() {
         eyebrow="Events"
         title={
           <>
-            Build. Compete. <span className="text-gradient">Repeat.</span>
+            Build, compete, repeat
           </>
         }
         intro="Hands-on workshops, robotics competitions and build nights, open to every student at FoET."

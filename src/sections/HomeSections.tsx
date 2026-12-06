@@ -4,11 +4,11 @@
 */
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useSite } from "@/lib/site";
-import { cx, fmtDate, fmtTime, safeHref } from "@/lib/format";
+import { cx, fmtDate, fmtTime, noStop, partNo, safeHref } from "@/lib/format";
 import { EventCard, PostCard, ProjectCard } from "@/components/Cards";
-import { EmptyState, Img, Reveal, SectionHeader, SmartLink } from "@/components/ui";
+import { EmptyState, Img, Block, SectionHeader, SmartLink } from "@/components/ui";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, Pin } from "@/components/icons";
 
 const MoreLink = ({ to, children }: { to: string; children: string }) => (
@@ -25,10 +25,10 @@ export function AlertCard() {
   const href = safeHref(a.linkUrl);
   return (
     <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Announcement">
-      <Reveal className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Block className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">
-          <p className="eyebrow !text-accent">Announcement</p>
+          <p className="eyebrow">Announcement</p>
           <p className="title mt-3">{a.message}</p>
           {href && (
             <SmartLink href={href} className="btn btn-primary mt-6">
@@ -36,40 +36,25 @@ export function AlertCard() {
             </SmartLink>
           )}
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }
 
-/* ---------- Stats + marquee ---------- */
-export function StatsMarquee() {
+/* ---------- Stats: four quiet figures (the looping marquee only repeated the track names shown below) ---------- */
+export function Stats() {
   const { settings } = useSite();
-  const words = settings.tracks.length
-    ? settings.tracks.map((t) => t.title)
-    : ["Robot building", "Embedded systems", "Coding & automation", "Competitions", "Mentorship"];
+  if (!settings.stats.length) return null;
   return (
     <section aria-label="Club at a glance" className="border-y border-line bg-ink">
-      {settings.stats.length > 0 && (
-        <div className="container-x grid grid-cols-2 gap-y-10 py-14 md:grid-cols-4 md:py-16">
-          {settings.stats.map((s, i) => (
-            <Reveal key={i} delay={i * 0.08} className="text-center md:text-left">
-              <p className="text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-gradient">{s.value}</p>
-              <p className="mt-2 text-[15px] text-muted">{s.label}</p>
-            </Reveal>
-          ))}
-        </div>
-      )}
-      {/* Decorative repeat of the track titles (listed in full in Tracks), so hidden from assistive tech.
-          fg/50 is ~5:1 on ink: AA even at the 20px mobile size, where the text no longer counts as large. */}
-      <div className={cx("mask-fade-x overflow-hidden py-6", settings.stats.length > 0 && "border-t border-line")} aria-hidden="true">
-        <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
-          {[...words, ...words, ...words, ...words].map((w, i) => (
-            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/50">
-              {w} <span className="text-accent/60">✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <dl className="container-x grid grid-cols-2 gap-x-4 gap-y-8 py-12 md:grid-cols-4 md:py-16">
+        {settings.stats.map((s, i) => (
+          <div key={i} className="flex flex-col-reverse">
+            <dt className="mt-2 text-[15px] text-muted">{s.label}</dt>
+            <dd className="text-[clamp(2rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em] tabular-nums text-fg">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -78,25 +63,23 @@ export function StatsMarquee() {
 export function Statement() {
   const { settings } = useSite();
   return (
-    <section id="about" className="scroll-mt-20 py-24 md:py-36" aria-labelledby="about-title">
+    <section id="about" className="scroll-mt-20 py-24 md:py-32" aria-labelledby="about-title">
       <div className="container-x grid gap-12 md:grid-cols-12">
-        <Reveal className="md:col-span-7">
+        <Block className="md:col-span-7">
           <p className="eyebrow">About Life Robo</p>
-          <h2 id="about-title" className="mt-5 text-[clamp(2.5rem,6.5vw,5.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
-            {settings.tagline.split(/(?<=.)s+/).map((part, i) => (
-              <span key={i} className={cx("block", i === 1 && "text-gradient")}>{part}</span>
-            ))}
+          <h2 id="about-title" className="mt-4 text-balance text-[clamp(2.5rem,6vw,5rem)] font-medium leading-[1] tracking-[-0.03em]">
+            {noStop(settings.tagline)}
           </h2>
           <span className="mt-8 block h-1 w-16 rounded-full bg-accent" aria-hidden="true" />
-        </Reveal>
-        <Reveal className="md:col-span-5 md:pt-14" delay={0.12}>
-          <p className="text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-snug tracking-tight text-fg">{settings.aboutHeading}</p>
+        </Block>
+        <Block className="md:col-span-5 md:pt-14">
+          <p className="text-[clamp(1.25rem,2vw,1.5rem)] font-medium leading-snug tracking-tight text-fg">{noStop(settings.aboutHeading)}</p>
           {settings.aboutBody && <p className="mt-5 whitespace-pre-line text-[17px] leading-relaxed text-muted md:text-[19px]">{settings.aboutBody}</p>}
-        </Reveal>
+        </Block>
         {settings.aboutImage && (
-          <Reveal className="md:col-span-12" delay={0.1}>
-            <Img src={settings.aboutImage} alt="Life Robo members at a club session" aspect="21/9" className="rounded-[28px]" />
-          </Reveal>
+          <Block className="md:col-span-12">
+            <Img src={settings.aboutImage} alt="Life Robo members at a club session" aspect="21/9" className="rounded-[20px]" />
+          </Block>
         )}
       </div>
     </section>
@@ -108,28 +91,25 @@ export function VisionCard() {
   const { settings } = useSite();
   if (!settings.vision && !settings.mission) return null;
   return (
-    <section className="pb-24 md:pb-36" aria-labelledby="vision-title">
+    <section className="pb-24 md:pb-32" aria-labelledby="vision-title">
       <div className="container-x">
-        <Reveal className="relative overflow-hidden rounded-[32px] border border-line-strong p-8 sm:p-12 md:p-16">
-          <div className="absolute inset-0 bg-[linear-gradient(125deg,#0b2a6b_0%,#162457_45%,#4a0f24_100%)]" aria-hidden="true" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgb(255_255_255/0.12),transparent_45%)]" aria-hidden="true" />
-          <div className="glass absolute inset-0 !bg-white/[0.02]" aria-hidden="true" />
-          <div className="relative grid gap-10 md:grid-cols-2 md:gap-16">
+        <Block className="card p-8 sm:p-12 md:p-16">
+          <div className="grid gap-10 md:grid-cols-2 md:gap-16">
             {settings.vision && (
               <div>
-                <p className="eyebrow !text-white/70">Our vision</p>
-                <h2 id="vision-title" className="mt-4 text-[clamp(1.6rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">{settings.vision}</h2>
+                <p className="eyebrow">Our vision</p>
+                <h2 id="vision-title" className="mt-4 text-[clamp(1.6rem,3vw,2.5rem)] font-medium leading-[1.1] tracking-[-0.02em] text-fg">{noStop(settings.vision)}</h2>
               </div>
             )}
             {settings.mission && (
               <div className={cx(!settings.vision && "md:col-span-2")}>
-                <p className="eyebrow !text-white/70">Our mission</p>
+                <p className="eyebrow">Our mission</p>
                 {!settings.vision && <h2 id="vision-title" className="sr-only">Our mission</h2>}
-                <p className="mt-4 text-[17px] leading-relaxed text-white/80 md:text-[19px]">{settings.mission}</p>
+                <p className="mt-4 text-[17px] leading-relaxed text-muted md:text-[19px]">{settings.mission}</p>
               </div>
             )}
           </div>
-        </Reveal>
+        </Block>
       </div>
     </section>
   );
@@ -144,6 +124,8 @@ const bentoSpans = [
   "md:col-span-3",
   "md:col-span-2",
 ];
+// The club has four tracks: one large card, two beside it, and the last across the full row, so no gap is left.
+const spanFor = (i: number, count: number) => (count === 4 && i === 3 ? "md:col-span-6" : bentoSpans[i % bentoSpans.length]);
 // Club photos used behind each "What we do" card when a track has no image of its own.
 const TRACK_PHOTOS = [
   "/photos/social/ig-vortex-2026-10-03-13.webp",
@@ -155,24 +137,24 @@ export function Tracks() {
   const { settings } = useSite();
   if (!settings.tracks.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="tracks-title">
+    <section className="py-24 md:py-32" aria-labelledby="tracks-title">
       <div className="container-x">
-        <SectionHeader id="tracks-title" eyebrow="What we do" title={<>Learn it. Build it. <span className="text-gradient">Ship it.</span></>} />
+        <SectionHeader id="tracks-title" eyebrow="What we do" title="Learn it, build it, ship it" />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
           {settings.tracks.map((t, i) => (
-            <Reveal key={i} delay={i * 0.06} className={cx("card relative flex flex-col justify-end p-7 md:p-9", bentoSpans[i % bentoSpans.length])}>
+            <Block key={i} className={cx("card relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length))}>
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
                   <Img src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]} alt="" className="!absolute inset-0 opacity-40" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10" aria-hidden="true" />
                 </>
               )}
-              <span className="absolute right-7 top-6 font-mono text-[13px] text-dim">0{i + 1}</span>
               <div className="relative">
-                <h3 className={cx("font-semibold tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
+                <p className="part-no">{partNo("TRK", i + 1)}</p>
+                <h3 className={cx("mt-2 font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
               </div>
-            </Reveal>
+            </Block>
           ))}
         </div>
       </div>
@@ -180,41 +162,27 @@ export function Tracks() {
   );
 }
 
-/* ---------- Process: sticky left, scrolling steps right ---------- */
+/* ---------- Process: heading on the left, every step readable on the right ---------- */
 export function Process() {
   const { settings } = useSite();
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
   const steps = settings.process;
   if (!steps.length) return null;
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="process-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="process-title">
       <div className="container-x grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
           <div className="md:sticky md:top-32">
             <p className="eyebrow">How it works</p>
-            <h2 id="process-title" className="headline mt-4">From first spark to the arena.</h2>
-            <div className="mt-10 hidden items-end gap-4 md:flex" aria-hidden="true">
-              <span className="text-[120px] font-semibold leading-none tracking-[-0.05em] text-gradient tabular-nums">0{active + 1}</span>
-              <span className="mb-4 text-dim">/ 0{steps.length}</span>
-            </div>
-            <div className="mt-6 hidden h-px w-full bg-overlay/10 md:block" aria-hidden="true">
-              <motion.div className="h-full origin-left bg-accent" animate={{ scaleX: (active + 1) / steps.length }} transition={{ duration: reduce ? 0 : 0.5 }} />
-            </div>
+            <h2 id="process-title" className="headline mt-4">From first spark to the arena</h2>
           </div>
         </div>
-        <ol className="space-y-6 md:col-span-6 md:col-start-7 md:space-y-[20vh] md:py-[8vh]">
+        <ol className="space-y-4 md:col-span-6 md:col-start-7">
           {steps.map((s, i) => (
-            <motion.li
-              key={i}
-              onViewportEnter={() => setActive(i)}
-              viewport={{ margin: "-45% 0px -45% 0px" }}
-              className={cx("card p-8 transition-[opacity,border-color] duration-500 md:p-10", active === i ? "border-line-strong opacity-100" : "md:opacity-40")}
-            >
-              <p className="font-mono text-[13px] text-accent">Step 0{i + 1}</p>
-              <h3 className="mt-3 text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-tight tracking-tight">{s.title}</h3>
-              <p className="mt-3 text-[17px] text-muted">{s.description}</p>
-            </motion.li>
+            <li key={i} className="card p-6 md:p-8">
+              <p className="part-no">{partNo("STEP", i + 1)}</p>
+              <h3 className="mt-3 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
+              <p className="mt-2 text-[17px] text-muted">{s.description}</p>
+            </li>
           ))}
         </ol>
       </div>
@@ -228,14 +196,14 @@ export function FeaturedProjects() {
   const items = data?.featuredProjects ?? [];
   if (!items.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="projects-title">
+    <section className="py-24 md:py-32" aria-labelledby="projects-title">
       <div className="container-x">
-        <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members." action={<MoreLink to="/projects">All projects</MoreLink>} />
+        <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members" action={<MoreLink to="/projects">All projects</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.slice(0, 3).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08}>
+          {items.slice(0, 3).map((p) => (
+            <Block key={p.id}>
               <ProjectCard project={p} />
-            </Reveal>
+            </Block>
           ))}
         </div>
       </div>
@@ -250,16 +218,19 @@ export function EventsSection() {
   const past = (data?.featuredEvents ?? []).filter((e) => e.status === "past").slice(0, 3);
   const next = upcoming[0];
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="events-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="events-title">
       <div className="container-x">
-        <SectionHeader id="events-title" eyebrow="Events" title="On the calendar." action={<MoreLink to="/events">All events</MoreLink>} />
+        <SectionHeader id="events-title" eyebrow="Events" title="On the calendar" action={<MoreLink to="/events">All events</MoreLink>} />
         {next ? (
-          <Reveal>
+          <Block>
             <Link to={`/events/${next.slug}`} className="card group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-              <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" imgClassName="group-hover:scale-[1.03]" />
+              <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" />
               <div className="flex flex-col justify-center p-8 md:p-14">
-                <span className="w-fit rounded-full bg-accent-strong px-3 py-1 text-[12px] font-medium text-white">Next up</span>
-                <h3 className="mt-5 text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{next.title}</h3>
+                <p className="flex items-baseline gap-3">
+                  <span className="eyebrow">Next up</span>
+                  <span className="part-no">{partNo("WS", next.id)}</span>
+                </p>
+                <h3 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">{next.title}</h3>
                 <p className="mt-4 text-[17px] text-muted md:text-[19px]">{next.summary}</p>
                 <dl className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
                   <div className="flex items-center gap-2 text-fg/85"><Calendar size={16} /><dt className="sr-only">Date</dt><dd>{fmtDate(next.startsAt, { weekday: "short" })}</dd></div>
@@ -269,7 +240,7 @@ export function EventsSection() {
                 <span className="link mt-8 text-[17px]">Event details <ArrowRight size={16} /></span>
               </div>
             </Link>
-          </Reveal>
+          </Block>
         ) : (
           <EmptyState
             title="No upcoming events right now"
@@ -279,17 +250,17 @@ export function EventsSection() {
         )}
         {upcoming.length > 1 && (
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.slice(1, 4).map((e, i) => (
-              <Reveal key={e.id} delay={i * 0.08}><EventCard event={e} /></Reveal>
+            {upcoming.slice(1, 4).map((e) => (
+              <Block key={e.id}><EventCard event={e} /></Block>
             ))}
           </div>
         )}
         {past.length > 0 && (
           <>
-            <h3 className="mb-6 mt-20 text-[24px] font-semibold tracking-tight">Recently</h3>
+            <h3 className="mb-6 mt-20 text-[24px] font-medium tracking-tight">Recently</h3>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {past.map((e, i) => (
-                <Reveal key={e.id} delay={i * 0.08}><EventCard event={e} /></Reveal>
+              {past.map((e) => (
+                <Block key={e.id}><EventCard event={e} /></Block>
               ))}
             </div>
           </>
@@ -331,12 +302,12 @@ export function Highlights() {
 
   if (!items.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="highlights-title" aria-roledescription="carousel">
+    <section className="py-24 md:py-32" aria-labelledby="highlights-title" aria-roledescription="carousel">
       <div className="container-x">
         <SectionHeader
           id="highlights-title"
           eyebrow="Highlights gallery"
-          title="Moments from the lab."
+          title="Moments from the lab"
           action={
             <div className="flex items-center gap-4">
               <div className="hidden gap-2 md:flex">
@@ -352,7 +323,7 @@ export function Highlights() {
           }
         />
       </div>
-      <Reveal>
+      <Block>
         <ul
           ref={track}
           onScroll={onScroll}
@@ -364,7 +335,7 @@ export function Highlights() {
           {items.map((g, i) => (
             <li key={g.id} className="w-[84vw] shrink-0 snap-start sm:w-[560px] lg:w-[680px]" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
               <Link to="/gallery" className="group block">
-                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[24px]" imgClassName="group-hover:scale-[1.03]" />
+                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[20px]" />
                 {g.caption && <p className="mt-3 text-[14px] text-muted">{g.caption}</p>}
               </Link>
             </li>
@@ -385,14 +356,14 @@ export function Highlights() {
               <span
                 aria-hidden="true"
                 className={cx(
-                  "h-2 rounded-full transition-[width,background-color] duration-300",
-                  i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 group-hover:bg-overlay/45",
+                  "h-2 w-2 rounded-full transition-colors duration-150",
+                  i === active ? "bg-fg" : "bg-overlay/25 group-hover:bg-overlay/45",
                 )}
               />
             </button>
           ))}
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }
@@ -400,7 +371,7 @@ export function Highlights() {
 /* ---------- Team preview ---------- */
 const initials = (name: string) =>
   name
-    .split(/s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
@@ -411,26 +382,26 @@ export function TeamPreview() {
   const team = (data?.team ?? []).slice(0, 8);
   if (!team.length) return null;
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="team-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="team-title">
       <div className="container-x">
-        <SectionHeader id="team-title" eyebrow="The team" title="The people behind the bots." action={<MoreLink to="/team">Meet everyone</MoreLink>} />
+        <SectionHeader id="team-title" eyebrow="The team" title="The people behind the bots" action={<MoreLink to="/team">Meet everyone</MoreLink>} />
         <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-          {team.map((m, i) => (
-            <Reveal as="li" key={m.id} delay={(i % 4) * 0.06} className="text-center">
+          {team.map((m) => (
+            <Block as="li" key={m.id} className="text-center">
               {m.photo ? (
                 <Img src={m.photo} alt={m.name} aspect="1/1" className="mx-auto w-full max-w-[200px] rounded-full" />
               ) : (
                 <div
-                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-[radial-gradient(circle_at_30%_25%,rgb(41_151_255/0.35),rgb(139_92_246/0.15)_55%,var(--color-elev))] text-[clamp(1.5rem,4vw,2.5rem)] font-semibold tracking-tight text-fg/90"
+                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-elev-2 text-[clamp(1.5rem,4vw,2.5rem)] font-medium tracking-tight text-muted"
                   role="img"
                   aria-label={m.name}
                 >
                   {initials(m.name)}
                 </div>
               )}
-              <p className="mt-4 text-[17px] font-semibold tracking-tight">{m.name}</p>
+              <p className="mt-4 text-[17px] font-medium">{m.name}</p>
               <p className="text-[14px] text-muted">{m.role}</p>
-            </Reveal>
+            </Block>
           ))}
         </ul>
       </div>
@@ -444,12 +415,12 @@ export function LatestPosts() {
   const posts = data?.latestPosts ?? [];
   if (!posts.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="posts-title">
+    <section className="py-24 md:py-32" aria-labelledby="posts-title">
       <div className="container-x">
-        <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench." action={<MoreLink to="/blog">All posts</MoreLink>} />
+        <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench" action={<MoreLink to="/blog">All posts</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.slice(0, 3).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08}><PostCard post={p} /></Reveal>
+          {posts.slice(0, 3).map((p) => (
+            <Block key={p.id}><PostCard post={p} /></Block>
           ))}
         </div>
       </div>
@@ -461,17 +432,11 @@ export function LatestPosts() {
 export function JoinCta() {
   const { settings } = useSite();
   return (
-    <section className="relative overflow-hidden border-t border-line py-28 md:py-44" aria-labelledby="join-title">
-      <div className="tech-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]" aria-hidden="true" />
-      <div
-        className="absolute left-1/2 top-1/2 h-[500px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(closest-side, rgb(41 151 255 / 0.35), rgb(139 92 246 / 0.2), transparent)" }}
-        aria-hidden="true"
-      />
-      <Reveal className="container-x relative text-center">
-        <p className="eyebrow">{settings.tagline}</p>
-        <h2 id="join-title" className="display mx-auto mt-5 max-w-4xl">
-          {settings.joinHeading}
+    <section className="border-t border-line py-24 md:py-32" aria-labelledby="join-title">
+      <Block className="container-x text-center">
+        <p className="eyebrow">{noStop(settings.tagline)}</p>
+        <h2 id="join-title" className="display mx-auto mt-4 max-w-4xl">
+          {noStop(settings.joinHeading)}
         </h2>
         {settings.joinBody && <p className="mx-auto mt-6 max-w-xl text-lg text-muted md:text-xl">{settings.joinBody}</p>}
         <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -480,7 +445,7 @@ export function JoinCta() {
           </Link>
           <a href="#contact" className="btn btn-secondary">Talk to us</a>
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }

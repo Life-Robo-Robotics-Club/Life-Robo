@@ -4,10 +4,10 @@ import { NON_JOINABLE_GROUPS, type SignupInput } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { cx } from "@/lib/format";
+import { cx, noStop } from "@/lib/format";
 import { Socials } from "@/components/Layout";
 import { ArrowRight, Check } from "@/components/icons";
-import { EmptyState, PageHero, Reveal } from "@/components/ui";
+import { EmptyState, PageHero, Block } from "@/components/ui";
 import { QrButton } from "@/components/QrButton";
 import { ShareButton } from "@/components/ShareButton";
 import { EMPTY_STUDENT, STUDENT_FIELDS, studentPayload, validateStudent, type StudentField, type StudentValues } from "@/lib/student";
@@ -82,7 +82,7 @@ function Success({ name }: { name: string }) {
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15 text-success">
         <Check size={30} />
       </div>
-      <h2 className="title mt-6">You're on the list{first ? `, ${first}` : ""}!</h2>
+      <h2 className="title mt-6">You're on the list{first ? `, ${first}` : ""}</h2>
       <p className="mx-auto mt-4 max-w-md text-muted">Thanks for signing up. Here's what happens next:</p>
       <ol className="mx-auto mt-8 max-w-md space-y-4 text-left">
         {[
@@ -91,7 +91,7 @@ function Success({ name }: { name: string }) {
           "Pick a track and start building with a team.",
         ].map((s, i) => (
           <li key={i} className="flex gap-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[14px] font-semibold text-accent">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-overlay/[0.08] text-[14px] font-medium tabular-nums text-fg">
               {i + 1}
             </span>
             <span className="text-[15px] text-muted">{s}</span>
@@ -161,7 +161,7 @@ export default function Join() {
     try {
       await api<{ ok: true }>("/api/signup", { method: "POST", body: JSON.stringify(body) });
       setStatus("success");
-      setMessage("Sign-up received. Welcome to Life Robo!");
+      setMessage("Sign-up received. Welcome to Life Robo.");
     } catch (err) {
       setStatus("idle");
       if (err instanceof ApiError && err.status === 400 && err.issues?.length) {
@@ -203,16 +203,16 @@ export default function Join() {
 
   return (
     <>
-      <PageHero eyebrow="Membership" title={settings.joinHeading || "Join Life Robo"} intro={settings.joinBody || undefined} />
+      <PageHero eyebrow="Membership" title={noStop(settings.joinHeading) || "Join Life Robo"} intro={settings.joinBody || undefined} />
       <section className="container-x pb-24 md:pb-32" aria-label="Sign-up">
         <div className="mx-auto max-w-2xl">
           <p role="status" aria-live="polite" className={cx(message && status !== "success" ? "mb-6 rounded-2xl border border-line bg-elev px-5 py-4 text-[15px] text-fg" : "sr-only")}>
             {message}
           </p>
           {status === "success" ? (
-            <Reveal>
+            <Block>
               <Success name={values.name} />
-            </Reveal>
+            </Block>
           ) : isClosed ? (
             <EmptyState
               title="Sign-ups are closed right now"
@@ -225,7 +225,7 @@ export default function Join() {
               }
             />
           ) : (
-            <Reveal>
+            <Block>
               <form ref={formRef} onSubmit={onSubmit} noValidate className="card space-y-6 p-6 sm:p-10" aria-busy={submitting}>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <FormField id={id("name")} label="Full name" error={errors.name}>
@@ -292,7 +292,7 @@ export default function Join() {
                 </div>
               </form>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <span className="text-[14px] text-dim">Bring a friend:</span>
+                <span className="text-[14px] text-dim">Bring a friend</span>
                 <ShareButton
                   title="Join Life Robo"
                   text="Join Life Robo, the robotics club at FoET, University of Lucknow."
@@ -301,7 +301,7 @@ export default function Join() {
                 />
                 <QrButton path="/join" title="Join Life Robo" fileName="life-robo-join" className="btn-sm" />
               </div>
-            </Reveal>
+            </Block>
           )}
         </div>
       </section>

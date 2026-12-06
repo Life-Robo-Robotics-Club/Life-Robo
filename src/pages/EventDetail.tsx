@@ -2,11 +2,11 @@ import { Link, useParams } from "react-router";
 import type { ClubEvent, ItemResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
-import { fmtDate, fmtTime, safeHref } from "@/lib/format";
+import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Pin } from "@/components/icons";
 import { ShareButton } from "@/components/ShareButton";
 import { QrButton } from "@/components/QrButton";
-import { ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, ImageGrid, Markdown, is404 } from "./_shared";
 import { RegisterForm } from "./_RegisterForm";
@@ -53,22 +53,25 @@ export default function EventDetail() {
       ) : (
         <>
           <div className="mt-8 grid gap-10 md:grid-cols-12 md:gap-14">
-            <Reveal className="md:col-span-5">
-              <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="rounded-[28px] border border-line" />
-            </Reveal>
-            <Reveal className="md:col-span-7" delay={0.08}>
-              <p className="eyebrow mb-4">{event.status === "upcoming" ? "Upcoming event" : "Past event"}</p>
+            <Block className="md:col-span-5">
+              <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="rounded-[20px] border border-line" />
+            </Block>
+            <Block className="md:col-span-7">
+              <p className="mb-4 flex items-baseline gap-3">
+                <span className="eyebrow">{event.status === "upcoming" ? "Upcoming event" : "Past event"}</span>
+                <span className="part-no">{partNo("WS", event.id)}</span>
+              </p>
               <h1 className="headline">{event.title}</h1>
               <ul className="mt-8 space-y-3 text-[17px] text-muted">
                 <li className="flex items-center gap-3">
-                  <Calendar size={20} className="shrink-0 text-accent" />
+                  <Calendar size={18} className="shrink-0 text-dim" />
                   <span>
                     {fmtDate(event.startsAt, { weekday: "long" })}
                     {event.endsAt && fmtDate(event.endsAt) !== fmtDate(event.startsAt) ? ` – ${fmtDate(event.endsAt)}` : ""}
                   </span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Clock size={20} className="shrink-0 text-accent" />
+                  <Clock size={18} className="shrink-0 text-dim" />
                   <span>
                     {fmtTime(event.startsAt)}
                     {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""} IST
@@ -76,7 +79,7 @@ export default function EventDetail() {
                 </li>
                 {event.venue && (
                   <li className="flex items-center gap-3">
-                    <Pin size={20} className="shrink-0 text-accent" />
+                    <Pin size={18} className="shrink-0 text-dim" />
                     <span>{event.venue}</span>
                   </li>
                 )}
@@ -85,7 +88,7 @@ export default function EventDetail() {
               {event.quizOpen && (
                 <div className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-[19px] font-semibold">Workshop quiz</p>
+                    <p className="text-[19px] font-medium">Workshop quiz</p>
                     <p className="mt-1 text-[15px] text-muted">Attended the session? Take the quiz, see your score and download your badge.</p>
                   </div>
                   <Link to={`/events/${event.slug}/quiz`} className="btn btn-primary shrink-0">
@@ -108,7 +111,7 @@ export default function EventDetail() {
                 </div>
               )}
               <Markdown source={event.body} className="prose-lr mt-10 max-w-2xl" />
-            </Reveal>
+            </Block>
           </div>
 
           {event.resources?.some((r) => safeHref(r.url)) && (
@@ -124,7 +127,7 @@ export default function EventDetail() {
                       <SmartLink href={r.url} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:bg-overlay/[0.04]">
                         <span className="min-w-0">
                           <span className="block truncate text-[17px] font-semibold">{r.label}</span>
-                          <span className="text-[13px] uppercase tracking-wide text-dim">{fileKind(r.url)}</span>
+                          <span className="font-mono text-[12px] text-dim">{fileKind(r.url)}</span>
                         </span>
                         <ArrowUpRight size={18} className="shrink-0 text-accent" />
                       </SmartLink>

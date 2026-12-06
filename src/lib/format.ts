@@ -17,7 +17,7 @@ export function fmtTime(iso: string | null | undefined) {
 export function dateParts(iso: string) {
   const d = new Date(iso);
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: tz, ...o }).format(d);
-  return { day: f({ day: "2-digit" }), month: f({ month: "short" }).toUpperCase(), year: f({ year: "numeric" }) };
+  return { day: f({ day: "numeric" }), month: f({ month: "short" }), year: f({ year: "numeric" }) };
 }
 
 export function isExternal(href: string) {
@@ -36,4 +36,18 @@ export function safeHref(href: string | null | undefined): string | null {
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
+}
+
+/** Headlines, labels and buttons end without a full stop or exclamation mark (CMS text included). */
+export function noStop(text: string | null | undefined) {
+  return (text ?? "").trim().replace(/(?<!\.)[.!]+$/, "");
+}
+
+/**
+ * Schematic part numbers, the site's signature detail: like reference designators on a
+ * circuit board. Events and workshops are WS, projects PRJ, How it works steps STEP, tracks TRK.
+ * Built from stable ids (or list position for steps and tracks), so a part keeps its number everywhere.
+ */
+export function partNo(prefix: "WS" | "PRJ" | "STEP" | "TRK", n: number) {
+  return `${prefix}-${String(n).padStart(2, "0")}`;
 }

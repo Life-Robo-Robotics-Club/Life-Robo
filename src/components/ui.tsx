@@ -43,7 +43,7 @@ export function Img({ src, alt, className, imgClassName, aspect, priority, sizes
           onLoad={() => setLoadedSrc(src)}
           onError={() => setFailedSrc(src)}
           className={cx(
-            "absolute inset-0 h-full w-full transition-[opacity,transform] duration-700 ease-[var(--ease-apple)]",
+            "absolute inset-0 h-full w-full transition-opacity duration-300 ease-[var(--ease-apple)]",
             fit === "cover" ? "object-cover" : "object-contain",
             loaded ? "opacity-100" : "opacity-0",
             imgClassName,
@@ -54,33 +54,31 @@ export function Img({ src, alt, className, imgClassName, aspect, priority, sizes
   );
 }
 
-/* ---------- Scroll reveal ---------- */
+/* ---------- Layout blocks and the one page entrance ---------- */
 
-export function Reveal({
-  children,
-  delay = 0,
-  className,
-  y = 28,
-  as = "div",
-}: {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-  y?: number;
-  as?: "div" | "li" | "section" | "article";
-}) {
+type BlockTag = "div" | "li" | "section" | "article";
+
+/** Plain layout wrapper. Sections no longer fly in on scroll; content is simply there. */
+export function Block({ children, className, as: Tag = "div" }: { children: ReactNode; className?: string; as?: BlockTag }) {
+  return <Tag className={className}>{children}</Tag>;
+}
+
+/**
+ * The single entrance on a page: a short fade and 8px rise for its main header, on load (not on
+ * scroll). Skipped entirely when the visitor prefers reduced motion.
+ */
+export function Enter({ children, className }: { children: ReactNode; className?: string }) {
   const reduce = useReducedMotion();
-  const M = motion[as];
+  if (reduce) return <div className={className}>{children}</div>;
   return (
-    <M
+    <motion.div
       className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
-      whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: reduce ? 0.2 : 0.8, delay, ease: [0.28, 0.11, 0.32, 1] }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </M>
+    </motion.div>
   );
 }
 
@@ -131,14 +129,14 @@ export function SectionHeader({
   id?: string;
 }) {
   return (
-    <Reveal className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
+    <Block className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
         {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
         <h2 id={id} className="headline text-fg">{title}</h2>
         {intro && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{intro}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
-    </Reveal>
+    </Block>
   );
 }
 
@@ -210,20 +208,14 @@ export function ErrorState({ error, onRetry, compact }: { error?: Error; onRetry
 
 export function PageHero({ eyebrow, title, intro, children }: { eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="relative overflow-hidden pb-14 pt-36 md:pb-20 md:pt-44">
-      <div className="tech-grid mask-fade-b pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-[120px]"
-        style={{ background: "radial-gradient(closest-side, rgb(41 151 255 / 0.45), rgb(139 92 246 / 0.15), transparent)" }}
-        aria-hidden="true"
-      />
-      <div className="container-x relative">
-        <Reveal>
+    <header className="pb-14 pt-36 md:pb-20 md:pt-44">
+      <div className="container-x">
+        <Enter>
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
           <h1 className="display max-w-5xl">{title}</h1>
           {intro && <p className="mt-6 max-w-2xl text-lg text-muted md:text-xl">{intro}</p>}
           {children}
-        </Reveal>
+        </Enter>
       </div>
     </header>
   );

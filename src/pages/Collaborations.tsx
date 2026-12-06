@@ -4,7 +4,7 @@ import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
 import { safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Instagram, LinkedIn } from "@/components/icons";
-import { PageHero, Reveal, SectionHeader, SmartLink } from "@/components/ui";
+import { PageHero, Block, SectionHeader, SmartLink } from "@/components/ui";
 
 function LogoTile({ src, alt, className = "h-28 w-28 sm:h-32 sm:w-32" }: { src: string; alt: string; className?: string }) {
   return (
@@ -80,10 +80,10 @@ export default function Collaborations() {
             Our partners
           </h2>
           <ul className="grid gap-5 md:grid-cols-2">
-            {partners.map((p, i) => (
-              <Reveal as="li" key={p.id} delay={i * 0.06}>
+            {partners.map((p) => (
+              <Block as="li" key={p.id}>
                 <PartnerCard partner={p} />
-              </Reveal>
+              </Block>
             ))}
           </ul>
         </section>
@@ -91,14 +91,14 @@ export default function Collaborations() {
 
       {settings.collabGoals.length > 0 && (
         <section className="container-x pb-20 md:pb-28" aria-labelledby="goals-title">
-          <SectionHeader id="goals-title" eyebrow="Why we partner" title="Room to learn, and room to grow." />
+          <SectionHeader id="goals-title" eyebrow="Why we partner" title="Room to learn, and room to grow" />
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {settings.collabGoals.map((g, i) => (
-              <Reveal as="li" key={i} delay={i * 0.05} className="card p-6">
-                <span className="text-[13px] font-semibold tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 text-[19px] font-semibold leading-snug tracking-tight">{g.title}</h3>
+              <Block as="li" key={i} className="card p-6">
+                <span className="text-[14px] tabular-nums text-dim">{i + 1}</span>
+                <h3 className="mt-3 text-[19px] font-medium leading-snug tracking-tight">{g.title}</h3>
                 <p className="mt-2 text-[15px] text-muted">{g.description}</p>
-              </Reveal>
+              </Block>
             ))}
           </ol>
         </section>
@@ -106,28 +106,28 @@ export default function Collaborations() {
 
       {settings.seriesName && (
         <section className="container-x pb-20 md:pb-28">
-          <Reveal>
+          <Block>
             <Link
               to="/vortex"
               className="card flex flex-col gap-6 p-8 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:justify-between sm:p-12"
             >
               <div>
                 <p className="eyebrow mb-2">Our workshop series</p>
-                <p className="font-vortex vortex-word text-[clamp(2.5rem,8vw,4.5rem)] font-black leading-none tracking-[0.06em]">
+                <p className="font-vortex vortex-word text-[clamp(2.5rem,8vw,4.5rem)] font-semibold leading-none tracking-[0.06em]">
                   {settings.seriesName.toUpperCase()}
                 </p>
-                {settings.seriesTagline && <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-muted">{settings.seriesTagline}</p>}
+                {settings.seriesTagline && <p className="mt-3 text-[15px] text-muted">{settings.seriesTagline}</p>}
               </div>
               <span className="btn btn-ghost shrink-0">
                 See every session <ArrowRight size={18} />
               </span>
             </Link>
-          </Reveal>
+          </Block>
         </section>
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Reveal className="card flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+        <Block className="card flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
             <h2 className="title">Want to work with us?</h2>
             <p className="mt-3 text-muted">
@@ -143,7 +143,7 @@ export default function Collaborations() {
               Join the club
             </Link>
           </div>
-        </Reveal>
+        </Block>
       </section>
     </>
   );

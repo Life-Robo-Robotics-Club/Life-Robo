@@ -4,7 +4,7 @@ import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { cx, safeHref } from "@/lib/format";
 import { GitHub, Instagram, LinkedIn } from "@/components/icons";
-import { EmptyState, ErrorState, Img, PageHero, Reveal, Skeleton, SmartLink } from "@/components/ui";
+import { EmptyState, ErrorState, Img, PageHero, Block, Skeleton, SmartLink } from "@/components/ui";
 
 const ORDER = [
   "faculty",
@@ -44,12 +44,11 @@ function Avatar({ member }: { member: TeamMember }) {
   }
   return (
     <div
-      className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-line"
-      style={{ background: "radial-gradient(120% 120% at 30% 20%, rgb(41 151 255 / 0.35), rgb(139 92 246 / 0.22) 45%, var(--color-elev) 80%)" }}
+      className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-line bg-elev-2"
       role="img"
       aria-label={member.name}
     >
-      <span className="text-[clamp(2rem,6vw,3rem)] font-semibold tracking-tight text-fg/90" aria-hidden="true">
+      <span className="text-[clamp(2rem,6vw,3rem)] font-medium tracking-tight text-muted" aria-hidden="true">
         {initials(member.name)}
       </span>
     </div>
@@ -67,9 +66,9 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
       <div className={compact ? "w-24 sm:w-28" : "w-36 sm:w-40"}>
         <Avatar member={member} />
       </div>
-      <h3 className={cx("font-semibold leading-tight tracking-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
-      {member.role && <p className={cx("mt-1 font-medium text-accent", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
-      {member.bio && <p className={cx("line-clamp-4 text-muted", compact ? "mt-1.5 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
+      <h3 className={cx("font-medium leading-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
+      {member.role && <p className={cx("mt-1 text-muted", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
+      {member.bio && <p className={cx("line-clamp-4 text-dim", compact ? "mt-2 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
       {socials.length > 0 && (
         <ul className={cx("mt-auto flex gap-2", compact ? "pt-4" : "pt-6")}>
           {socials.map(({ href, label, Icon }) => (
@@ -131,7 +130,7 @@ export default function Team() {
         eyebrow="The people"
         title={
           <>
-            Meet the <span className="text-gradient">Team.</span>
+            Meet the team
           </>
         }
         intro="Mentors, leads and makers who keep the soldering irons warm and the ideas moving."
@@ -146,16 +145,16 @@ export default function Team() {
         ) : (
           groups.map((g) => (
             <section key={g.key} aria-labelledby={`team-${g.key}`}>
-              <Reveal>
+              <Block>
                 <h2 id={`team-${g.key}`} className="title mb-8 md:mb-10">
                   {g.title}
                 </h2>
-              </Reveal>
+              </Block>
               <ul className={cx("grid", g.compact ? "grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4" : "gap-5 sm:grid-cols-2 lg:grid-cols-3")}>
-                {g.members.map((m, i) => (
-                  <Reveal as="li" key={m.id} delay={Math.min(i % 3, 2) * 0.06}>
+                {g.members.map((m) => (
+                  <Block as="li" key={m.id}>
                     <MemberCard member={m} compact={g.compact} />
-                  </Reveal>
+                  </Block>
                 ))}
               </ul>
             </section>
