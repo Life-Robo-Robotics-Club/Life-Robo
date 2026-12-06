@@ -34,7 +34,7 @@ export function Hero() {
           <img
             src={settings.heroImage}
             alt=""
-            className="h-full w-full object-cover object-[50%_40%] dark:brightness-[0.8]"
+            className="h-full w-full object-cover object-[50%_0%] dark:brightness-[0.8]"
             fetchPriority="high"
             decoding="async"
           />
@@ -47,8 +47,8 @@ export function Hero() {
       <div className="container-x relative grid gap-6 pb-[min(48svh,420px)] pt-28 md:pt-36 lg:grid-cols-12 lg:items-end lg:gap-x-12 lg:pb-[min(44svh,440px)]">
         <h1 id="hero-title" className="lg:col-span-7">
           <motion.span
-            className="wordmark-gradient block w-fit font-semibold leading-[0.9]"
-            style={{ fontSize: "clamp(3.5rem, 11vw, 8rem)", letterSpacing: "0.02em" }}
+            className="wordmark-gradient block w-fit whitespace-nowrap font-semibold leading-[0.9]"
+            style={{ fontSize: "clamp(3.5rem, 8vw, 7rem)", letterSpacing: "0.02em" }}
             {...enter(0)}
           >
             {settings.shortName.toUpperCase()}

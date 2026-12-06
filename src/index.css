@@ -355,9 +355,9 @@
   background: linear-gradient(
     180deg,
     var(--color-canvas) 0%,
-    color-mix(in srgb, var(--color-canvas) 90%, transparent) 40%,
-    color-mix(in srgb, var(--color-canvas) 40%, transparent) 52%,
-    transparent 62%,
+    color-mix(in srgb, var(--color-canvas) 90%, transparent) 46%,
+    color-mix(in srgb, var(--color-canvas) 40%, transparent) 58%,
+    transparent 68%,
     transparent 86%,
     var(--color-canvas) 100%
   );

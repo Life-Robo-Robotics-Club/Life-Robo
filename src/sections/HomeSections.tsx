@@ -124,6 +124,8 @@ const bentoSpans = [
   "md:col-span-3",
   "md:col-span-2",
 ];
+// The club has four tracks: one large card, two beside it, and the last across the full row, so no gap is left.
+const spanFor = (i: number, count: number) => (count === 4 && i === 3 ? "md:col-span-6" : bentoSpans[i % bentoSpans.length]);
 // Club photos used behind each "What we do" card when a track has no image of its own.
 const TRACK_PHOTOS = [
   "/photos/social/ig-vortex-2026-10-03-13.webp",
@@ -140,16 +142,16 @@ export function Tracks() {
         <SectionHeader id="tracks-title" eyebrow="What we do" title="Learn it, build it, ship it" />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
           {settings.tracks.map((t, i) => (
-            <Block key={i} className={cx("card relative flex flex-col justify-end p-7 md:p-9", bentoSpans[i % bentoSpans.length])}>
+            <Block key={i} className={cx("card relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length))}>
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
                   <Img src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]} alt="" className="!absolute inset-0 opacity-40" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10" aria-hidden="true" />
                 </>
               )}
-              <span className="part-no absolute right-7 top-6 md:right-9 md:top-8">{partNo("TRK", i + 1)}</span>
               <div className="relative">
-                <h3 className={cx("font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
+                <p className="part-no">{partNo("TRK", i + 1)}</p>
+                <h3 className={cx("mt-2 font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
               </div>
             </Block>
