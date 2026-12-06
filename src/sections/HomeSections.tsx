@@ -370,8 +370,9 @@ export function Highlights() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex justify-center gap-2" role="tablist" aria-label="Choose photo">
+        <div className="mt-8 flex justify-center gap-1" role="tablist" aria-label="Choose photo">
           {items.map((g, i) => (
+            // 24px tap target around a small visual dot (WCAG 2.5.8).
             <button
               key={g.id}
               type="button"
@@ -379,8 +380,16 @@ export function Highlights() {
               aria-selected={i === active}
               aria-label={`Show photo ${i + 1}`}
               onClick={() => go(i)}
-              className={cx("h-2 rounded-full transition-all duration-300", i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 hover:bg-overlay/45")}
-            />
+              className="group flex h-6 min-w-6 items-center justify-center"
+            >
+              <span
+                aria-hidden="true"
+                className={cx(
+                  "h-2 rounded-full transition-[width,background-color] duration-300",
+                  i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 group-hover:bg-overlay/45",
+                )}
+              />
+            </button>
           ))}
         </div>
       </Reveal>
