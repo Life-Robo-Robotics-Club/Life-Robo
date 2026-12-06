@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { Alert, ClubEvent, GalleryImage, Signup, TeamMember } from "@shared/types";
 import { fmtDate } from "@/lib/format";
 import { ArrowRight, Plus } from "@/components/icons";
+import { useAccess } from "./access";
 import { useAdminData } from "./hooks";
 import { AlertStrip } from "./AlertPreview";
 import { PageHeader } from "./ui";
@@ -25,11 +26,14 @@ function Stat({ label, value, sub, to, loading }: { label: string; value: ReactN
 }
 
 export default function Dashboard() {
-  const events = useAdminData<L<ClubEvent>>("/api/admin/events");
-  const signups = useAdminData<L<Signup>>("/api/admin/signups");
-  const team = useAdminData<L<TeamMember>>("/api/admin/team");
-  const gallery = useAdminData<L<GalleryImage>>("/api/admin/gallery");
-  const alerts = useAdminData<L<Alert>>("/api/admin/alerts");
+  // Each role sees only the numbers, cards and shortcuts for the sections it can open.
+  const { can, me } = useAccess();
+  const events = useAdminData<L<ClubEvent>>(can("events") ? "/api/admin/events" : null);
+  const signups = useAdminData<L<Signup>>(can("signups") ? "/api/admin/signups" : null);
+  const team = useAdminData<L<TeamMember>>(can("team") ? "/api/admin/team" : null);
+  const gallery = useAdminData<L<GalleryImage>>(can("gallery") ? "/api/admin/gallery" : null);
+  const alerts = useAdminData<L<Alert>>(can("alerts") ? "/api/admin/alerts" : null);
+  const stats = [can("events"), can("signups"), can("team"), can("gallery")].filter(Boolean).length;
 
   const ev = events.data?.items ?? [];
   const upcoming = ev.filter((e) => e.status === "upcoming");
@@ -46,24 +50,35 @@ export default function Dashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle="Welcome back. Here's what's on the Life Robo site."
+        subtitle={`Signed in as ${me?.role.name ?? "admin"}. Here's what you can work on.`}
         actions={
           <>
-            <Link to="/admin/events/new" className="btn btn-primary btn-sm">
-              <Plus size={16} /> New event
-            </Link>
-            <Link to="/admin/alerts" className="btn btn-ghost btn-sm">
-              Edit alert banner
-            </Link>
+            {can("events") && (
+              <Link to="/admin/events/new" className="btn btn-primary btn-sm">
+                <Plus size={16} /> New event
+              </Link>
+            )}
+            {!can("events") && can("blog") && (
+              <Link to="/admin/blog/new" className="btn btn-primary btn-sm">
+                <Plus size={16} /> New blog post
+              </Link>
+            )}
+            {can("alerts") && (
+              <Link to="/admin/alerts" className="btn btn-ghost btn-sm">
+                Edit alert banner
+              </Link>
+            )}
           </>
         }
       />
       {failed && (
-        <p role="alert" className="mb-4 rounded-xl bg-danger/10 px-4 py-3 text-[14px] text-[#ff6961]">
+        <p role="alert" className="mb-4 rounded-xl bg-danger/10 px-4 py-3 text-[14px] text-danger-fg">
           Some numbers couldn't be loaded. Refresh to try again.
         </p>
       )}
+      {stats > 0 && (
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {can("events") && (
         <Stat
           label="Upcoming events"
           value={upcoming.length}
@@ -71,7 +86,9 @@ export default function Dashboard() {
           to="/admin/events"
           loading={events.loading && !events.data}
         />
-        <Stat label="Signups" value={su.length} sub={`${recent} in the last 7 days`} to="/admin/signups" loading={signups.loading && !signups.data} />
+        )}
+        {can("signups") && <Stat label="Signups" value={su.length} sub={`${recent} in the last 7 days`} to="/admin/signups" loading={signups.loading && !signups.data} />}
+        {can("team") && (
         <Stat
           label="Team"
           value={tm.length}
@@ -79,6 +96,8 @@ export default function Dashboard() {
           to="/admin/team"
           loading={team.loading && !team.data}
         />
+        )}
+        {can("gallery") && (
         <Stat
           label="Gallery"
           value={gl.length}
@@ -86,9 +105,13 @@ export default function Dashboard() {
           to="/admin/gallery"
           loading={gallery.loading && !gallery.data}
         />
+        )}
       </div>
+      )}
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {(can("alerts") || can("events")) && (
+      <div className={stats > 0 ? "mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-6 lg:grid-cols-2"}>
+        {can("alerts") && (
         <section className="rounded-2xl border border-line bg-elev p-4 sm:p-5" aria-labelledby="dash-alert">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="dash-alert" className="text-[15px] font-semibold">
@@ -103,9 +126,11 @@ export default function Dashboard() {
           ) : live ? (
             <AlertStrip message={live.message} linkLabel={live.linkLabel} linkUrl={live.linkUrl} image={live.image} tone={live.tone} />
           ) : (
-            <p className="text-[14px] text-muted">No alert is live — the site shows the default “Join” strip while sign-ups are open.</p>
+            <p className="text-[14px] text-muted">No alert is live, so the site shows the default “Join” strip while sign-ups are open.</p>
           )}
         </section>
+        )}
+        {can("events") && (
         <section className="rounded-2xl border border-line bg-elev p-4 sm:p-5" aria-labelledby="dash-next">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="dash-next" className="text-[15px] font-semibold">
@@ -118,7 +143,7 @@ export default function Dashboard() {
           {events.loading && !events.data ? (
             <div className="skeleton h-12 w-full" />
           ) : nextEvent ? (
-            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-white/[0.04]">
+            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-overlay/[0.04]">
               <p className="text-[16px] font-medium">{nextEvent.title}</p>
               <p className="text-[14px] text-muted">
                 {fmtDate(nextEvent.startsAt, { weekday: "short" })}
@@ -129,27 +154,36 @@ export default function Dashboard() {
           ) : (
             <p className="text-[14px] text-muted">
               Nothing scheduled.{" "}
-              <Link to="/admin/events/new" className="text-accent hover:underline">
+              <Link to="/admin/events/new" className="text-accent underline underline-offset-2">
                 Create an event
               </Link>
             </p>
           )}
         </section>
+        )}
       </div>
+      )}
 
       <section className="mt-8" aria-labelledby="dash-quick">
         <h2 id="dash-quick" className="mb-2 px-1 text-[15px] font-semibold">
           Quick actions
         </h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { to: "/admin/events/new", label: "New event" },
-            { to: "/admin/alerts", label: "Edit alert banner" },
-            { to: "/admin/gallery", label: "Upload gallery photos" },
-            { to: "/admin/blog/new", label: "Write a blog post" },
-            { to: "/admin/content", label: "Edit home page content" },
-            { to: "/admin/signups", label: "Export signups" },
-          ].map((a) => (
+          {(
+            [
+              { to: "/admin/events/new", label: "New event", section: "events" },
+              { to: "/admin/alerts", label: "Edit alert banner", section: "alerts" },
+              { to: "/admin/gallery", label: "Upload gallery photos", section: "gallery" },
+              { to: "/admin/attendance", label: "Take attendance", section: "attendance" },
+              { to: "/admin/blog/new", label: "Write a blog post", section: "blog" },
+              { to: "/admin/media", label: "Open the media library", section: "media" },
+              { to: "/admin/content", label: "Edit home page content", section: "content" },
+              { to: "/admin/signups", label: "Export signups", section: "signups" },
+              { to: "/admin/roles", label: "Manage roles and passwords", section: "developer" },
+            ] as const
+          )
+            .filter((a) => can(a.section))
+            .map((a) => (
             <Link
               key={a.to + a.label}
               to={a.to}
@@ -157,7 +191,7 @@ export default function Dashboard() {
             >
               {a.label} <ArrowRight size={16} className="text-dim" />
             </Link>
-          ))}
+            ))}
         </div>
       </section>
     </div>

@@ -3,7 +3,7 @@ import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
 import { PostCard } from "@/components/Cards";
-import { CardSkeletons, EmptyState, ErrorState, PageHero, Reveal } from "@/components/ui";
+import { CardSkeletons, EmptyState, ErrorState, PageHero, Block } from "@/components/ui";
 
 export default function Blog() {
   usePageMeta("Blog", "Build logs, event recaps and tutorials from the Life Robo robotics club.");
@@ -17,10 +17,11 @@ export default function Blog() {
         eyebrow="Blog"
         title={
           <>
-            Notes from <span className="text-gradient">the workbench.</span>
+            Notes from the workbench
           </>
         }
         intro="Build logs, event recaps and tutorials written by our members."
+        figure="terminal"
       />
       <section className="container-x pb-24 md:pb-32" aria-labelledby="posts-title">
         <h2 id="posts-title" className="sr-only">
@@ -38,10 +39,10 @@ export default function Blog() {
           />
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((p, i) => (
-              <Reveal as="li" key={p.id} delay={Math.min(i % 3, 2) * 0.06}>
+            {items.map((p) => (
+              <Block as="li" key={p.id}>
                 <PostCard post={p} />
-              </Reveal>
+              </Block>
             ))}
           </ul>
         )}

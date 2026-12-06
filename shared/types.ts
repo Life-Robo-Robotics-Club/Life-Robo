@@ -11,6 +11,7 @@ export interface Stat {
 export interface Track {
   title: string;
   description: string;
+  image?: string; // background photo for the card
 }
 
 export interface Step {
@@ -102,12 +103,14 @@ export interface ClubEvent {
   cover: string;
   coverAlt: string;
   images: string[];
+  resources: ProjectLink[]; // slides, PDFs and other session material
   registerUrl: string;
   series: string; // e.g. "vortex"; groups workshops of one series
   registrationOpen: boolean; // on-site registration form
   featured: boolean;
   published: boolean;
   status: EventStatus; // computed server-side from dates
+  quizOpen?: boolean; // event detail only: a quiz is open for this event
   createdAt: ISODate;
   updatedAt: ISODate;
 }
@@ -182,8 +185,12 @@ export interface Signup {
   id: number;
   name: string;
   email: string;
-  phone: string;
-  course: string; // year / branch
+  phone: string; // WhatsApp number
+  course: string; // year / branch, older sign-ups only
+  rollNo: string;
+  department: string;
+  year: number; // 1-5, 0 when unknown
+  team: string; // team they want to join
   interests: string;
   createdAt: ISODate;
 }
@@ -212,8 +219,12 @@ export interface Registration {
   eventId: number;
   name: string;
   email: string;
-  phone: string;
-  course: string;
+  phone: string; // WhatsApp number
+  course: string; // year / branch, older registrations and walk-ins
+  rollNo: string;
+  department: string;
+  year: number; // 1-5, 0 when unknown
+  expectations: string;
   source: RegistrationSource;
   attended: boolean;
   attendedAt: ISODate | null;
@@ -227,8 +238,11 @@ export interface Registration {
 export interface RegistrationInput {
   name: string;
   email: string;
-  phone?: string;
-  course?: string;
+  phone: string; // WhatsApp
+  rollNo: string;
+  department: string;
+  year: number;
+  expectations?: string;
   website?: string; // honeypot
 }
 
@@ -267,10 +281,13 @@ export interface Certificate {
 export interface SignupInput {
   name: string;
   email: string;
-  phone?: string;
-  course?: string;
+  phone: string; // WhatsApp
+  rollNo: string;
+  department: string;
+  year: number;
+  team: string;
   interests?: string;
-  website?: string; // honeypot — must be empty
+  website?: string; // honeypot, must be empty
 }
 
 export interface SitePayload {
@@ -307,3 +324,114 @@ export interface UploadResponse {
 export type Editable<T> = Omit<T, "id" | "createdAt" | "updatedAt" | "status">;
 
 export type AdminTable = "events" | "projects" | "team" | "gallery" | "posts" | "alerts" | "partners";
+
+/* ---------- Quizzes ---------- */
+
+export interface QuizQuestion {
+  q: string;
+  options: string[];
+  answer: number; // index into options; never sent to the public
+}
+
+/** Admin view of a quiz, one per event. */
+export interface Quiz {
+  id: number;
+  eventId: number;
+  title: string;
+  intro: string;
+  questions: QuizQuestion[];
+  passPercent: number;
+  open: boolean;
+  updatedAt: ISODate;
+}
+
+export interface QuizEventSummary {
+  eventId: number;
+  slug: string;
+  title: string;
+  startsAt: ISODate;
+  series: string;
+  quizId: number | null;
+  open: boolean;
+  questions: number;
+  attempts: number;
+}
+
+export interface QuizAttempt {
+  id: number;
+  name: string;
+  email: string;
+  score: number;
+  total: number;
+  code: string;
+  createdAt: ISODate;
+}
+
+/** What a participant sees: questions without answers. */
+export interface PublicQuiz {
+  title: string;
+  intro: string;
+  passPercent: number;
+  questions: { q: string; options: string[] }[];
+  event: { title: string; slug: string; startsAt: ISODate };
+}
+
+export interface QuizResult {
+  code: string;
+  score: number;
+  total: number;
+  passed: boolean;
+  /** Correct option per question, shown after submitting. */
+  answers: number[];
+}
+
+export interface QuizBadge {
+  code: string;
+  name: string;
+  score: number;
+  total: number;
+  passed: boolean;
+  issuedAt: ISODate;
+  event: { title: string; slug: string; startsAt: ISODate; series: string };
+}
+
+/* ---------- Admin roles ---------- */
+
+export const ADMIN_SECTIONS = [
+  { key: "alerts", label: "Alert banner" },
+  { key: "content", label: "Site content" },
+  { key: "events", label: "Events" },
+  { key: "projects", label: "Projects" },
+  { key: "team", label: "Team" },
+  { key: "gallery", label: "Gallery" },
+  { key: "blog", label: "Blog" },
+  { key: "partners", label: "Partners" },
+  { key: "attendance", label: "Attendance" },
+  { key: "quizzes", label: "Quizzes" },
+  { key: "signups", label: "Signups" },
+  { key: "media", label: "Media library" },
+] as const;
+
+export type AdminSection = (typeof ADMIN_SECTIONS)[number]["key"];
+
+export interface AdminMe {
+  role: { key: string; name: string };
+  developer: boolean;
+  permissions: AdminSection[];
+}
+
+export interface AdminRole {
+  id: number;
+  key: string;
+  name: string;
+  developer: boolean;
+  hasPassword: boolean;
+  permissions: AdminSection[];
+}
+
+/* ---------- Student details (join + registration forms) ---------- */
+
+export const DEPARTMENTS = ["CSE", "CSE (AI)", "ECE", "EE", "ME", "CE", "BCA", "MCA", "Other"] as const;
+export const STUDY_YEARS = [1, 2, 3, 4, 5] as const;
+/** Team groups on the Team page that aren't open for joining. */
+export const NON_JOINABLE_GROUPS = ["Faculty", "Executive Board"];

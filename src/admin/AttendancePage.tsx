@@ -93,7 +93,7 @@ function EventList() {
             <li key={e.id}>
               <Link
                 to={`${BASE}/${e.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-white/[0.04]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-overlay/[0.04]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,10 @@ type Filter = "all" | "present" | "absent" | "walkin";
 
 const byName = (a: Registration, b: Registration) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
-const blankWalkIn = { name: "", email: "", phone: "", course: "" };
+const blankWalkIn = { name: "", email: "", phone: "", course: "", rollNo: "" };
+
+/** "Roll no · Department · Year 2", falling back to the old free-text year / branch. */
+const studentLine = (r: Registration) => [r.rollNo, r.department, r.year ? `Year ${r.year}` : r.course].filter(Boolean).join(" · ");
 
 function sendSummary(r: CertificateSendResult) {
   const parts: string[] = [];
@@ -181,7 +184,7 @@ function EventAttendance() {
       if (filter === "present" && !i.attended) return false;
       if (filter === "absent" && i.attended) return false;
       if (filter === "walkin" && i.source !== "walk_in") return false;
-      return !s || `${i.name} ${i.email} ${i.phone} ${i.code}`.toLowerCase().includes(s);
+      return !s || `${i.name} ${i.email} ${i.phone} ${i.rollNo} ${i.department} ${i.code}`.toLowerCase().includes(s);
     });
   }, [items, q, filter]);
 
@@ -377,7 +380,7 @@ function EventAttendance() {
       className={cx(
         "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-colors disabled:opacity-70",
         wide && "min-w-[148px]",
-        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-white/10",
+        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-overlay/10",
       )}
     >
       {r.attended ? (
@@ -449,7 +452,7 @@ function EventAttendance() {
             id="attendance-search"
             type="search"
             className="field max-w-sm text-[16px]"
-            placeholder="Search name, email, phone or ID…"
+            placeholder="Search name, email, roll no, phone or ID…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -483,14 +486,14 @@ function EventAttendance() {
                   <th scope="col" className="px-4 py-3 font-medium">Check-in</th>
                   <th scope="col" className="px-4 py-3 font-medium">Name</th>
                   <th scope="col" className="px-4 py-3 font-medium">Contact</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Year / branch</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Student</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   <th scope="col" className="px-2 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((r) => (
-                  <tr key={r.id} className="align-middle hover:bg-white/[0.02]">
+                  <tr key={r.id} className="align-middle hover:bg-overlay/[0.02]">
                     <td className="px-4 py-2.5">{checkIn(r, true)}</td>
                     <td className="px-4 py-2.5">
                       <p className="font-medium text-fg">{r.name}</p>
@@ -504,7 +507,14 @@ function EventAttendance() {
                       )}
                       {r.phone && <div className="text-muted">{r.phone}</div>}
                     </td>
-                    <td className="px-4 py-2.5 text-muted">{r.course}</td>
+                    <td className="max-w-[260px] px-4 py-2.5 text-muted">
+                      {studentLine(r) || "-"}
+                      {r.expectations && (
+                        <p className="mt-0.5 line-clamp-2 text-[12px] text-dim" title={r.expectations}>
+                          Expects: {r.expectations}
+                        </p>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5">
                       <div className="flex flex-wrap gap-1.5">{statusBadges(r)}</div>
                     </td>
@@ -524,7 +534,8 @@ function EventAttendance() {
                   <div className="min-w-0 flex-1 text-[14px]">
                     <p className="text-[16px] font-medium text-fg">{r.name}</p>
                     {r.email && <p className="truncate text-muted">{r.email}</p>}
-                    {(r.phone || r.course) && <p className="text-muted">{[r.phone, r.course].filter(Boolean).join(" · ")}</p>}
+                    {(r.phone || studentLine(r)) && <p className="text-muted">{[r.phone, studentLine(r)].filter(Boolean).join(" · ")}</p>}
+                    {r.expectations && <p className="mt-0.5 line-clamp-2 text-[12px] text-dim">Expects: {r.expectations}</p>}
                   </div>
                   {checkIn(r)}
                 </div>
@@ -617,6 +628,7 @@ function WalkInForm({
         email: form.email.trim(),
         phone: form.phone.trim(),
         course: form.course.trim(),
+        rollNo: form.rollNo.trim(),
         attended: true,
       });
       onAdded(res.item);
@@ -665,13 +677,23 @@ function WalkInForm({
             optional
           />
           <TextField
-            label="Phone"
+            label="WhatsApp"
             name="phone"
             type="tel"
             inputMode="tel"
             value={form.phone}
             onChange={set("phone")}
             error={errors.phone || undefined}
+            autoComplete="off"
+            className="text-[16px]"
+            optional
+          />
+          <TextField
+            label="Roll / enrolment no."
+            name="rollNo"
+            value={form.rollNo}
+            onChange={set("rollNo")}
+            error={errors.rollNo || undefined}
             autoComplete="off"
             className="text-[16px]"
             optional

@@ -1,11 +1,16 @@
 @import "tailwindcss";
 
+/* Theme variants: `light:` / `dark:` follow html[data-theme], set before paint in index.html. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   Design tokens. Every colour, radius and font lives here so the whole site can be
   re-skinned from one place when new references arrive.
 */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-vortex: "Orbitron", var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-canvas: #000000;
@@ -26,28 +31,60 @@
   --color-danger: #ff453a;
   --color-success: #30d158;
   --color-warn: #ffd60a;
+  /* Neutral wash for hover/fill layers: white on dark, black on light. Use with opacity (bg-overlay/10). */
+  --color-overlay: #ffffff;
+  /* Readable red for error text (danger itself is a fill colour). */
+  --color-danger-fg: #ff6961;
+  --color-prose: #d2d2d7;
 
-  --radius-card: 28px;
+  --radius-card: 20px;
   --radius-pill: 999px;
 
-  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
+  /* One easing curve for every transition and entrance. */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-grid: gridpan 24s linear infinite;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/*
+  Light theme. Same brand (blue accent, violet for Vortex, same fonts); only shades change so text keeps
+  WCAG AA contrast on white. Dark stays the default for anyone whose OS is dark.
+*/
+:root[data-theme="light"] {
+  --color-canvas: #ffffff;
+  --color-ink: #fbfbfd;
+  --color-elev: #f5f5f7;
+  --color-elev-2: #e8e8ed;
+  --color-fg: #1d1d1f;
+  --color-muted: #57575c;
+  --color-dim: #6e6e73;
+  --color-accent: #0066cc;
+  --color-accent-strong: #0071e3;
+  --color-violet: #7c3aed;
+  --color-line: rgb(0 0 0 / 0.1);
+  --color-line-strong: rgb(0 0 0 / 0.18);
+  --color-danger: #d70015;
+  --color-success: #1d8a3a;
+  --color-warn: #a05a00;
+  --color-overlay: #000000;
+  --color-danger-fg: #c00012;
+  --color-prose: #333336;
 }
+
+/* Vortex series wordmark: a static blue-violet fill (one of the site's three kept gradients). */
+.vortex-word {
+  background: linear-gradient(100deg, #7cc4ff 0%, #2997ff 35%, #8b5cf6 70%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="light"] .vortex-word {
+  background-image: linear-gradient(100deg, #0a5fc2 0%, #0066cc 35%, #6d28d9 70%, #7c3aed 100%);
+}
+
 @keyframes shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
-}
-@keyframes gridpan {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 64px, 64px 0; }
 }
 
 @layer base {
@@ -60,16 +97,16 @@
     background: var(--color-canvas);
     color-scheme: dark;
   }
+  html[data-theme="light"] { color-scheme: light; }
   body {
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.5;
-    letter-spacing: -0.011em;
     background: var(--color-canvas);
     color: var(--color-fg);
     overflow-x: hidden;
   }
-  ::selection { background: rgb(41 151 255 / 0.35); color: #fff; }
+  ::selection { background: rgb(41 151 255 / 0.35); color: var(--color-fg); }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
@@ -97,40 +134,42 @@
   @media (min-width: 1024px) { .container-x { padding-inline: 32px; } }
 
   .display {
-    font-size: clamp(3rem, 8vw, 8rem);
-    line-height: 0.95;
+    font-size: clamp(2.75rem, 6.5vw, 5.5rem);
+    line-height: 1;
     letter-spacing: -0.03em;
-    font-weight: 600;
+    font-weight: 500;
   }
   .headline {
     font-size: clamp(2.25rem, 5vw, 4.5rem);
-    line-height: 1.02;
+    line-height: 1.04;
     letter-spacing: -0.03em;
-    font-weight: 600;
+    font-weight: 500;
   }
   .title {
     font-size: clamp(1.5rem, 2.6vw, 2.25rem);
     line-height: 1.1;
-    letter-spacing: -0.022em;
-    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-weight: 500;
   }
+  /* Section label: sentence case at normal tracking, secondary text role. */
   .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
+    font-weight: 500;
     color: var(--color-muted);
+  }
+  /* Schematic part number (WS-03, PRJ-02, STEP-01): the site's signature detail, muted mono. */
+  .part-no {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-dim);
   }
   .wordmark {
     font-weight: 700;
     letter-spacing: 0.32em;
     text-transform: uppercase;
-  }
-  .text-gradient {
-    background: linear-gradient(100deg, #2997ff 0%, #8b5cf6 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
   .card {
     border-radius: var(--radius-card);
@@ -139,7 +178,7 @@
     overflow: hidden;
   }
   .glass {
-    background: rgb(8 8 9 / 0.9);
+    background: color-mix(in srgb, var(--color-canvas) 90%, transparent);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
   }
@@ -153,19 +192,19 @@
     border-radius: var(--radius-pill);
     font-size: 1rem;
     font-weight: 500;
-    letter-spacing: -0.01em;
-    transition: background-color 0.25s var(--ease-apple), color 0.25s var(--ease-apple), transform 0.25s var(--ease-apple), border-color 0.25s var(--ease-apple);
+    transition: background-color 0.16s var(--ease-apple), color 0.16s var(--ease-apple), transform 0.16s var(--ease-apple), border-color 0.16s var(--ease-apple);
     white-space: nowrap;
   }
   .btn:active { transform: scale(0.98); }
   .btn-primary { background: var(--color-accent-strong); color: #fff; }
   .btn-primary:hover { background: #0077ed; }
-  .btn-secondary { color: var(--color-accent); border: 1px solid rgb(41 151 255 / 0.5); }
-  .btn-secondary:hover { background: rgb(41 151 255 / 0.1); }
-  .btn-ghost { color: var(--color-fg); background: rgb(255 255 255 / 0.08); }
-  .btn-ghost:hover { background: rgb(255 255 255 / 0.14); }
-  .btn-danger { background: rgb(255 69 58 / 0.15); color: #ff6961; }
-  .btn-danger:hover { background: rgb(255 69 58 / 0.25); }
+  [data-theme="light"] .btn-primary:hover { background: #0062c4; }
+  .btn-secondary { color: var(--color-accent); border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent); }
+  .btn-secondary:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .btn-ghost { color: var(--color-fg); background: color-mix(in srgb, var(--color-overlay) 8%, transparent); }
+  .btn-ghost:hover { background: color-mix(in srgb, var(--color-overlay) 14%, transparent); }
+  .btn-danger { background: color-mix(in srgb, var(--color-danger) 15%, transparent); color: var(--color-danger-fg); }
+  .btn-danger:hover { background: color-mix(in srgb, var(--color-danger) 25%, transparent); }
   .btn-sm { min-height: 34px; padding: 0.375rem 0.875rem; font-size: 0.875rem; }
   .link {
     color: var(--color-accent);
@@ -183,30 +222,46 @@
     font-size: 0.9375rem;
     border: 1px solid var(--color-line-strong);
     color: var(--color-muted);
-    transition: all 0.2s var(--ease-apple);
+    transition: color 0.16s var(--ease-apple), background-color 0.16s var(--ease-apple), border-color 0.16s var(--ease-apple);
   }
-  .chip:hover { color: var(--color-fg); border-color: rgb(255 255 255 / 0.3); }
-  .chip[aria-pressed="true"] { background: var(--color-fg); color: #000; border-color: var(--color-fg); }
+  .chip:hover { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-overlay) 30%, transparent); }
+  .chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-canvas); border-color: var(--color-fg); }
   .skeleton {
-    background: linear-gradient(90deg, rgb(255 255 255 / 0.04) 25%, rgb(255 255 255 / 0.09) 50%, rgb(255 255 255 / 0.04) 75%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-overlay) 4%, transparent) 25%, color-mix(in srgb, var(--color-overlay) 9%, transparent) 50%, color-mix(in srgb, var(--color-overlay) 4%, transparent) 75%);
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
     border-radius: 16px;
   }
   .hairline { border-color: var(--color-line); }
-  .tech-grid {
-    background-image:
-      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 64px 64px;
+
+  /*
+    Hairline figures (src/components/Figure.tsx): quiet 1px line art in the text tokens.
+    Lit strokes take currentColor (text-muted, or accent/violet where a page earns it), silhouettes
+    are dim, and the back strokes fade toward the surface. Plates are filled with the surface colour
+    only so lines behind them stay hidden; they read as no fill at all. Both themes follow the tokens.
+  */
+  .hl-figure {
+    --hl-surface: var(--color-canvas);
+    --hairline-plate: var(--hl-surface);
+    --hairline-hi: currentColor;
+    --hairline-edge: var(--color-dim);
+    --hairline-mid: color-mix(in srgb, var(--color-dim) 55%, var(--hl-surface));
+    --hairline-lo: color-mix(in srgb, var(--color-dim) 28%, var(--hl-surface));
+    --hairline-stroke: 1;
+  }
+  .hl-figure[data-surface="ink"] { --hl-surface: var(--color-ink); }
+  .hl-figure[data-surface="elev"] { --hl-surface: var(--color-elev); }
+  /* Reduced motion: the figure stays a still drawing and stops answering the pointer. */
+  @media (prefers-reduced-motion: reduce) {
+    .hl-figure > * { pointer-events: none; }
   }
   .mask-fade-b { mask-image: linear-gradient(to bottom, #000 40%, transparent); }
   .mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
 
   /* Long-form markdown */
-  .prose-lr { color: #d2d2d7; font-size: 1.0625rem; line-height: 1.65; }
+  .prose-lr { color: var(--color-prose); font-size: 1.0625rem; line-height: 1.65; }
   .prose-lr > * + * { margin-top: 1.1em; }
-  .prose-lr h1, .prose-lr h2, .prose-lr h3 { color: var(--color-fg); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1.8em; }
+  .prose-lr h1, .prose-lr h2, .prose-lr h3 { color: var(--color-fg); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1.8em; }
   .prose-lr h1 { font-size: 2rem; }
   .prose-lr h2 { font-size: 1.6rem; }
   .prose-lr h3 { font-size: 1.25rem; }
@@ -216,12 +271,13 @@
   .prose-lr li + li { margin-top: 0.35em; }
   .prose-lr strong { color: var(--color-fg); }
   .prose-lr blockquote { border-left: 3px solid var(--color-accent); padding-left: 1em; color: var(--color-muted); }
-  .prose-lr code { font-family: var(--font-mono); font-size: 0.9em; background: rgb(255 255 255 / 0.08); padding: 0.1em 0.35em; border-radius: 6px; }
+  .prose-lr code { font-family: var(--font-mono); font-size: 0.9em; background: color-mix(in srgb, var(--color-overlay) 8%, transparent); padding: 0.1em 0.35em; border-radius: 6px; }
   .prose-lr pre { background: var(--color-elev); border: 1px solid var(--color-line); padding: 1em; border-radius: 16px; overflow-x: auto; }
   .prose-lr pre code { background: none; padding: 0; }
   .prose-lr img { border-radius: 20px; }
   .prose-lr hr { border-color: var(--color-line); }
-  .prose-lr table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+  /* Wide tables scroll inside the article instead of pushing the page sideways on phones. */
+  .prose-lr table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.95em; }
   .prose-lr th, .prose-lr td { border-bottom: 1px solid var(--color-line); padding: 0.5em; text-align: left; }
 
   /* Admin form controls */
@@ -236,7 +292,7 @@
     color: var(--color-fg);
     transition: border-color 0.15s;
   }
-  .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgb(41 151 255 / 0.25); }
+  .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
   .field::placeholder { color: var(--color-dim); }
   textarea.field { min-height: 96px; line-height: 1.5; resize: vertical; }
   .label { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--color-muted); margin-bottom: 0.375rem; }
@@ -307,6 +363,39 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+[data-theme="light"] .wordmark-gradient {
+  background-image: linear-gradient(95deg, #0a5fc2 0%, #1d4ed8 45%, #4338ca 75%, #8a5a2b 100%);
+}
+
+/*
+  Home hero scrim: a top-down fade in the page colour, solid behind the headline (the calm ceiling of
+  the photo) and clear over the room of students, then back into the page at the bottom edge.
+  It follows the theme through --color-canvas, so the same rule works in light and dark.
+*/
+.hero-scrim {
+  background: linear-gradient(
+    180deg,
+    var(--color-canvas) 0%,
+    color-mix(in srgb, var(--color-canvas) 90%, transparent) 46%,
+    color-mix(in srgb, var(--color-canvas) 40%, transparent) 58%,
+    transparent 68%,
+    transparent 86%,
+    var(--color-canvas) 100%
+  );
+}
+@media (max-width: 1023px) {
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      var(--color-canvas) 0%,
+      color-mix(in srgb, var(--color-canvas) 92%, transparent) 58%,
+      color-mix(in srgb, var(--color-canvas) 40%, transparent) 70%,
+      transparent 80%,
+      transparent 88%,
+      var(--color-canvas) 100%
+    );
+  }
 }
 
 /* Certificates: one A4 landscape page, no browser margins, colours kept. */

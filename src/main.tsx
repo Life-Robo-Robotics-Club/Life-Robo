@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useState, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter } from "react-router";
+import { Navigate, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import { SiteProvider, preloadSite } from "@/lib/site";
@@ -18,12 +18,12 @@ const adminModules = import.meta.glob<Mod>("./admin/AdminApp.tsx");
 const ErrorPage = lazy(() => import("@/pages/ErrorPage"));
 function RootError() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <ErrorPage />
     </Suspense>
   );
 }
-const Blank = () => <div className="min-h-screen bg-black" aria-busy="true" />;
+const Blank = () => <div className="min-h-screen bg-canvas" aria-busy="true" />;
 
 const isAdmin = window.location.pathname.startsWith("/admin");
 if (!isAdmin) void preloadSite(); // start fetching before React mounts
@@ -47,6 +47,12 @@ const router = createBrowserRouter([
     HydrateFallback: Blank,
   },
   {
+    path: "/badges/:code",
+    lazy: page(() => import("@/pages/Badge")),
+    errorElement: <RootError />,
+    HydrateFallback: Blank,
+  },
+  {
     path: "/",
     Component: SiteLayout,
     errorElement: <RootError />,
@@ -55,15 +61,18 @@ const router = createBrowserRouter([
       { index: true, Component: HomePage },
       { path: "events", lazy: page(() => import("@/pages/Events")) },
       { path: "events/:slug", lazy: page(() => import("@/pages/EventDetail")) },
+      { path: "events/:slug/quiz", lazy: page(() => import("@/pages/Quiz")) },
       { path: "projects", lazy: page(() => import("@/pages/Projects")) },
       { path: "projects/:slug", lazy: page(() => import("@/pages/ProjectDetail")) },
       { path: "team", lazy: page(() => import("@/pages/Team")) },
       { path: "collaborations", lazy: page(() => import("@/pages/Collaborations")) },
+      { path: "vortex", lazy: page(() => import("@/pages/Vortex")) },
       { path: "gallery", lazy: page(() => import("@/pages/Gallery")) },
       { path: "blog", lazy: page(() => import("@/pages/Blog")) },
       { path: "blog/:slug", lazy: page(() => import("@/pages/PostDetail")) },
       { path: "join", lazy: page(() => import("@/pages/Join")) },
-      { path: "contact", lazy: page(() => import("@/pages/Contact")) },
+      // Contact moved into the footer; keep the old URL working.
+      { path: "contact", element: <Navigate to="/#contact" replace /> },
       { path: "*", lazy: page(() => import("@/pages/NotFound")) },
     ],
   },

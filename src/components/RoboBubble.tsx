@@ -53,8 +53,11 @@ export function RoboBubble() {
 
   const fact = facts.length ? facts[(day + offset) % facts.length] : null;
 
+  // Below md the bubble sits over the right end of full-width inputs, so it steps aside on any page whose
+  // main content holds a form (join, event registration, quiz). Pure CSS: it also covers forms that
+  // appear after data loads, and the bubble never jumps in and out while the user types.
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 md:bottom-8 md:right-8">
+    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 max-md:[body:has(main_form)_&]:hidden md:bottom-8 md:right-8">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -65,16 +68,16 @@ export function RoboBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_20px_60px_rgb(0_0_0/0.6)]"
+            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[20px] border border-line p-5 shadow-[0_8px_24px_rgb(0_0_0/0.4)] light:shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
           >
             <div className="flex items-start justify-between gap-3">
-              <p id="robo-fact-title" className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-warn">
-                <Bulb /> Daily Robo-Fact
+              <p id="robo-fact-title" className="flex items-center gap-2 text-[14px] font-medium text-fg">
+                <Bulb /> Daily robo-fact
               </p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-fg"
+                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-overlay/10 hover:text-fg"
                 aria-label="Close"
               >
                 <Close size={16} />
@@ -114,8 +117,8 @@ export function RoboBubble() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="robo-fact"
-        aria-label={open ? "Close Daily Robo-Fact" : "Open Daily Robo-Fact"}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_10px_30px_rgb(0_113_227/0.45)] transition-transform hover:scale-105 active:scale-95"
+        aria-label={open ? "Close daily robo-fact" : "Open daily robo-fact"}
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_4px_12px_rgb(0_0_0/0.3)] transition-[background-color,transform] duration-150 hover:bg-[#0077ed] active:scale-[0.97] light:shadow-[0_4px_12px_rgb(0_0_0/0.12)] light:hover:bg-[#0062c4]"
       >
         {open ? <Close size={22} /> : <RobotIcon size={26} />}
       </button>

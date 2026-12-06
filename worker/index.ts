@@ -3,7 +3,10 @@ import { z } from "zod";
 import type { Signup } from "@shared/types";
 import type { AppEnv } from "./env";
 import { attendance } from "./attendance";
-import { clearSession, hashIp, issueSession, requireAdmin, safeEqual, sameOrigin } from "./auth";
+import { quizzes } from "./quizzes";
+import { roles } from "./roles";
+import { studentFields } from "./student";
+import { checkRolePassword, clearSession, hashIp, issueSession, requireAdmin, sameOrigin, signInRoles } from "./auth";
 import {
   getEvent,
   getPost,
@@ -24,6 +27,12 @@ const app = new Hono<AppEnv>();
 
 const PUBLIC_CACHE = "public, max-age=30, stale-while-revalidate=120";
 const MAX_UPLOAD = 5 * 1024 * 1024;
+const MAX_DOC = 15 * 1024 * 1024;
+const DOC_TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "application/vnd.ms-powerpoint": "ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+};
 const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -109,13 +118,8 @@ app.get("/api/posts/:slug", async (c) => {
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
   email: z.email("Please enter a valid email").max(200),
-  phone: z
-    .string()
-    .trim()
-    .max(20)
-    .regex(/^[0-9+\-\s()]*$/, "Digits only")
-    .default(""),
-  course: z.string().trim().max(120).default(""),
+  ...studentFields,
+  team: z.string().trim().min(1, "Please pick a team").max(80),
   interests: z.string().trim().max(1500).default(""),
   website: z.string().max(200).optional(),
 });
@@ -137,13 +141,21 @@ app.post("/api/signup", async (c) => {
     .first<{ n: number }>();
   if ((recent?.n ?? 0) >= 5) return c.json({ error: "Too many sign-ups from this network. Try again later." }, 429);
 
-  await c.env.DB.prepare("INSERT INTO signups (name, email, phone, course, interests, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-    .bind(data.name, data.email.toLowerCase(), data.phone, data.course, data.interests, ip)
+  await c.env.DB.prepare(
+    "INSERT INTO signups (name, email, phone, roll_no, department, year, team, interests, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+  )
+    .bind(data.name, data.email.toLowerCase(), data.phone, data.rollNo, data.department, data.year, data.team, data.interests, ip)
     .run();
   return c.json({ ok: true }, 201);
 });
 
 // ---------- API: admin auth ----------
+
+// Sign-in is two steps: pick a role, then type that role's password. Only names are listed, never hashes.
+app.get("/api/admin/login-roles", async (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json({ items: await signInRoles(c.env) });
+});
 
 app.post("/api/admin/login", async (c) => {
   const db = c.env.DB;
@@ -155,11 +167,13 @@ app.post("/api/admin/login", async (c) => {
     .first<{ n: number }>();
   if ((attempts?.n ?? 0) >= 10) return c.json({ error: "Too many attempts. Try again in 15 minutes." }, 429);
 
-  const body = (await readJson(c)) as { password?: unknown } | undefined;
+  const body = (await readJson(c)) as { role?: unknown; password?: unknown } | undefined;
+  const role = typeof body?.role === "string" ? body.role : "";
   const password = typeof body?.password === "string" ? body.password : "";
   if (!c.env.ADMIN_PASSWORD) return c.json({ error: "Admin password is not configured" }, 500);
+  if (!role) return c.json({ error: "Choose your role first" }, 400);
 
-  if (!(await safeEqual(password, c.env.ADMIN_PASSWORD))) {
+  if (!(await checkRolePassword(c.env, role, password))) {
     await db.batch([
       db.prepare("INSERT INTO login_attempts (ip_hash) VALUES (?1)").bind(ip),
       db.prepare("DELETE FROM login_attempts WHERE created_at < ?1").bind(new Date(Date.now() - 86400_000).toISOString()),
@@ -167,7 +181,7 @@ app.post("/api/admin/login", async (c) => {
     return c.json({ error: "Incorrect password" }, 401);
   }
   await db.prepare("DELETE FROM login_attempts WHERE ip_hash = ?1").bind(ip).run();
-  await issueSession(c);
+  await issueSession(c, role);
   return c.json({ ok: true });
 });
 
@@ -179,11 +193,18 @@ app.post("/api/admin/logout", (c) => {
 // Everything below requires a session.
 app.use("/api/admin/*", async (c, next) => {
   const p = c.req.path;
-  if (p === "/api/admin/login" || p === "/api/admin/logout") return next();
+  if (p === "/api/admin/login" || p === "/api/admin/logout" || p === "/api/admin/login-roles") return next();
   return requireAdmin(c, next);
 });
 
-app.get("/api/admin/me", (c) => c.json({ ok: true }));
+app.get("/api/admin/me", (c) => {
+  const { key, name, developer, permissions } = c.get("admin");
+  return c.json({ role: { key, name }, developer, permissions });
+});
+
+// Admin roles (developer only) and workshop quizzes. Must stay above the generic CRUD routes.
+app.route("/", roles);
+app.route("/", quizzes);
 
 // Event registration, certificates (public) and attendance (admin). Must stay above the generic CRUD routes.
 app.route("/", attendance);
@@ -207,6 +228,10 @@ const signupRow = (r: Record<string, unknown>): Signup => ({
   email: String(r.email),
   phone: String(r.phone ?? ""),
   course: String(r.course ?? ""),
+  rollNo: String(r.roll_no ?? ""),
+  department: String(r.department ?? ""),
+  year: Number(r.year ?? 0),
+  team: String(r.team ?? ""),
   interests: String(r.interests ?? ""),
   createdAt: String(r.created_at),
 });
@@ -220,9 +245,11 @@ app.get("/api/admin/signups.csv", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT * FROM signups ORDER BY created_at DESC").all();
   // Quote every cell; prefix formula-like values so spreadsheets don't execute them.
   const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
-  const lines = [["Date", "Name", "Email", "Phone", "Course", "Interests"].map(cell).join(",")];
+  const lines = [["Date", "Name", "Email", "WhatsApp", "Roll no", "Department", "Year", "Team", "Year / branch (old)", "Interests"].map(cell).join(",")];
   for (const s of results.map(signupRow)) {
-    lines.push([s.createdAt, s.name, s.email, s.phone, s.course, s.interests].map(cell).join(","));
+    lines.push(
+      [s.createdAt, s.name, s.email, s.phone, s.rollNo, s.department, s.year ? String(s.year) : "", s.team, s.course, s.interests].map(cell).join(","),
+    );
   }
   return new Response(lines.join("\r\n"), {
     headers: {
@@ -257,6 +284,49 @@ app.post("/api/admin/upload", async (c) => {
 
   const key = `uploads/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
   await putMedia(c.env.DB, key, file);
+  return c.json({ url: `/media/${key}`, key }, 201);
+});
+
+// Session slides and PDFs for event resources.
+app.post("/api/admin/upload-file", async (c) => {
+  let form: FormData;
+  try {
+    form = await c.req.formData();
+  } catch {
+    return c.json({ error: "Expected multipart form data" }, 400);
+  }
+  const file = form.get("file");
+  if (!file || typeof file === "string") return c.json({ error: "Missing file" }, 400);
+  const ext = DOC_TYPES[file.type] ?? (/\.(pdf|pptx?)$/i.exec(file.name)?.[1].toLowerCase() || "");
+  const type = file.type in DOC_TYPES ? file.type : Object.keys(DOC_TYPES).find((t) => DOC_TYPES[t] === ext);
+  if (!ext || !type) return c.json({ error: "Only PDF, PPT or PPTX files are allowed" }, 415);
+  if (file.size > MAX_DOC) return c.json({ error: "File must be 15 MB or smaller" }, 413);
+
+  const key = `uploads/docs/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+  await putMedia(c.env.DB, key, new File([file], file.name, { type }));
+  return c.json({ url: `/media/${key}`, key, name: file.name }, 201);
+});
+
+// Saves a copy of a remote image (e.g. a LinkedIn profile photo, whose links expire) into the media store.
+app.post("/api/admin/import-image", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = z.object({ url: z.string().url().max(2000) }).safeParse(body);
+  if (!parsed.success || !/^https:\/\//i.test(parsed.data.url)) return c.json({ error: "Paste a full https:// image URL" }, 400);
+  let res: Response;
+  try {
+    res = await fetch(parsed.data.url, { headers: { Accept: "image/*" }, redirect: "follow" });
+  } catch {
+    return c.json({ error: "Couldn't reach that URL" }, 502);
+  }
+  if (!res.ok) return c.json({ error: `That URL returned ${res.status}. The link may have expired; copy it again.` }, 502);
+  const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const ext = IMAGE_TYPES[type];
+  if (!ext) return c.json({ error: "That URL isn't an image. Right-click the photo and use “Copy image address”." }, 415);
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > MAX_UPLOAD) return c.json({ error: "Image must be 5 MB or smaller" }, 413);
+
+  const key = `uploads/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+  await putMedia(c.env.DB, key, new File([buf], `imported.${ext}`, { type }));
   return c.json({ url: `/media/${key}`, key }, 201);
 });
 

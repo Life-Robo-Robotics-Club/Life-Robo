@@ -1,22 +1,24 @@
-import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import type { ClubEvent, RegistrationInput } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/format";
 import { ArrowRight, Check } from "@/components/icons";
+import { EMPTY_STUDENT, STUDENT_FIELDS, studentPayload, validateStudent, type StudentField, type StudentValues } from "@/lib/student";
+import { StudentFields } from "./_StudentFields";
 
-type Field = "name" | "email" | "phone" | "course";
-type Values = Record<Field, string>;
+type Field = "name" | "email" | "expectations" | StudentField;
+type Values = StudentValues & { name: string; email: string; expectations: string };
 type Errors = Partial<Record<Field, string>>;
 
-const FIELDS: Field[] = ["name", "email", "phone", "course"];
-const EMPTY: Values = { name: "", email: "", phone: "", course: "" };
+const FIELDS: Field[] = ["name", "email", ...STUDENT_FIELDS, "expectations"];
+const EMPTY: Values = { name: "", email: "", expectations: "", ...EMPTY_STUDENT };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function validate(v: Values): Errors {
-  const e: Errors = {};
+  const e: Errors = validateStudent(v);
   if (v.name.trim().length < 2) e.name = "Please enter your name.";
   if (!EMAIL_RE.test(v.email.trim())) e.email = "Please enter a valid email address.";
-  if (v.phone && !/^[0-9+\-\s()]*$/.test(v.phone)) e.phone = "Use digits, spaces, +, - or brackets only.";
+  if (v.expectations.trim().length > 1000) e.expectations = "Keep this under 1000 characters.";
   return e;
 }
 
@@ -24,7 +26,7 @@ const inputCls =
   "w-full rounded-2xl border bg-elev-2 px-4 py-3 text-[17px] text-fg placeholder:text-dim transition-[border-color,box-shadow] duration-200 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25";
 
 /** On-site registration for one event. Confirmation goes out by email from the Worker. */
-export function RegisterForm({ event }: { event: ClubEvent }) {
+export function RegisterForm({ event, aside }: { event: ClubEvent; aside?: ReactNode }) {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Values>(EMPTY);
@@ -35,11 +37,11 @@ export function RegisterForm({ event }: { event: ClubEvent }) {
   const [done, setDone] = useState<{ emailed: boolean } | null>(null);
 
   const id = (f: Field) => `${uid}-${f}`;
-  const onChange = (f: Field) => (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+  const setField = (f: Field, value: string) => {
     setValues((v) => ({ ...v, [f]: value }));
     if (errors[f]) setErrors((er) => ({ ...er, [f]: undefined }));
   };
+  const onChange = (f: Field) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setField(f, e.target.value);
   const focus = (f: Field) => formRef.current?.querySelector<HTMLElement>(`[name="${f}"]`)?.focus();
 
   const submit = async (e: FormEvent) => {
@@ -58,8 +60,8 @@ export function RegisterForm({ event }: { event: ClubEvent }) {
     const body: RegistrationInput = {
       name: values.name.trim(),
       email: values.email.trim(),
-      phone: values.phone.trim(),
-      course: values.course.trim(),
+      ...studentPayload(values),
+      expectations: values.expectations.trim(),
       website,
     };
     try {
@@ -152,19 +154,13 @@ export function RegisterForm({ event }: { event: ClubEvent }) {
           <input type="email" autoComplete="email" inputMode="email" maxLength={200} required {...props("email")} />
           {err("email")}
         </div>
-        <div>
-          <label htmlFor={id("phone")} className="mb-2 block text-[15px] font-medium">
-            Phone <span className="ml-1 font-normal text-dim">Optional</span>
+        <StudentFields uid={uid} values={values} errors={errors} onChange={setField} disabled={busy} inputCls={inputCls} />
+        <div className="sm:col-span-2">
+          <label htmlFor={id("expectations")} className="mb-2 block text-[15px] font-medium">
+            Minimum expectations <span className="ml-1 font-normal text-dim">Optional</span>
           </label>
-          <input type="tel" autoComplete="tel" inputMode="tel" maxLength={20} {...props("phone")} />
-          {err("phone")}
-        </div>
-        <div>
-          <label htmlFor={id("course")} className="mb-2 block text-[15px] font-medium">
-            Year / branch <span className="ml-1 font-normal text-dim">Optional</span>
-          </label>
-          <input type="text" maxLength={120} placeholder="B.Tech 2nd year, CSE" {...props("course")} />
-          {err("course")}
+          <textarea rows={3} maxLength={1000} placeholder="What do you want to get out of this session at the very least?" {...props("expectations")} />
+          {err("expectations")}
         </div>
       </div>
       {/* Honeypot */}
@@ -172,18 +168,21 @@ export function RegisterForm({ event }: { event: ClubEvent }) {
         <label htmlFor={`${uid}-website`}>Website</label>
         <input id={`${uid}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
-      <button type="submit" className="btn btn-primary w-full disabled:opacity-60 sm:w-auto" disabled={busy}>
-        {busy ? (
-          <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />
-            Registering…
-          </>
-        ) : (
-          <>
-            Register <ArrowRight size={18} />
-          </>
-        )}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="submit" className="btn btn-primary w-full disabled:opacity-60 sm:w-auto" disabled={busy}>
+          {busy ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />
+              Registering…
+            </>
+          ) : (
+            <>
+              Register <ArrowRight size={18} />
+            </>
+          )}
+        </button>
+        {aside}
+      </div>
     </form>
   );
 }

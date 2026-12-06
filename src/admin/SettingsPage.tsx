@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Settings, SocialLinks } from "@shared/types";
+import type { Settings, SocialLinks, Track } from "@shared/types";
 import { ApiError, adminApi, errorMessage, fieldErrors } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { ImagePicker, MultiImageField } from "./ImagePicker";
@@ -205,7 +205,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
             <ListEditor
               items={draft.tracks}
               onChange={(v) => set("tracks", v)}
-              blank={() => ({ title: "", description: "" })}
+              blank={(): Track => ({ title: "", description: "", image: "" })}
               addLabel="Add track"
               itemName="track"
               max={12}
@@ -220,6 +220,13 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                     error={err(`tracks.${i}.description`)}
                     rows={2}
                     maxLength={300}
+                  />
+                  <ImagePicker
+                    label="Background photo"
+                    value={t.image ?? ""}
+                    onChange={(v) => update({ ...t, image: v })}
+                    error={err(`tracks.${i}.image`)}
+                    hint="Shown faintly behind the card on the home page. Leave empty to use the default photo."
                   />
                 </div>
               )}
@@ -272,7 +279,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
         </div>
 
         <div id="s-links" data-keys="importantLinks" className="scroll-mt-20">
-          <Group title="Important links" description="Shown in the footer — forms, notices, university pages. Up to 12.">
+          <Group title="Important links" description="Shown in the footer: forms, notices, university pages. Up to 12.">
             <ListEditor
               items={draft.importantLinks}
               onChange={(v) => set("importantLinks", v)}

@@ -4,6 +4,7 @@ import type { AdminTable, Editable } from "@shared/types";
 import { cx } from "@/lib/format";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronUp, Grip, Plus } from "@/components/icons";
 import { ApiError, adminApi, errorMessage, fieldErrors, tablePath } from "./adminApi";
+import { QrButton } from "./QrButton";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
 import {
@@ -46,6 +47,8 @@ export interface CollectionConfig<T extends Base> {
   quickToggle?: { key: keyof Editable<T> & string; label: string };
   validate?: (d: Editable<T>) => Record<string, string>;
   viewUrl?: (d: Editable<T>) => string | null;
+  /** Show a QR code for the public page next to "View on site". */
+  qr?: boolean;
   Form: ComponentType<FormProps<T>>;
   ListTop?: ComponentType<{ items: T[]; reload: () => void }>;
   emptyBody?: ReactNode;
@@ -82,7 +85,7 @@ function CollectionList<T extends Base>({ config }: { config: CollectionConfig<T
     mutate((d) => ({ ...d, items: next }));
     try {
       await adminApi.post(`/api/admin/reorder/${config.table}`, { ids: next.map((i) => i.id) });
-      toast.success("Order saved — live on the site within ~30 seconds");
+      toast.success("Order saved. Live on the site within ~30 seconds");
     } catch (err) {
       toast.error(`Couldn't save the new order: ${errorMessage(err)}`);
       reload();
@@ -324,7 +327,7 @@ function CollectionEditor<T extends Base>({ config, item }: { config: Collection
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setErrors({ slug: err.message || "That slug is already in use" });
-        toast.error("That slug is already in use — pick another.");
+        toast.error("That slug is already in use. Pick another.");
       } else if (err instanceof ApiError && err.status === 400) {
         const fe = fieldErrors(err);
         setErrors(Object.keys(fe).length ? fe : { "": err.message });
@@ -385,6 +388,7 @@ function CollectionEditor<T extends Base>({ config, item }: { config: Collection
                 View on site <ArrowUpRight size={15} />
               </a>
             )}
+            {viewUrl && config.qr && <QrButton path={viewUrl} title={`QR code: ${label}`} fileName={viewUrl.split("/").pop() || config.singular} />}
             {!isNew && (
               <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirmDelete(true)}>
                 Delete

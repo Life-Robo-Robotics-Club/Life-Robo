@@ -20,10 +20,10 @@ const STATIC_ROUTES: Record<string, { title: string; description?: string }> = {
   "/blog": { title: "Blog", description: "Notes and highlights from Life Robo sessions." },
   "/collaborations": {
     title: "Collaborations",
-    description: "Life Robo works with the IEEE Student Branch, FoET and IEEE Robotics and Automation Society on the Vortex workshop series and more.",
+    description: "The groups Life Robo works with.",
   },
+  "/vortex": { title: "Vortex", description: "Vortex: the robotics workshop series by Life Robo, FoET, University of Lucknow. Hands on × Minds on × Future ready." },
   "/join": { title: "Join", description: "Sign up to build robots with Life Robo." },
-  "/contact": { title: "Contact", description: "Get in touch with Life Robo." },
 };
 
 const stripMd = (s: string) =>
@@ -45,7 +45,7 @@ export async function resolveMeta(db: D1Database, path: string, settings: Settin
     noindex: false,
   };
   const p = path.length > 1 ? path.replace(/\/+$/, "") : path;
-  const suffix = ` — ${settings.shortName}`;
+  const suffix = ` | ${settings.shortName}`;
 
   if (p === "/admin" || p.startsWith("/admin/")) {
     return { ...base, title: `Admin${suffix}`, noindex: true };
@@ -76,6 +76,16 @@ export async function resolveMeta(db: D1Database, path: string, settings: Settin
   // Certificates are personal: render them, but keep them out of search results.
   if (/^\/certificates\/[A-Za-z0-9-]{1,20}$/.test(p)) {
     return { ...base, title: `Certificate${suffix}`, description: `Certificate of participation issued by ${settings.shortName}.`, noindex: true };
+  }
+
+  if (/^\/badges\/[A-Za-z0-9-]{1,20}$/.test(p)) {
+    return { ...base, title: `Quiz badge${suffix}`, description: `Workshop quiz badge issued by ${settings.shortName}.`, noindex: true };
+  }
+
+  const quiz = p.match(/^\/events\/([a-z0-9-]+)\/quiz$/);
+  if (quiz) {
+    const e = await getEvent(db, quiz[1]);
+    if (e) return { ...base, title: `${e.title} quiz${suffix}`, description: `Take the quiz for ${e.title} and get your badge.`, image: e.cover || base.image, noindex: true };
   }
 
   const m = p.match(/^\/(events|projects|blog)\/([a-z0-9-]+)$/);
@@ -124,7 +134,7 @@ export async function resolveMeta(db: D1Database, path: string, settings: Settin
             headline: po.title,
             datePublished: po.publishedAt,
             image: abs(po.cover),
-            author: { "@type": "Organization", name: po.author || settings.shortName },
+            author: { "@type": "Organization", name: settings.shortName },
           },
         };
       }

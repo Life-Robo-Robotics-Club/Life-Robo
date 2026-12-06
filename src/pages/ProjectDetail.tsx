@@ -2,9 +2,9 @@ import { Link, useParams } from "react-router";
 import type { ItemResponse, Project } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
-import { safeHref } from "@/lib/format";
+import { partNo, safeHref } from "@/lib/format";
 import { ArrowUpRight } from "@/components/icons";
-import { ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, Markdown, is404 } from "./_shared";
 
@@ -30,21 +30,24 @@ export default function ProjectDetail() {
         </div>
       ) : (
         <>
-          <Reveal className="mt-8 max-w-4xl">
-            {project.category && (
-              <Link
-                to={`/projects?category=${encodeURIComponent(project.category)}`}
-                className="eyebrow !text-accent hover:underline"
-              >
-                {project.category}
-              </Link>
-            )}
+          <Block className="mt-8 max-w-4xl">
+            <p className="flex items-baseline gap-3">
+              <span className="part-no">{partNo("PRJ", project.id)}</span>
+              {project.category && (
+                <Link
+                  to={`/projects?category=${encodeURIComponent(project.category)}`}
+                  className="eyebrow hover:text-fg hover:underline"
+                >
+                  {project.category}
+                </Link>
+              )}
+            </p>
             <h1 className="headline mt-4">{project.title}</h1>
             {project.summary && <p className="mt-6 max-w-2xl text-lg text-muted md:text-xl">{project.summary}</p>}
             {tags.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tags">
                 {tags.map((t) => (
-                  <li key={t} className="rounded-full bg-white/[0.06] px-3 py-1 text-[13px] text-muted">
+                  <li key={t} className="rounded-full bg-overlay/[0.06] px-3 py-1 text-[13px] text-muted">
                     {t}
                   </li>
                 ))}
@@ -59,16 +62,16 @@ export default function ProjectDetail() {
                 ))}
               </div>
             )}
-          </Reveal>
-          <Reveal className="mt-12 md:mt-16" delay={0.08}>
+          </Block>
+          <Block className="mt-12 md:mt-16">
             <Img
               src={project.cover}
               alt={project.coverAlt || project.title}
               aspect="16/9"
               priority
-              className="rounded-[28px] border border-line"
+              className="rounded-[20px] border border-line"
             />
-          </Reveal>
+          </Block>
           <Markdown source={project.body} className="prose-lr mx-auto mt-14 max-w-2xl md:mt-20" />
         </>
       )}

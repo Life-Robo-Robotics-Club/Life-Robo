@@ -4,11 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { SocialLinks } from "@shared/types";
 import { useSite } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/defaults";
-import { cx, fmtDate, isExternal, safeHref } from "@/lib/format";
+import { cx, fmtDate, isExternal, noStop, safeHref } from "@/lib/format";
+import { logoSources } from "@/lib/logo";
 import { Badge, Wordmark } from "./Brand";
-import { ArrowRight, ArrowUpRight, Close, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
+import { ArrowRight, ArrowUpRight, Close, Transit, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
 import { SmartLink } from "./ui";
 import { RoboBubble } from "./RoboBubble";
+import { ThemeToggle } from "./ThemeToggle";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const NAV = [
@@ -18,8 +20,20 @@ export const NAV = [
   { to: "/collaborations", label: "Collaborations" },
   { to: "/gallery", label: "Gallery" },
   { to: "/blog", label: "Blog" },
-  { to: "/contact", label: "Contact" },
+  // Last item, right before the "Join the club" button.
+  { to: "/vortex", label: "Vortex", vortex: true },
 ];
+
+// Faculty of Engineering & Technology, University of Lucknow (new campus, Jankipuram Vistar).
+// Google Maps, because that's what visitors in Lucknow actually use. These are keyless public
+// URLs (Maps embed + Maps URLs API), so there's no API key or billing to manage.
+// Google's own listing name for FoET (new campus, Jankipuram); it pins the building exactly.
+const PLACE = "Faculty Of Engineering & Technology, University of Lucknow";
+const Q = encodeURIComponent(PLACE);
+const MAP_EMBED = `https://www.google.com/maps?q=${Q}&z=16&output=embed`;
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${Q}`;
+// Live public-transport route (metro, bus, walking legs) from wherever the visitor is.
+const TRANSIT_LINK = `https://www.google.com/maps/dir/?api=1&destination=${Q}&travelmode=transit`;
 
 /* ---------------- Top strip (event alert or default join call-to-action) ---------------- */
 
@@ -67,7 +81,7 @@ function TopStrip() {
     const ev = data.upcomingEvents[0];
     strip = {
       key: `lr-strip-event-${ev.id}-${ev.updatedAt}`,
-      message: `Upcoming: ${ev.title} — ${fmtDate(ev.startsAt, { day: "numeric", month: "short" })}. Register now.`,
+      message: `Upcoming: ${ev.title}, ${fmtDate(ev.startsAt, { day: "numeric", month: "short" })}`,
       href: `/events/${ev.slug}`,
       label: "See details",
       image: ev.cover,
@@ -76,7 +90,7 @@ function TopStrip() {
   } else if (data && settings.joinOpen) {
     strip = {
       key: "lr-strip-join-default",
-      message: "Sign-ups are open — join Life Robo.",
+      message: "Sign-ups are open for Life Robo",
       href: "/join",
       label: "Join now",
       image: "",
@@ -97,10 +111,10 @@ function TopStrip() {
   const inner = (
     <span className="flex items-center gap-3 py-2 pr-12 sm:gap-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/20">
-        <img src={strip.image || settings.logoUrl || "/brand/logo-badge.png"} alt="" className="h-full w-full object-cover" width={32} height={32} />
+        <img {...logoSources(strip.image || settings.logoUrl, 32)} alt="" className="h-full w-full object-cover" width={32} height={32} />
       </span>
       <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
-        {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}.</span>
+        {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}</span>
       </span>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#24086e] transition-transform group-hover:translate-x-0.5">
         {ext ? <ArrowUpRight size={15} /> : <ArrowRight size={15} />}
@@ -109,7 +123,7 @@ function TopStrip() {
   );
 
   return (
-    <div className={cx("relative z-[60] text-white", toneClass[strip.tone])} role="region" aria-label="Announcement">
+    <div className={cx("relative z-[60] text-white", toneClass[strip.tone])} role="region" aria-label="Site announcement">
       <div className="container-x relative">
         {ext ? (
           <a href={strip.href} target="_blank" rel="noopener noreferrer" className="group block">
@@ -174,11 +188,11 @@ function Nav() {
         aria-label="Main"
         className={cx(
           "transition-[background-color,border-color] duration-300",
-          open ? "border-b border-line bg-[#050506]" : scrolled ? "glass border-b border-line" : "border-b border-transparent bg-transparent",
+          open ? "border-b border-line bg-canvas dark:bg-[#050506]" : scrolled ? "glass border-b border-line" : "border-b border-transparent bg-transparent",
         )}
       >
         <div className="container-x flex h-14 items-center justify-between gap-4 md:h-16">
-          <Link to="/" className="flex items-center gap-3 rounded-full" aria-label={`${settings.shortName} — home`}>
+          <Link to="/" className="flex items-center gap-3 rounded-full" aria-label={`${settings.shortName} home`}>
             <Badge src={settings.logoUrl} size={32} />
             <Wordmark className="text-[13px] text-fg md:text-[14px]" />
           </Link>
@@ -188,21 +202,24 @@ function Nav() {
                 <NavLink
                   to={n.to}
                   className={({ isActive }) =>
-                    cx("rounded-full px-3.5 py-2 text-[14px] transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")
+                    n.vortex
+                      ? cx("font-vortex vortex-word mx-1 rounded-full border px-3 py-1.5 text-[13px] font-semibold tracking-[0.2em] transition-colors", isActive ? "border-accent/60" : "border-line-strong hover:border-accent/60")
+                      : cx("rounded-full px-3 py-2 text-[14px] transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")
                   }
                 >
-                  {n.label}
+                  {n.vortex ? n.label.toUpperCase() : n.label}
                 </NavLink>
               </li>
             ))}
           </ul>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link to="/join" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Join the club
             </Link>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-white/10 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-overlay/10 lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -218,7 +235,7 @@ function Nav() {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-[#050506] lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-canvas dark:bg-[#050506] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -237,10 +254,12 @@ function Nav() {
                     to={n.to}
                     end={n.to === "/"}
                     className={({ isActive }) =>
-                      cx("block py-4 text-[28px] font-semibold tracking-tight", isActive ? "text-fg" : "text-fg/70 hover:text-fg")
+                      "vortex" in n && n.vortex
+                        ? "font-vortex vortex-word block py-4 text-[28px] font-semibold tracking-[0.12em]"
+                        : cx("block py-4 text-[28px] font-medium tracking-tight", isActive ? "text-fg" : "text-fg/70 hover:text-fg")
                     }
                   >
-                    {n.label}
+                    {"vortex" in n && n.vortex ? n.label.toUpperCase() : n.label}
                   </NavLink>
                 </motion.li>
               ))}
@@ -274,7 +293,7 @@ export function Socials({ socials, className }: { socials: SocialLinks; classNam
           <SmartLink
             href={href}
             ariaLabel={`Life Robo on ${label}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-muted transition-colors hover:bg-white/[0.12] hover:text-fg"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.06] text-muted transition-colors hover:bg-overlay/[0.12] hover:text-fg"
           >
             <Icon size={18} />
           </SmartLink>
@@ -288,39 +307,35 @@ export function Socials({ socials, className }: { socials: SocialLinks; classNam
 
 function Footer() {
   const { settings } = useSite();
+  const { hash, pathname } = useLocation();
+  // "Contact" lives in the footer on every page; /#contact and the old /contact URL scroll here.
+  useEffect(() => {
+    if (hash !== "#contact") return;
+    const t = window.setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 80);
+    return () => window.clearTimeout(t);
+  }, [hash, pathname]);
   const year = new Date().getFullYear();
   const important = (settings.importantLinks?.length ? settings.importantLinks : DEFAULT_SETTINGS.importantLinks).filter((l) =>
     safeHref(l.url),
   );
   return (
-    <footer className="border-t border-line bg-ink" aria-labelledby="footer-title">
+    <footer id="contact" className="scroll-mt-16 border-t border-line bg-ink" aria-labelledby="footer-title">
       <div className="container-x grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-5">
           <h2 id="footer-title" className="flex items-center gap-4">
             <Badge src={settings.logoUrl} size={64} />
             <span>
-              <Wordmark className="wordmark-gradient block text-[20px]" />
-              <span className="mt-1 block text-[13px] text-dim">Robotics Club · FoET, University of Lucknow</span>
+              <Wordmark className="block text-[20px] text-fg" />
+              <span className="mt-1 block text-[13px] text-dim">Robotics club · FoET, University of Lucknow</span>
             </span>
           </h2>
           <p className="mt-6 max-w-sm text-[15px] text-muted">{settings.mission || settings.heroSubhead}</p>
           <Socials socials={settings.socials} className="mt-6" />
-          <address className="mt-6 text-[14px] not-italic leading-relaxed text-dim">
-            {settings.address}
-            {settings.contactEmail && (
-              <>
-                <br />
-                <a className="link" href={`mailto:${settings.contactEmail}`}>
-                  {settings.contactEmail}
-                </a>
-              </>
-            )}
-          </address>
         </div>
         <nav className="md:col-span-3 md:col-start-7" aria-label="Quick links">
           <p className="eyebrow mb-4">Quick links</p>
           <ul className="space-y-3 text-[15px]">
-            {[{ to: "/", label: "Home" }, ...NAV, { to: "/join", label: "Join the club" }].map((n) => (
+            {[{ to: "/", label: "Home" }, ...NAV, { to: "/join", label: "Join the club" }, { to: "#contact", label: "Contact" }].map((n) => (
               <li key={n.to}>
                 <Link to={n.to} className="text-muted hover:text-fg">
                   {n.label}
@@ -345,10 +360,50 @@ function Footer() {
           </nav>
         )}
       </div>
+      <section className="container-x grid gap-6 pb-16 md:grid-cols-12 md:pb-20" aria-labelledby="contact-title">
+        <div className="md:col-span-5">
+          <h2 id="contact-title" className="eyebrow mb-4">
+            Contact
+          </h2>
+          <p className="max-w-sm text-[15px] text-muted">Questions about joining, collaborating or sponsoring an event? We would love to hear from you.</p>
+          {settings.contactEmail && (
+            <a href={`mailto:${settings.contactEmail}`} className="link mt-5 flex items-center gap-2 break-all text-[17px] font-medium">
+              <Mail size={18} /> {settings.contactEmail}
+            </a>
+          )}
+          {settings.address && <address className="mt-5 max-w-sm text-[15px] not-italic leading-relaxed text-fg/85">{settings.address}</address>}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={TRANSIT_LINK} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+              <Transit size={16} /> Directions by bus or metro
+            </a>
+            <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="link text-[14px]">
+              Open in Google Maps <ArrowUpRight size={14} />
+            </a>
+          </div>
+          {/* Confirmed by the club (2026-12-07). Add metro or bus notes here only once someone has checked them. */}
+          <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted">
+            By shared auto or e-rickshaw: ride to Engineering College Chauraha, then on to Jankipuram Extension.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/join" className="btn btn-primary btn-sm">
+              {settings.joinOpen ? "Join the club" : "Membership info"} <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+        <div className="card relative min-h-[240px] md:col-span-7 md:min-h-[280px]">
+          <iframe
+            title="Google Map: Faculty of Engineering and Technology, University of Lucknow, New Campus"
+            src={MAP_EMBED}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 h-full w-full border-0 dark:[filter:invert(0.92)_hue-rotate(180deg)_saturate(0.7)_brightness(0.95)]"
+          />
+        </div>
+      </section>
       <div className="border-t border-line">
         <div className="container-x flex flex-col gap-2 py-6 text-[12px] text-dim sm:flex-row sm:justify-between">
           <p>© {year} Life Robo, University of Lucknow</p>
-          <p>{settings.tagline}</p>
+          <p>{noStop(settings.tagline)}</p>
         </div>
       </div>
     </footer>
