@@ -62,14 +62,15 @@ export function ImageGrid({ images, title }: { images: string[]; title: string }
   if (!items.length) return null;
   return (
     <>
-      {/* Masonry columns keep each photo's own shape, so group photos are never cropped. */}
+      {/* Masonry columns keep each photo's own shape, so group photos are never cropped.
+          min-h-11 keeps a 44px tap target while a lazy photo has not loaded yet (it is ~0px tall until then). */}
       <ul className="columns-2 gap-3 sm:gap-4 md:columns-3">
         {items.map((it, i) => (
           <li key={it.src + i} className="mb-3 break-inside-avoid sm:mb-4">
             <button
               type="button"
               onClick={() => setOpen(i)}
-              className="group block w-full overflow-hidden rounded-[20px] border border-line bg-elev"
+              className="group block min-h-11 w-full overflow-hidden rounded-[20px] border border-line bg-elev"
               aria-label={`Open ${it.alt}`}
             >
               <img
