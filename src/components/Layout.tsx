@@ -380,6 +380,10 @@ function Footer() {
               Open in Google Maps <ArrowUpRight size={14} />
             </a>
           </div>
+          {/* Confirmed by the club (2026-12-07). Add metro or bus notes here only once someone has checked them. */}
+          <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted">
+            By shared auto or e-rickshaw: ride to Engineering College Chauraha, then on to Jankipuram Extension.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/join" className="btn btn-primary btn-sm">
               {settings.joinOpen ? "Join the club" : "Membership info"} <ArrowRight size={16} />
