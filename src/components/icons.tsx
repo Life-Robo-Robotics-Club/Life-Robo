@@ -90,6 +90,9 @@ export const Sun = (p: P) => (
 export const Moon = (p: P) => (
   <svg {...base(p)}><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" /></svg>
 );
+export const Transit = (p: P) => (
+  <svg {...base(p)}><rect x="5" y="3" width="14" height="14" rx="3" /><path d="M5 11h14M9 21l-1.5-4M15 21l1.5-4M8.5 14h.01M15.5 14h.01" /></svg>
+);
 export const ExternalLink = ArrowUpRight;
 
 /* Brand glyphs (filled) */
