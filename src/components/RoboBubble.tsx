@@ -53,8 +53,11 @@ export function RoboBubble() {
 
   const fact = facts.length ? facts[(day + offset) % facts.length] : null;
 
+  // Below md the bubble sits over the right end of full-width inputs, so it steps aside on any page whose
+  // main content holds a form (join, event registration, quiz). Pure CSS: it also covers forms that
+  // appear after data loads, and the bubble never jumps in and out while the user types.
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 md:bottom-8 md:right-8">
+    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 max-md:[body:has(main_form)_&]:hidden md:bottom-8 md:right-8">
       <AnimatePresence>
         {open && (
           <motion.div
