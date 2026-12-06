@@ -2,7 +2,7 @@
   Home page sections. Each export is self-contained (reads from useSite) so sections can be
   reordered, restyled, or swapped independently as new design references arrive.
 */
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { useSite } from "@/lib/site";
@@ -24,7 +24,7 @@ export function AlertCard() {
   if (!a || !a.image) return null;
   const href = safeHref(a.linkUrl);
   return (
-    <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Announcement">
+    <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Club announcement">
       <Block className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">
@@ -127,11 +127,12 @@ const bentoSpans = [
 // The club has four tracks: one large card, two beside it, and the last across the full row, so no gap is left.
 const spanFor = (i: number, count: number) => (count === 4 && i === 3 ? "md:col-span-6" : bentoSpans[i % bentoSpans.length]);
 // Club photos used behind each "What we do" card when a track has no image of its own.
+// `pos` keeps the subject in frame when a card is much wider than the photo (the last card spans the row).
 const TRACK_PHOTOS = [
-  "/photos/social/ig-vortex-2026-10-03-13.webp",
-  "/photos/team-arduino-arm.jpg",
-  "/photos/team-line-final.jpg",
-  "/photos/social/ig-liferobo-2026-10-11-2.webp",
+  { src: "/photos/social/ig-vortex-2026-10-03-13.webp", pos: "50% 50%" },
+  { src: "/photos/projects/robot-arm-lab.jpg", pos: "50% 40%" },
+  { src: "/photos/team-line-final.jpg", pos: "50% 50%" },
+  { src: "/photos/social/ig-liferobo-2026-10-06-2.webp", pos: "50% 45%" },
 ];
 export function Tracks() {
   const { settings } = useSite();
@@ -141,12 +142,28 @@ export function Tracks() {
       <div className="container-x">
         <SectionHeader id="tracks-title" eyebrow="What we do" title="Learn it, build it, ship it" />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
-          {settings.tracks.map((t, i) => (
-            <Block key={i} className={cx("card relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length))}>
+          {settings.tracks.map((t, i) => {
+            // The last of four cards spans the whole row: text on the left, the photo whole on the right,
+            // instead of a thin dimmed slice of it behind the text.
+            const wide = settings.tracks.length === 4 && i === 3;
+            return (
+            <Block key={i} className={cx("card relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length), wide && "md:min-h-[300px] md:justify-center md:pr-[52%]")}>
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
-                  <Img src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]} alt="" className="!absolute inset-0 opacity-40" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10" aria-hidden="true" />
+                  <Img
+                    src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length].src}
+                    alt=""
+                    className={cx("!absolute inset-0 opacity-50", wide && "md:!left-auto md:w-[48%] md:opacity-100")}
+                    style={t.image ? undefined : ({ "--img-pos": TRACK_PHOTOS[i % TRACK_PHOTOS.length].pos } as CSSProperties)}
+                    imgClassName="[object-position:var(--img-pos,50%_50%)]"
+                  />
+                  <div
+                    className={cx(
+                      "absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 light:from-elev light:via-elev/70 light:to-elev/10",
+                      wide && "md:bg-gradient-to-r md:from-black md:from-52% md:via-black/30 md:via-60% md:to-transparent light:md:from-elev light:md:via-elev/30 light:md:to-transparent",
+                    )}
+                    aria-hidden="true"
+                  />
                 </>
               )}
               <div className="relative">
@@ -155,7 +172,8 @@ export function Tracks() {
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
               </div>
             </Block>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -163,6 +181,13 @@ export function Tracks() {
 }
 
 /* ---------- Process: heading on the left, every step readable on the right ---------- */
+// One photo per step: real club moments, plus one Unsplash photo (Shivansh Upadhyay) where the club has none yet.
+const STEP_PHOTOS = [
+  { src: "/photos/social/ig-vortex-2026-10-03-15.webp", alt: "New members at the Life Robo orientation ceremony" },
+  { src: "/photos/social/ig-liferobo-2026-10-06-6.webp", alt: "Members planning a build around a laptop" },
+  { src: "/photos/team-arduino-arm.jpg", alt: "An Arduino robot arm built by the club" },
+  { src: "/photos/stock/robot-competition-field.webp", alt: "A competition robot on a field mat" },
+];
 export function Process() {
   const { settings } = useSite();
   const steps = settings.process;
@@ -178,10 +203,15 @@ export function Process() {
         </div>
         <ol className="space-y-4 md:col-span-6 md:col-start-7">
           {steps.map((s, i) => (
-            <li key={i} className="card p-6 md:p-8">
-              <p className="part-no">{partNo("STEP", i + 1)}</p>
-              <h3 className="mt-3 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[17px] text-muted">{s.description}</p>
+            <li key={i} className="card flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
+              {STEP_PHOTOS[i] && (
+                <Img src={STEP_PHOTOS[i].src} alt={STEP_PHOTOS[i].alt} aspect="4 / 3" className="w-full shrink-0 rounded-xl sm:w-44" sizes="(min-width: 640px) 176px, 100vw" />
+              )}
+              <div className="px-2 pb-2 sm:px-0 sm:pb-0">
+                <p className="part-no">{partNo("STEP", i + 1)}</p>
+                <h3 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
+                <p className="mt-2 text-[17px] text-muted">{s.description}</p>
+              </div>
             </li>
           ))}
         </ol>
