@@ -78,7 +78,7 @@ export function StatsMarquee() {
 export function Statement() {
   const { settings } = useSite();
   return (
-    <section id="about" className="scroll-mt-20 py-24 md:py-36" aria-labelledby="about-title">
+    <section id="about" className="scroll-mt-20 py-24 md:py-32" aria-labelledby="about-title">
       <div className="container-x grid gap-12 md:grid-cols-12">
         <Reveal className="md:col-span-7">
           <p className="eyebrow">About Life Robo</p>
@@ -108,7 +108,7 @@ export function VisionCard() {
   const { settings } = useSite();
   if (!settings.vision && !settings.mission) return null;
   return (
-    <section className="pb-24 md:pb-36" aria-labelledby="vision-title">
+    <section className="pb-24 md:pb-32" aria-labelledby="vision-title">
       <div className="container-x">
         <Reveal className="relative overflow-hidden rounded-[32px] border border-line-strong p-8 sm:p-12 md:p-16">
           <div className="absolute inset-0 bg-[linear-gradient(125deg,#0b2a6b_0%,#162457_45%,#4a0f24_100%)]" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function Tracks() {
   const { settings } = useSite();
   if (!settings.tracks.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="tracks-title">
+    <section className="py-24 md:py-32" aria-labelledby="tracks-title">
       <div className="container-x">
         <SectionHeader id="tracks-title" eyebrow="What we do" title={<>Learn it. Build it. <span className="text-gradient">Ship it.</span></>} />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
@@ -188,7 +188,7 @@ export function Process() {
   const steps = settings.process;
   if (!steps.length) return null;
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="process-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="process-title">
       <div className="container-x grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
           <div className="md:sticky md:top-32">
@@ -203,7 +203,7 @@ export function Process() {
             </div>
           </div>
         </div>
-        <ol className="space-y-6 md:col-span-6 md:col-start-7 md:space-y-[20vh] md:py-[8vh]">
+        <ol className="space-y-6 md:col-span-6 md:col-start-7 md:space-y-4">
           {steps.map((s, i) => (
             <motion.li
               key={i}
@@ -228,7 +228,7 @@ export function FeaturedProjects() {
   const items = data?.featuredProjects ?? [];
   if (!items.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="projects-title">
+    <section className="py-24 md:py-32" aria-labelledby="projects-title">
       <div className="container-x">
         <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members." action={<MoreLink to="/projects">All projects</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -250,7 +250,7 @@ export function EventsSection() {
   const past = (data?.featuredEvents ?? []).filter((e) => e.status === "past").slice(0, 3);
   const next = upcoming[0];
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="events-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="events-title">
       <div className="container-x">
         <SectionHeader id="events-title" eyebrow="Events" title="On the calendar." action={<MoreLink to="/events">All events</MoreLink>} />
         {next ? (
@@ -331,7 +331,7 @@ export function Highlights() {
 
   if (!items.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="highlights-title" aria-roledescription="carousel">
+    <section className="py-24 md:py-32" aria-labelledby="highlights-title" aria-roledescription="carousel">
       <div className="container-x">
         <SectionHeader
           id="highlights-title"
@@ -411,7 +411,7 @@ export function TeamPreview() {
   const team = (data?.team ?? []).slice(0, 8);
   if (!team.length) return null;
   return (
-    <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="team-title">
+    <section className="border-t border-line bg-ink py-24 md:py-32" aria-labelledby="team-title">
       <div className="container-x">
         <SectionHeader id="team-title" eyebrow="The team" title="The people behind the bots." action={<MoreLink to="/team">Meet everyone</MoreLink>} />
         <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
@@ -444,7 +444,7 @@ export function LatestPosts() {
   const posts = data?.latestPosts ?? [];
   if (!posts.length) return null;
   return (
-    <section className="py-24 md:py-36" aria-labelledby="posts-title">
+    <section className="py-24 md:py-32" aria-labelledby="posts-title">
       <div className="container-x">
         <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench." action={<MoreLink to="/blog">All posts</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -461,7 +461,7 @@ export function LatestPosts() {
 export function JoinCta() {
   const { settings } = useSite();
   return (
-    <section className="relative overflow-hidden border-t border-line py-28 md:py-44" aria-labelledby="join-title">
+    <section className="relative overflow-hidden border-t border-line py-24 md:py-32" aria-labelledby="join-title">
       <div className="tech-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]" aria-hidden="true" />
       <div
         className="absolute left-1/2 top-1/2 h-[500px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"

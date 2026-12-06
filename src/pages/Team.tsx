@@ -69,7 +69,7 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
       </div>
       <h3 className={cx("font-semibold leading-tight tracking-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
       {member.role && <p className={cx("mt-1 font-medium text-accent", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
-      {member.bio && <p className={cx("line-clamp-4 text-muted", compact ? "mt-1.5 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
+      {member.bio && <p className={cx("line-clamp-4 text-muted", compact ? "mt-2 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
       {socials.length > 0 && (
         <ul className={cx("mt-auto flex gap-2", compact ? "pt-4" : "pt-6")}>
           {socials.map(({ href, label, Icon }) => (

@@ -203,8 +203,8 @@ function Nav() {
                   to={n.to}
                   className={({ isActive }) =>
                     n.vortex
-                      ? cx("font-vortex vortex-word mx-1 rounded-full border px-3.5 py-1.5 text-[13px] font-bold tracking-[0.2em] transition-colors", isActive ? "border-accent/60" : "border-line-strong hover:border-accent/60")
-                      : cx("rounded-full px-3.5 py-2 text-[14px] transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")
+                      ? cx("font-vortex vortex-word mx-1 rounded-full border px-3 py-1.5 text-[13px] font-bold tracking-[0.2em] transition-colors", isActive ? "border-accent/60" : "border-line-strong hover:border-accent/60")
+                      : cx("rounded-full px-3 py-2 text-[14px] transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")
                   }
                 >
                   {n.vortex ? n.label.toUpperCase() : n.label}
