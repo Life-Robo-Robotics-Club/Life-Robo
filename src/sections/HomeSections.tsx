@@ -24,7 +24,7 @@ export function AlertCard() {
   if (!a || !a.image) return null;
   const href = safeHref(a.linkUrl);
   return (
-    <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Announcement">
+    <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Club announcement">
       <Block className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">

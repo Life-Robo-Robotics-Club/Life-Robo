@@ -123,7 +123,7 @@ function TopStrip() {
   );
 
   return (
-    <div className={cx("relative z-[60] text-white", toneClass[strip.tone])} role="region" aria-label="Announcement">
+    <div className={cx("relative z-[60] text-white", toneClass[strip.tone])} role="region" aria-label="Site announcement">
       <div className="container-x relative">
         {ext ? (
           <a href={strip.href} target="_blank" rel="noopener noreferrer" className="group block">
