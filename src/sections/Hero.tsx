@@ -51,7 +51,7 @@ export function Hero() {
           <img src={settings.heroImage} alt="" className="h-full w-full object-cover opacity-40" fetchPriority="high" decoding="async" />
         )}
       </motion.div>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.7)_0%,rgb(0_0_0/0.45)_45%,#000_100%)]" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.7)_0%,rgb(0_0_0/0.45)_45%,#000_100%)] light:bg-[linear-gradient(180deg,rgb(255_255_255/0.7)_0%,rgb(255_255_255/0.45)_45%,#fff_100%)]" aria-hidden="true" />
       <div
         className="tech-grid absolute inset-0 animate-grid opacity-40 [mask-image:radial-gradient(ellipse_at_center,#000_15%,transparent_70%)]"
         aria-hidden="true"

@@ -93,7 +93,7 @@ function EventList() {
             <li key={e.id}>
               <Link
                 to={`${BASE}/${e.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-white/[0.04]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-overlay/[0.04]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -380,7 +380,7 @@ function EventAttendance() {
       className={cx(
         "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-colors disabled:opacity-70",
         wide && "min-w-[148px]",
-        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-white/10",
+        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-overlay/10",
       )}
     >
       {r.attended ? (
@@ -493,7 +493,7 @@ function EventAttendance() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((r) => (
-                  <tr key={r.id} className="align-middle hover:bg-white/[0.02]">
+                  <tr key={r.id} className="align-middle hover:bg-overlay/[0.02]">
                     <td className="px-4 py-2.5">{checkIn(r, true)}</td>
                     <td className="px-4 py-2.5">
                       <p className="font-medium text-fg">{r.name}</p>

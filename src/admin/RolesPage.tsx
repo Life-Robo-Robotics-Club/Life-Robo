@@ -152,7 +152,7 @@ function RoleCard({ role, onSaved }: { role: AdminRole; onSaved: (r: AdminRole) 
                 <label
                   className={cx(
                     "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-[14px] transition-colors",
-                    on ? "border-accent/60 bg-accent/10 text-fg" : "border-line text-muted hover:bg-white/[0.04]",
+                    on ? "border-accent/60 bg-accent/10 text-fg" : "border-line text-muted hover:bg-overlay/[0.04]",
                   )}
                 >
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(s.key)} />

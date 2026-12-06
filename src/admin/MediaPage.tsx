@@ -119,7 +119,7 @@ export default function MediaPage() {
                 <button
                   type="button"
                   onClick={() => void copy(m.url)}
-                  className="min-w-0 flex-1 rounded-md px-1.5 py-1 text-left hover:bg-white/5"
+                  className="min-w-0 flex-1 rounded-md px-1.5 py-1 text-left hover:bg-overlay/5"
                   title="Copy path"
                 >
                   <span className="block truncate font-mono text-[11px] text-muted">{m.url.split("/").pop()}</span>

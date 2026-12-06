@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { cx } from "@/lib/format";
 import { Badge } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowUpRight, Close, Menu } from "@/components/icons";
 import type { AdminSection } from "@shared/types";
 import { useAccess } from "./access";
@@ -51,7 +52,7 @@ function Sidebar({ onLogout, onNavigate }: { onLogout: () => void; onNavigate?: 
                 className={({ isActive }) =>
                   cx(
                     "flex min-h-[40px] items-center gap-3 rounded-lg px-2.5 py-1.5 text-[14px] transition-colors",
-                    isActive ? "bg-accent-strong text-white" : "text-fg/90 hover:bg-white/[0.06]",
+                    isActive ? "bg-accent-strong text-white" : "text-fg/90 hover:bg-overlay/[0.06]",
                   )
                 }
               >
@@ -65,18 +66,21 @@ function Sidebar({ onLogout, onNavigate }: { onLogout: () => void; onNavigate?: 
         </ul>
       </nav>
       <div className="flex flex-col gap-1 border-t border-line p-2.5">
-        <a
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 text-[14px] text-fg/90 hover:bg-white/[0.06]"
-        >
-          View site <ArrowUpRight size={15} />
-        </a>
+        <div className="flex items-center gap-1">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[40px] flex-1 items-center justify-between rounded-lg px-2.5 text-[14px] text-fg/90 hover:bg-overlay/[0.06]"
+          >
+            View site <ArrowUpRight size={15} />
+          </a>
+          <ThemeToggle className="shrink-0" />
+        </div>
         <button
           type="button"
           onClick={onLogout}
-          className="flex min-h-[40px] items-center rounded-lg px-2.5 text-left text-[14px] text-[#ff6961] hover:bg-danger/10"
+          className="flex min-h-[40px] items-center rounded-lg px-2.5 text-left text-[14px] text-danger-fg hover:bg-danger/10"
         >
           Log out
         </button>
@@ -135,7 +139,7 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
           ref={menuBtn}
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-overlay/10"
           aria-label="Open menu"
           aria-expanded={open}
           aria-controls="admin-drawer"
@@ -143,6 +147,7 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
           <Menu size={20} />
         </button>
         <p className="min-w-0 flex-1 truncate text-[16px] font-semibold">{current?.label ?? "Admin"}</p>
+        <ThemeToggle className="shrink-0" />
         <Badge size={28} className="mr-2" />
       </header>
 
@@ -157,14 +162,14 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
           aria-label="Admin menu"
           inert={!open}
           className={cx(
-            "absolute inset-y-0 left-0 w-[min(300px,86vw)] border-r border-line bg-ink shadow-2xl transition-transform duration-300 ease-[var(--ease-apple)]",
-            open ? "translate-x-0" : "-translate-x-full",
+            "absolute inset-y-0 left-0 w-[min(300px,86vw)] border-r border-line bg-ink transition-transform duration-300 ease-[var(--ease-apple)]",
+            open ? "translate-x-0 shadow-2xl" : "-translate-x-full",
           )}
         >
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-white/10 hover:text-fg"
+            className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-overlay/10 hover:text-fg"
             aria-label="Close menu"
           >
             <Close size={18} />

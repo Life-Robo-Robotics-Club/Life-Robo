@@ -59,7 +59,7 @@ export default function Dashboard() {
         }
       />
       {failed && (
-        <p role="alert" className="mb-4 rounded-xl bg-danger/10 px-4 py-3 text-[14px] text-[#ff6961]">
+        <p role="alert" className="mb-4 rounded-xl bg-danger/10 px-4 py-3 text-[14px] text-danger-fg">
           Some numbers couldn't be loaded. Refresh to try again.
         </p>
       )}
@@ -118,7 +118,7 @@ export default function Dashboard() {
           {events.loading && !events.data ? (
             <div className="skeleton h-12 w-full" />
           ) : nextEvent ? (
-            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-white/[0.04]">
+            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-overlay/[0.04]">
               <p className="text-[16px] font-medium">{nextEvent.title}</p>
               <p className="text-[14px] text-muted">
                 {fmtDate(nextEvent.startsAt, { weekday: "short" })}
@@ -129,7 +129,7 @@ export default function Dashboard() {
           ) : (
             <p className="text-[14px] text-muted">
               Nothing scheduled.{" "}
-              <Link to="/admin/events/new" className="text-accent hover:underline">
+              <Link to="/admin/events/new" className="text-accent underline underline-offset-2">
                 Create an event
               </Link>
             </p>

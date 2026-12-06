@@ -121,7 +121,7 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-xl"
+          className="fixed inset-0 z-[100] flex flex-col bg-black/95 text-fg backdrop-blur-xl light:text-white"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -130,14 +130,14 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
           onTouchEnd={onTouchEnd}
         >
           <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <p id={titleId} className="text-[14px] tabular-nums text-muted" aria-live="polite">
+            <p id={titleId} className="text-[14px] tabular-nums text-muted light:text-white/70" aria-live="polite">
               Image {index + 1} of {count}
             </p>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-fg transition-colors hover:bg-white/20"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-fg transition-colors hover:bg-white/20 light:text-white"
               aria-label="Close image viewer"
             >
               <Close size={20} />
@@ -169,7 +169,7 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  className="glass absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 sm:left-6 sm:flex"
+                  className="glass absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 light:bg-black/60 light:text-white sm:left-6 sm:flex"
                   aria-label="Previous image"
                 >
                   <ChevronLeft size={22} />
@@ -177,7 +177,7 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  className="glass absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 sm:right-6 sm:flex"
+                  className="glass absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 light:bg-black/60 light:text-white sm:right-6 sm:flex"
                   aria-label="Next image"
                 >
                   <ChevronRight size={22} />
@@ -187,7 +187,7 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
           </div>
 
           <div className="flex min-h-[72px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <p className="max-w-3xl text-[15px] text-muted">{item.caption || item.alt}</p>
+            <p className="max-w-3xl text-[15px] text-muted light:text-white/70">{item.caption || item.alt}</p>
             {count > 1 && (
               <div className="flex shrink-0 gap-2 sm:hidden">
                 <button type="button" onClick={() => go(-1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="Previous image">

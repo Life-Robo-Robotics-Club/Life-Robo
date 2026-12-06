@@ -98,7 +98,7 @@ export default function SignupsPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((s) => (
-                  <tr key={s.id} className="align-top hover:bg-white/[0.02]">
+                  <tr key={s.id} className="align-top hover:bg-overlay/[0.02]">
                     <td className="px-4 py-3 font-medium text-fg">{s.name}</td>
                     <td className="px-4 py-3">
                       <a href={`mailto:${s.email}`} className="text-accent hover:underline">{s.email}</a>

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Badge } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ApiError, adminApi } from "./adminApi";
 import { Spinner } from "./ui";
 
@@ -35,6 +36,7 @@ export default function Login({ onSuccess, expired }: { onSuccess: () => void; e
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-canvas px-4 py-12">
       <div className="tech-grid mask-fade-b pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+      <ThemeToggle className="absolute right-3 top-3 z-10" />
       <div className="relative w-full max-w-[380px]">
         <div className="mb-8 flex flex-col items-center text-center">
           <Badge size={72} />
@@ -67,7 +69,7 @@ export default function Login({ onSuccess, expired }: { onSuccess: () => void; e
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[13px] text-accent hover:bg-white/5"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[13px] text-accent hover:bg-overlay/5"
               aria-pressed={show}
               aria-label={show ? "Hide password" : "Show password"}
             >
@@ -78,7 +80,7 @@ export default function Login({ onSuccess, expired }: { onSuccess: () => void; e
             <div
               id={`${id}-err`}
               role="alert"
-              className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${error.locked ? "bg-warn/10 text-warn" : "bg-danger/10 text-[#ff6961]"}`}
+              className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${error.locked ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger-fg"}`}
             >
               {error.locked && <strong className="block">Sign-in temporarily locked</strong>}
               {error.message}

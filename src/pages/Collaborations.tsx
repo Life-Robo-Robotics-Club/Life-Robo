@@ -8,7 +8,7 @@ import { PageHero, Reveal, SectionHeader, SmartLink } from "@/components/ui";
 
 function LogoTile({ src, alt, className = "h-28 w-28 sm:h-32 sm:w-32" }: { src: string; alt: string; className?: string }) {
   return (
-    <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 ${className}`}>
+    <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-2 ${className}`}>
       <img src={src} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-contain" />
     </div>
   );

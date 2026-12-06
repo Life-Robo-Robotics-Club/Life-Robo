@@ -9,6 +9,7 @@ import { Badge, Wordmark } from "./Brand";
 import { ArrowRight, ArrowUpRight, Close, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
 import { SmartLink } from "./ui";
 import { RoboBubble } from "./RoboBubble";
+import { ThemeToggle } from "./ThemeToggle";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const NAV = [
@@ -182,7 +183,7 @@ function Nav() {
         aria-label="Main"
         className={cx(
           "transition-[background-color,border-color] duration-300",
-          open ? "border-b border-line bg-[#050506]" : scrolled ? "glass border-b border-line" : "border-b border-transparent bg-transparent",
+          open ? "border-b border-line bg-canvas dark:bg-[#050506]" : scrolled ? "glass border-b border-line" : "border-b border-transparent bg-transparent",
         )}
       >
         <div className="container-x flex h-14 items-center justify-between gap-4 md:h-16">
@@ -207,12 +208,13 @@ function Nav() {
             ))}
           </ul>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link to="/join" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Join the club
             </Link>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-white/10 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-overlay/10 lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -228,7 +230,7 @@ function Nav() {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-[#050506] lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-canvas dark:bg-[#050506] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -286,7 +288,7 @@ export function Socials({ socials, className }: { socials: SocialLinks; classNam
           <SmartLink
             href={href}
             ariaLabel={`Life Robo on ${label}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-muted transition-colors hover:bg-white/[0.12] hover:text-fg"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.06] text-muted transition-colors hover:bg-overlay/[0.12] hover:text-fg"
           >
             <Icon size={18} />
           </SmartLink>
@@ -380,7 +382,7 @@ function Footer() {
             src={MAP_EMBED}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="absolute inset-0 h-full w-full border-0 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.7)_brightness(0.95)]"
+            className="absolute inset-0 h-full w-full border-0 dark:[filter:invert(0.92)_hue-rotate(180deg)_saturate(0.7)_brightness(0.95)]"
           />
         </div>
       </section>
