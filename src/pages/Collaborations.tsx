@@ -4,7 +4,7 @@ import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
 import { safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Instagram, LinkedIn } from "@/components/icons";
-import { PageHero, Reveal, SectionHeader, SmartLink } from "@/components/ui";
+import { PageHero, Block, SectionHeader, SmartLink } from "@/components/ui";
 
 function LogoTile({ src, alt, className = "h-28 w-28 sm:h-32 sm:w-32" }: { src: string; alt: string; className?: string }) {
   return (
@@ -80,10 +80,10 @@ export default function Collaborations() {
             Our partners
           </h2>
           <ul className="grid gap-5 md:grid-cols-2">
-            {partners.map((p, i) => (
-              <Reveal as="li" key={p.id} delay={i * 0.06}>
+            {partners.map((p) => (
+              <Block as="li" key={p.id}>
                 <PartnerCard partner={p} />
-              </Reveal>
+              </Block>
             ))}
           </ul>
         </section>
@@ -94,11 +94,11 @@ export default function Collaborations() {
           <SectionHeader id="goals-title" eyebrow="Why we partner" title="Room to learn, and room to grow" />
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {settings.collabGoals.map((g, i) => (
-              <Reveal as="li" key={i} delay={i * 0.05} className="card p-6">
+              <Block as="li" key={i} className="card p-6">
                 <span className="text-[14px] tabular-nums text-dim">{i + 1}</span>
                 <h3 className="mt-3 text-[19px] font-medium leading-snug tracking-tight">{g.title}</h3>
                 <p className="mt-2 text-[15px] text-muted">{g.description}</p>
-              </Reveal>
+              </Block>
             ))}
           </ol>
         </section>
@@ -106,7 +106,7 @@ export default function Collaborations() {
 
       {settings.seriesName && (
         <section className="container-x pb-20 md:pb-28">
-          <Reveal>
+          <Block>
             <Link
               to="/vortex"
               className="card flex flex-col gap-6 p-8 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:justify-between sm:p-12"
@@ -122,12 +122,12 @@ export default function Collaborations() {
                 See every session <ArrowRight size={18} />
               </span>
             </Link>
-          </Reveal>
+          </Block>
         </section>
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Reveal className="card flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+        <Block className="card flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
             <h2 className="title">Want to work with us?</h2>
             <p className="mt-3 text-muted">
@@ -143,7 +143,7 @@ export default function Collaborations() {
               Join the club
             </Link>
           </div>
-        </Reveal>
+        </Block>
       </section>
     </>
   );

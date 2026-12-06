@@ -10,7 +10,7 @@ import {
   LatestPosts,
   Process,
   Statement,
-  StatsMarquee,
+  Stats,
   TeamPreview,
   Tracks,
   VisionCard,
@@ -25,7 +25,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <StatsMarquee />
+      <Stats />
       <Statement />
       <VisionCard />
       <AlertCard />

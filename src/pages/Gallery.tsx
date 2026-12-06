@@ -3,7 +3,7 @@ import type { GalleryImage, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { EmptyState, ErrorState, Img, PageHero, Reveal, Skeleton } from "@/components/ui";
+import { EmptyState, ErrorState, Img, PageHero, Block, Skeleton } from "@/components/ui";
 import { Lightbox, type LightboxItem } from "./_Lightbox";
 
 // Varied aspect ratios give the column layout its masonry rhythm.
@@ -52,7 +52,7 @@ export default function Gallery() {
           <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
             {images.map((g, i) => (
               <li key={g.id} className="mb-4 break-inside-avoid">
-                <Reveal y={20} delay={Math.min(i % 3, 2) * 0.05}>
+                <Block>
                   <button
                     type="button"
                     onClick={() => setOpen(i)}
@@ -63,7 +63,7 @@ export default function Gallery() {
                       src={g.url}
                       alt={g.alt || g.caption || ""}
                       aspect={ASPECTS[i % ASPECTS.length]}
-                      imgClassName="group-hover:scale-[1.04]"
+
                     />
                     {g.caption && (
                       <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-5 pb-4 pt-12 text-[14px] text-fg light:text-white opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
@@ -71,7 +71,7 @@ export default function Gallery() {
                       </span>
                     )}
                   </button>
-                </Reveal>
+                </Block>
               </li>
             ))}
           </ul>

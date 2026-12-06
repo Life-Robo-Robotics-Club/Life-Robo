@@ -1,14 +1,14 @@
 import { Link } from "react-router";
 import { usePageMeta } from "@/lib/seo";
 import { ArrowRight } from "@/components/icons";
-import { Reveal } from "@/components/ui";
+import { Block } from "@/components/ui";
 
 export default function NotFound({ what }: { what?: string }) {
   usePageMeta("Page not found", "The page you were looking for doesn't exist.");
   return (
     <section className="flex min-h-[80vh] items-center pb-24 pt-36" aria-labelledby="nf-title">
       <div className="container-x text-center">
-        <Reveal>
+        <Block>
           <p className="font-mono text-[clamp(6rem,24vw,14rem)] font-medium text-dim leading-none tracking-[-0.05em]" aria-hidden="true">
             404
           </p>
@@ -26,7 +26,7 @@ export default function NotFound({ what }: { what?: string }) {
               See events <ArrowRight size={18} />
             </Link>
           </div>
-        </Reveal>
+        </Block>
       </div>
     </section>
   );

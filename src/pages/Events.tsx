@@ -6,11 +6,11 @@ import { usePageMeta } from "@/lib/seo";
 import { fmtDate, fmtTime, partNo } from "@/lib/format";
 import { EventCard } from "@/components/Cards";
 import { ArrowRight, Calendar, Clock, Pin } from "@/components/icons";
-import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Block, SectionHeader, Skeleton } from "@/components/ui";
 
 function FeaturedEvent({ event }: { event: ClubEvent }) {
   return (
-    <Reveal>
+    <Block>
       <article className="card grid md:grid-cols-2" aria-labelledby={`fe-${event.id}`}>
         <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
           <p className="flex items-baseline gap-3">
@@ -51,7 +51,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
           <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="h-full" />
         </div>
       </article>
-    </Reveal>
+    </Block>
   );
 }
 
@@ -96,10 +96,10 @@ function Upcoming() {
           <FeaturedEvent event={featured} />
           {rest.length > 0 && (
             <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((e, i) => (
-                <Reveal as="li" key={e.id} delay={Math.min(i, 5) * 0.06}>
+              {rest.map((e) => (
+                <Block as="li" key={e.id}>
                   <EventCard event={e} />
-                </Reveal>
+                </Block>
               ))}
             </ul>
           )}
@@ -124,10 +124,10 @@ function Past() {
           <EmptyState title="No past events yet" body="Once our first events wrap up, you'll find them here." />
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((e, i) => (
-              <Reveal as="li" key={e.id} delay={Math.min(i % 3, 2) * 0.06}>
+            {items.map((e) => (
+              <Block as="li" key={e.id}>
                 <EventCard event={e} />
-              </Reveal>
+              </Block>
             ))}
           </ul>
         )}

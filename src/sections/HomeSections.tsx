@@ -8,7 +8,7 @@ import { useReducedMotion } from "motion/react";
 import { useSite } from "@/lib/site";
 import { cx, fmtDate, fmtTime, noStop, partNo, safeHref } from "@/lib/format";
 import { EventCard, PostCard, ProjectCard } from "@/components/Cards";
-import { EmptyState, Img, Reveal, SectionHeader, SmartLink } from "@/components/ui";
+import { EmptyState, Img, Block, SectionHeader, SmartLink } from "@/components/ui";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, Pin } from "@/components/icons";
 
 const MoreLink = ({ to, children }: { to: string; children: string }) => (
@@ -25,7 +25,7 @@ export function AlertCard() {
   const href = safeHref(a.linkUrl);
   return (
     <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Announcement">
-      <Reveal className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Block className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">
           <p className="eyebrow">Announcement</p>
@@ -36,40 +36,25 @@ export function AlertCard() {
             </SmartLink>
           )}
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }
 
-/* ---------- Stats + marquee ---------- */
-export function StatsMarquee() {
+/* ---------- Stats: four quiet figures (the looping marquee only repeated the track names shown below) ---------- */
+export function Stats() {
   const { settings } = useSite();
-  const words = settings.tracks.length
-    ? settings.tracks.map((t) => t.title)
-    : ["Robot building", "Embedded systems", "Coding & automation", "Competitions", "Mentorship"];
+  if (!settings.stats.length) return null;
   return (
     <section aria-label="Club at a glance" className="border-y border-line bg-ink">
-      {settings.stats.length > 0 && (
-        <div className="container-x grid grid-cols-2 gap-y-10 py-14 md:grid-cols-4 md:py-16">
-          {settings.stats.map((s, i) => (
-            <Reveal key={i} delay={i * 0.08} className="text-center md:text-left">
-              <p className="text-[clamp(2rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em] tabular-nums text-fg">{s.value}</p>
-              <p className="mt-2 text-[15px] text-muted">{s.label}</p>
-            </Reveal>
-          ))}
-        </div>
-      )}
-      {/* Decorative repeat of the track titles (listed in full in Tracks), so hidden from assistive tech.
-          fg/50 is ~5:1 on ink: AA even at the 20px mobile size, where the text no longer counts as large. */}
-      <div className={cx("mask-fade-x overflow-hidden py-6", settings.stats.length > 0 && "border-t border-line")} aria-hidden="true">
-        <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
-          {[...words, ...words, ...words, ...words].map((w, i) => (
-            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/50">
-              {w} <span className="text-accent/60">✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <dl className="container-x grid grid-cols-2 gap-x-4 gap-y-8 py-12 md:grid-cols-4 md:py-16">
+        {settings.stats.map((s, i) => (
+          <div key={i} className="flex flex-col-reverse">
+            <dt className="mt-2 text-[15px] text-muted">{s.label}</dt>
+            <dd className="text-[clamp(2rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em] tabular-nums text-fg">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -80,21 +65,21 @@ export function Statement() {
   return (
     <section id="about" className="scroll-mt-20 py-24 md:py-32" aria-labelledby="about-title">
       <div className="container-x grid gap-12 md:grid-cols-12">
-        <Reveal className="md:col-span-7">
+        <Block className="md:col-span-7">
           <p className="eyebrow">About Life Robo</p>
           <h2 id="about-title" className="mt-4 text-balance text-[clamp(2.5rem,6vw,5rem)] font-medium leading-[1] tracking-[-0.03em]">
             {noStop(settings.tagline)}
           </h2>
           <span className="mt-8 block h-1 w-16 rounded-full bg-accent" aria-hidden="true" />
-        </Reveal>
-        <Reveal className="md:col-span-5 md:pt-14" delay={0.12}>
+        </Block>
+        <Block className="md:col-span-5 md:pt-14">
           <p className="text-[clamp(1.25rem,2vw,1.5rem)] font-medium leading-snug tracking-tight text-fg">{noStop(settings.aboutHeading)}</p>
           {settings.aboutBody && <p className="mt-5 whitespace-pre-line text-[17px] leading-relaxed text-muted md:text-[19px]">{settings.aboutBody}</p>}
-        </Reveal>
+        </Block>
         {settings.aboutImage && (
-          <Reveal className="md:col-span-12" delay={0.1}>
+          <Block className="md:col-span-12">
             <Img src={settings.aboutImage} alt="Life Robo members at a club session" aspect="21/9" className="rounded-[20px]" />
-          </Reveal>
+          </Block>
         )}
       </div>
     </section>
@@ -108,7 +93,7 @@ export function VisionCard() {
   return (
     <section className="pb-24 md:pb-32" aria-labelledby="vision-title">
       <div className="container-x">
-        <Reveal className="card p-8 sm:p-12 md:p-16">
+        <Block className="card p-8 sm:p-12 md:p-16">
           <div className="grid gap-10 md:grid-cols-2 md:gap-16">
             {settings.vision && (
               <div>
@@ -124,7 +109,7 @@ export function VisionCard() {
               </div>
             )}
           </div>
-        </Reveal>
+        </Block>
       </div>
     </section>
   );
@@ -155,7 +140,7 @@ export function Tracks() {
         <SectionHeader id="tracks-title" eyebrow="What we do" title="Learn it, build it, ship it" />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
           {settings.tracks.map((t, i) => (
-            <Reveal key={i} delay={i * 0.06} className={cx("card relative flex flex-col justify-end p-7 md:p-9", bentoSpans[i % bentoSpans.length])}>
+            <Block key={i} className={cx("card relative flex flex-col justify-end p-7 md:p-9", bentoSpans[i % bentoSpans.length])}>
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
                   <Img src={t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]} alt="" className="!absolute inset-0 opacity-40" />
@@ -167,7 +152,7 @@ export function Tracks() {
                 <h3 className={cx("font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
               </div>
-            </Reveal>
+            </Block>
           ))}
         </div>
       </div>
@@ -213,10 +198,10 @@ export function FeaturedProjects() {
       <div className="container-x">
         <SectionHeader id="projects-title" eyebrow="Projects" title="Built by members" action={<MoreLink to="/projects">All projects</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.slice(0, 3).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08}>
+          {items.slice(0, 3).map((p) => (
+            <Block key={p.id}>
               <ProjectCard project={p} />
-            </Reveal>
+            </Block>
           ))}
         </div>
       </div>
@@ -235,9 +220,9 @@ export function EventsSection() {
       <div className="container-x">
         <SectionHeader id="events-title" eyebrow="Events" title="On the calendar" action={<MoreLink to="/events">All events</MoreLink>} />
         {next ? (
-          <Reveal>
+          <Block>
             <Link to={`/events/${next.slug}`} className="card group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-              <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" imgClassName="group-hover:scale-[1.03]" />
+              <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" />
               <div className="flex flex-col justify-center p-8 md:p-14">
                 <p className="flex items-baseline gap-3">
                   <span className="eyebrow">Next up</span>
@@ -253,7 +238,7 @@ export function EventsSection() {
                 <span className="link mt-8 text-[17px]">Event details <ArrowRight size={16} /></span>
               </div>
             </Link>
-          </Reveal>
+          </Block>
         ) : (
           <EmptyState
             title="No upcoming events right now"
@@ -263,8 +248,8 @@ export function EventsSection() {
         )}
         {upcoming.length > 1 && (
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.slice(1, 4).map((e, i) => (
-              <Reveal key={e.id} delay={i * 0.08}><EventCard event={e} /></Reveal>
+            {upcoming.slice(1, 4).map((e) => (
+              <Block key={e.id}><EventCard event={e} /></Block>
             ))}
           </div>
         )}
@@ -272,8 +257,8 @@ export function EventsSection() {
           <>
             <h3 className="mb-6 mt-20 text-[24px] font-medium tracking-tight">Recently</h3>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {past.map((e, i) => (
-                <Reveal key={e.id} delay={i * 0.08}><EventCard event={e} /></Reveal>
+              {past.map((e) => (
+                <Block key={e.id}><EventCard event={e} /></Block>
               ))}
             </div>
           </>
@@ -336,7 +321,7 @@ export function Highlights() {
           }
         />
       </div>
-      <Reveal>
+      <Block>
         <ul
           ref={track}
           onScroll={onScroll}
@@ -348,7 +333,7 @@ export function Highlights() {
           {items.map((g, i) => (
             <li key={g.id} className="w-[84vw] shrink-0 snap-start sm:w-[560px] lg:w-[680px]" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
               <Link to="/gallery" className="group block">
-                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[20px]" imgClassName="group-hover:scale-[1.03]" />
+                <Img src={g.url} alt={g.alt || g.caption || "Life Robo event photo"} aspect="3/2" className="rounded-[20px]" />
                 {g.caption && <p className="mt-3 text-[14px] text-muted">{g.caption}</p>}
               </Link>
             </li>
@@ -369,14 +354,14 @@ export function Highlights() {
               <span
                 aria-hidden="true"
                 className={cx(
-                  "h-2 rounded-full transition-[width,background-color] duration-300",
-                  i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 group-hover:bg-overlay/45",
+                  "h-2 w-2 rounded-full transition-colors duration-150",
+                  i === active ? "bg-fg" : "bg-overlay/25 group-hover:bg-overlay/45",
                 )}
               />
             </button>
           ))}
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }
@@ -399,8 +384,8 @@ export function TeamPreview() {
       <div className="container-x">
         <SectionHeader id="team-title" eyebrow="The team" title="The people behind the bots" action={<MoreLink to="/team">Meet everyone</MoreLink>} />
         <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-          {team.map((m, i) => (
-            <Reveal as="li" key={m.id} delay={(i % 4) * 0.06} className="text-center">
+          {team.map((m) => (
+            <Block as="li" key={m.id} className="text-center">
               {m.photo ? (
                 <Img src={m.photo} alt={m.name} aspect="1/1" className="mx-auto w-full max-w-[200px] rounded-full" />
               ) : (
@@ -414,7 +399,7 @@ export function TeamPreview() {
               )}
               <p className="mt-4 text-[17px] font-medium">{m.name}</p>
               <p className="text-[14px] text-muted">{m.role}</p>
-            </Reveal>
+            </Block>
           ))}
         </ul>
       </div>
@@ -432,8 +417,8 @@ export function LatestPosts() {
       <div className="container-x">
         <SectionHeader id="posts-title" eyebrow="From the blog" title="Notes from the workbench" action={<MoreLink to="/blog">All posts</MoreLink>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.slice(0, 3).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08}><PostCard post={p} /></Reveal>
+          {posts.slice(0, 3).map((p) => (
+            <Block key={p.id}><PostCard post={p} /></Block>
           ))}
         </div>
       </div>
@@ -446,7 +431,7 @@ export function JoinCta() {
   const { settings } = useSite();
   return (
     <section className="border-t border-line py-24 md:py-32" aria-labelledby="join-title">
-      <Reveal className="container-x text-center">
+      <Block className="container-x text-center">
         <p className="eyebrow">{noStop(settings.tagline)}</p>
         <h2 id="join-title" className="display mx-auto mt-4 max-w-4xl">
           {noStop(settings.joinHeading)}
@@ -458,7 +443,7 @@ export function JoinCta() {
           </Link>
           <a href="#contact" className="btn btn-secondary">Talk to us</a>
         </div>
-      </Reveal>
+      </Block>
     </section>
   );
 }

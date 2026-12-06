@@ -6,7 +6,7 @@ import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Pin } from "@/components/icons";
 import { ShareButton } from "@/components/ShareButton";
 import { QrButton } from "@/components/QrButton";
-import { ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, ImageGrid, Markdown, is404 } from "./_shared";
 import { RegisterForm } from "./_RegisterForm";
@@ -53,10 +53,10 @@ export default function EventDetail() {
       ) : (
         <>
           <div className="mt-8 grid gap-10 md:grid-cols-12 md:gap-14">
-            <Reveal className="md:col-span-5">
+            <Block className="md:col-span-5">
               <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="rounded-[20px] border border-line" />
-            </Reveal>
-            <Reveal className="md:col-span-7" delay={0.08}>
+            </Block>
+            <Block className="md:col-span-7">
               <p className="mb-4 flex items-baseline gap-3">
                 <span className="eyebrow">{event.status === "upcoming" ? "Upcoming event" : "Past event"}</span>
                 <span className="part-no">{partNo("WS", event.id)}</span>
@@ -111,7 +111,7 @@ export default function EventDetail() {
                 </div>
               )}
               <Markdown source={event.body} className="prose-lr mt-10 max-w-2xl" />
-            </Reveal>
+            </Block>
           </div>
 
           {event.resources?.some((r) => safeHref(r.url)) && (

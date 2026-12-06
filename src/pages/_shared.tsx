@@ -80,7 +80,7 @@ export function ImageGrid({ images, title }: { images: string[]; title: string }
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="block h-auto w-full [aspect-ratio:auto_4/3] transition-transform duration-500 group-hover:scale-[1.03]"
+                className="block h-auto w-full [aspect-ratio:auto_4/3]"
               />
             </button>
           </li>

@@ -4,7 +4,7 @@ import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { partNo, safeHref } from "@/lib/format";
 import { ArrowUpRight } from "@/components/icons";
-import { ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, Markdown, is404 } from "./_shared";
 
@@ -30,7 +30,7 @@ export default function ProjectDetail() {
         </div>
       ) : (
         <>
-          <Reveal className="mt-8 max-w-4xl">
+          <Block className="mt-8 max-w-4xl">
             <p className="flex items-baseline gap-3">
               <span className="part-no">{partNo("PRJ", project.id)}</span>
               {project.category && (
@@ -62,8 +62,8 @@ export default function ProjectDetail() {
                 ))}
               </div>
             )}
-          </Reveal>
-          <Reveal className="mt-12 md:mt-16" delay={0.08}>
+          </Block>
+          <Block className="mt-12 md:mt-16">
             <Img
               src={project.cover}
               alt={project.coverAlt || project.title}
@@ -71,7 +71,7 @@ export default function ProjectDetail() {
               priority
               className="rounded-[20px] border border-line"
             />
-          </Reveal>
+          </Block>
           <Markdown source={project.body} className="prose-lr mx-auto mt-14 max-w-2xl md:mt-20" />
         </>
       )}

@@ -14,7 +14,7 @@ export function EventCard({ event, priority }: { event: ClubEvent; priority?: bo
           alt={event.coverAlt || event.title}
           aspect="4/5"
           priority={priority}
-          imgClassName="group-hover:scale-[1.04]"
+
         />
         <div className="glass absolute left-4 top-4 flex flex-col items-center rounded-2xl px-3 py-2 text-center leading-none">
           <span className="text-[22px] font-medium tabular-nums">{d.day}</span>
@@ -42,7 +42,7 @@ export function EventCard({ event, priority }: { event: ClubEvent; priority?: bo
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link to={`/projects/${project.slug}`} className="card group flex h-full flex-col transition-colors hover:border-line-strong">
-      <Img src={project.cover} alt={project.coverAlt || project.title} aspect="4/3" imgClassName="group-hover:scale-[1.04]" />
+      <Img src={project.cover} alt={project.coverAlt || project.title} aspect="4/3" />
       <div className="flex flex-1 flex-col p-6">
         <p className="flex items-baseline gap-3">
           <span className="part-no">{partNo("PRJ", project.id)}</span>
@@ -61,7 +61,7 @@ export function ProjectCard({ project }: { project: Project }) {
 export function PostCard({ post }: { post: Post }) {
   return (
     <Link to={`/blog/${post.slug}`} className="card group flex h-full flex-col transition-colors hover:border-line-strong">
-      <Img src={post.cover} alt={post.coverAlt || post.title} aspect="16/10" imgClassName="group-hover:scale-[1.04]" />
+      <Img src={post.cover} alt={post.coverAlt || post.title} aspect="16/10" />
       <div className="flex flex-1 flex-col p-6">
         <p className="text-[13px] text-dim">{fmtDate(post.publishedAt)}</p>
         <h3 className="mt-2 text-[20px] font-medium leading-tight tracking-tight">{post.title}</h3>

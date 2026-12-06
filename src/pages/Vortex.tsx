@@ -6,7 +6,7 @@ import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
 import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Instagram, LinkedIn, Pin } from "@/components/icons";
-import { CardSkeletons, EmptyState, ErrorState, Img, Reveal, SmartLink } from "@/components/ui";
+import { Block, CardSkeletons, EmptyState, Enter, ErrorState, Img, SmartLink } from "@/components/ui";
 import { ImageGrid } from "./_shared";
 
 const linkIcon = (label: string) => (/insta/i.test(label) ? Instagram : /linked/i.test(label) ? LinkedIn : ArrowUpRight);
@@ -19,7 +19,7 @@ function SessionRow({ event }: { event: ClubEvent }) {
       className="card group grid gap-0 transition-colors hover:border-line-strong md:grid-cols-12"
     >
       <div className="relative md:col-span-4">
-        <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/3" imgClassName="group-hover:scale-[1.04]" className="h-full" />
+        <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/3" className="h-full" />
         {upcoming && (
           <span className="absolute right-4 top-4 rounded-full bg-accent-strong px-3 py-1 text-[12px] font-medium text-white">Upcoming</span>
         )}
@@ -70,7 +70,7 @@ export default function Vortex() {
     <>
       <header className="flex min-h-[88svh] items-center pb-16 pt-32 md:pt-40">
         <div className="container-x text-center">
-          <Reveal>
+          <Enter>
             <p className="eyebrow mb-6">{settings.shortName} presents</p>
             <h1 className="font-vortex vortex-word text-[clamp(3.5rem,17vw,13rem)] font-semibold leading-[0.9] tracking-[0.06em]">
               {name.toUpperCase()}
@@ -115,13 +115,13 @@ export default function Vortex() {
                 </div>
               </dl>
             )}
-          </Reveal>
+          </Enter>
         </div>
       </header>
 
       {paragraphs.length > 0 && (
         <section className="container-x pb-20 md:pb-28" aria-labelledby="vortex-about">
-          <Reveal className="grid gap-8 md:grid-cols-12 md:gap-14">
+          <Block className="grid gap-8 md:grid-cols-12 md:gap-14">
             <h2 id="vortex-about" className="title md:col-span-4">
               What is <span className="font-vortex text-violet">{name}</span>?
             </h2>
@@ -130,16 +130,16 @@ export default function Vortex() {
                 <p key={i}>{p}</p>
               ))}
             </div>
-          </Reveal>
+          </Block>
         </section>
       )}
 
       <section id="sessions" className="container-x scroll-mt-24 pb-20 md:pb-28" aria-labelledby="vortex-sessions">
-        <Reveal>
+        <Block>
           <h2 id="vortex-sessions" className="title mb-8 md:mb-10">
             The sessions
           </h2>
-        </Reveal>
+        </Block>
         {loading ? (
           <CardSkeletons count={2} aspect="4/3" />
         ) : error ? (
@@ -148,10 +148,10 @@ export default function Vortex() {
           <EmptyState title="First session announced soon" body={`Follow ${name} on Instagram and LinkedIn for the date.`} />
         ) : (
           <ol className="space-y-5">
-            {events.map((e, i) => (
-              <Reveal as="li" key={e.id} delay={Math.min(i, 3) * 0.05}>
+            {events.map((e) => (
+              <Block as="li" key={e.id}>
                 <SessionRow event={e} />
-              </Reveal>
+              </Block>
             ))}
           </ol>
         )}
@@ -159,17 +159,17 @@ export default function Vortex() {
 
       {photos.length > 0 && (
         <section className="container-x pb-20 md:pb-28" aria-labelledby="vortex-photos">
-          <Reveal>
+          <Block>
             <h2 id="vortex-photos" className="title mb-8 md:mb-10">
               From the room
             </h2>
-          </Reveal>
+          </Block>
           <ImageGrid images={photos} title={name} />
         </section>
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Reveal className="card p-8 text-center sm:p-12">
+        <Block className="card p-8 text-center sm:p-12">
           <div>
             <p className="eyebrow">Be in the next one</p>
             <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year, no experience needed</h2>
@@ -196,7 +196,7 @@ export default function Vortex() {
               </ul>
             )}
           </div>
-        </Reveal>
+        </Block>
       </section>
     </>
   );

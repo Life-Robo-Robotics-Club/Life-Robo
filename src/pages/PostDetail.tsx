@@ -3,7 +3,7 @@ import type { ItemResponse, Post } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { fmtDate } from "@/lib/format";
-import { ErrorState, Img, Reveal, Skeleton } from "@/components/ui";
+import { ErrorState, Img, Block, Skeleton } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, Markdown, is404 } from "./_shared";
 
@@ -41,17 +41,17 @@ export default function PostDetail() {
         </div>
       ) : (
         <>
-          <Reveal className="mx-auto mt-8 max-w-3xl">
+          <Block className="mx-auto mt-8 max-w-3xl">
             <p className="text-[15px] text-muted">
               <time dateTime={post.publishedAt}>{fmtDate(post.publishedAt, { month: "long" })}</time>
             </p>
             <h1 className="headline mt-4">{post.title}</h1>
             {post.excerpt && <p className="mt-6 text-lg text-muted md:text-xl">{post.excerpt}</p>}
-          </Reveal>
+          </Block>
           {post.cover && (
-            <Reveal className="mx-auto mt-12 max-w-5xl" delay={0.08}>
+            <Block className="mx-auto mt-12 max-w-5xl">
               <Img src={post.cover} alt={post.coverAlt || post.title} aspect="16/9" priority className="rounded-[20px] border border-line" />
-            </Reveal>
+            </Block>
           )}
           <Markdown source={post.body} className="prose-lr mx-auto mt-14 max-w-2xl" />
         </>

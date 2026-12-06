@@ -4,7 +4,7 @@ import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { cx, safeHref } from "@/lib/format";
 import { GitHub, Instagram, LinkedIn } from "@/components/icons";
-import { EmptyState, ErrorState, Img, PageHero, Reveal, Skeleton, SmartLink } from "@/components/ui";
+import { EmptyState, ErrorState, Img, PageHero, Block, Skeleton, SmartLink } from "@/components/ui";
 
 const ORDER = [
   "faculty",
@@ -145,16 +145,16 @@ export default function Team() {
         ) : (
           groups.map((g) => (
             <section key={g.key} aria-labelledby={`team-${g.key}`}>
-              <Reveal>
+              <Block>
                 <h2 id={`team-${g.key}`} className="title mb-8 md:mb-10">
                   {g.title}
                 </h2>
-              </Reveal>
+              </Block>
               <ul className={cx("grid", g.compact ? "grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4" : "gap-5 sm:grid-cols-2 lg:grid-cols-3")}>
-                {g.members.map((m, i) => (
-                  <Reveal as="li" key={m.id} delay={Math.min(i % 3, 2) * 0.06}>
+                {g.members.map((m) => (
+                  <Block as="li" key={m.id}>
                     <MemberCard member={m} compact={g.compact} />
-                  </Reveal>
+                  </Block>
                 ))}
               </ul>
             </section>

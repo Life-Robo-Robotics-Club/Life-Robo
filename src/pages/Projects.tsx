@@ -4,7 +4,7 @@ import type { ListResponse, Project } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { ProjectCard } from "@/components/Cards";
-import { CardSkeletons, EmptyState, ErrorState, PageHero, Reveal, Skeleton } from "@/components/ui";
+import { CardSkeletons, EmptyState, ErrorState, PageHero, Block, Skeleton } from "@/components/ui";
 
 const ALL = "All";
 
@@ -88,10 +88,10 @@ export default function Projects() {
               />
             ) : (
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {visible.map((p, i) => (
-                  <Reveal as="li" key={p.id} delay={Math.min(i % 3, 2) * 0.06}>
+                {visible.map((p) => (
+                  <Block as="li" key={p.id}>
                     <ProjectCard project={p} />
-                  </Reveal>
+                  </Block>
                 ))}
               </ul>
             )}

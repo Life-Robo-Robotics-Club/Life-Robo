@@ -7,7 +7,7 @@ import { usePageMeta } from "@/lib/seo";
 import { cx, noStop } from "@/lib/format";
 import { Socials } from "@/components/Layout";
 import { ArrowRight, Check } from "@/components/icons";
-import { EmptyState, PageHero, Reveal } from "@/components/ui";
+import { EmptyState, PageHero, Block } from "@/components/ui";
 import { QrButton } from "@/components/QrButton";
 import { ShareButton } from "@/components/ShareButton";
 import { EMPTY_STUDENT, STUDENT_FIELDS, studentPayload, validateStudent, type StudentField, type StudentValues } from "@/lib/student";
@@ -210,9 +210,9 @@ export default function Join() {
             {message}
           </p>
           {status === "success" ? (
-            <Reveal>
+            <Block>
               <Success name={values.name} />
-            </Reveal>
+            </Block>
           ) : isClosed ? (
             <EmptyState
               title="Sign-ups are closed right now"
@@ -225,7 +225,7 @@ export default function Join() {
               }
             />
           ) : (
-            <Reveal>
+            <Block>
               <form ref={formRef} onSubmit={onSubmit} noValidate className="card space-y-6 p-6 sm:p-10" aria-busy={submitting}>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <FormField id={id("name")} label="Full name" error={errors.name}>
@@ -301,7 +301,7 @@ export default function Join() {
                 />
                 <QrButton path="/join" title="Join Life Robo" fileName="life-robo-join" className="btn-sm" />
               </div>
-            </Reveal>
+            </Block>
           )}
         </div>
       </section>
