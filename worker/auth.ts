@@ -104,6 +104,22 @@ export async function findRoleByPassword(env: Env, password: string, except?: st
   return null;
 }
 
+/** True when `password` is the password of the role the person picked at sign-in. */
+export async function checkRolePassword(env: Env, role: string, password: string): Promise<boolean> {
+  if (!role || !password) return false;
+  if (role === DEVELOPER) return !!env.ADMIN_PASSWORD && (await safeEqual(password, env.ADMIN_PASSWORD));
+  const row = await env.DB.prepare("SELECT password_hash FROM admin_roles WHERE key = ?1").bind(role).first<{ password_hash: string }>();
+  return !!row?.password_hash && (await verifyPassword(password, row.password_hash));
+}
+
+/** The roles offered on the sign-in screen: Developer, plus every role that has a password set. */
+export async function signInRoles(env: Env): Promise<{ key: string; name: string }[]> {
+  const { results } = await env.DB.prepare("SELECT key, name FROM admin_roles WHERE key = ?1 OR password_hash <> '' ORDER BY sort, id")
+    .bind(DEVELOPER)
+    .all<{ key: string; name: string }>();
+  return results.filter((r) => r.key !== DEVELOPER || !!env.ADMIN_PASSWORD);
+}
+
 /* ---------- Session cookie ---------- */
 
 // v2.<role>.<session_version>.<exp>.<sig>. Bumping a role's session_version signs everyone in it out.

@@ -6,7 +6,7 @@ import { attendance } from "./attendance";
 import { quizzes } from "./quizzes";
 import { roles } from "./roles";
 import { studentFields } from "./student";
-import { clearSession, findRoleByPassword, hashIp, issueSession, requireAdmin, sameOrigin } from "./auth";
+import { checkRolePassword, clearSession, hashIp, issueSession, requireAdmin, sameOrigin, signInRoles } from "./auth";
 import {
   getEvent,
   getPost,
@@ -151,6 +151,12 @@ app.post("/api/signup", async (c) => {
 
 // ---------- API: admin auth ----------
 
+// Sign-in is two steps: pick a role, then type that role's password. Only names are listed, never hashes.
+app.get("/api/admin/login-roles", async (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json({ items: await signInRoles(c.env) });
+});
+
 app.post("/api/admin/login", async (c) => {
   const db = c.env.DB;
   const ip = await hashIp(c);
@@ -161,12 +167,13 @@ app.post("/api/admin/login", async (c) => {
     .first<{ n: number }>();
   if ((attempts?.n ?? 0) >= 10) return c.json({ error: "Too many attempts. Try again in 15 minutes." }, 429);
 
-  const body = (await readJson(c)) as { password?: unknown } | undefined;
+  const body = (await readJson(c)) as { role?: unknown; password?: unknown } | undefined;
+  const role = typeof body?.role === "string" ? body.role : "";
   const password = typeof body?.password === "string" ? body.password : "";
   if (!c.env.ADMIN_PASSWORD) return c.json({ error: "Admin password is not configured" }, 500);
+  if (!role) return c.json({ error: "Choose your role first" }, 400);
 
-  const role = await findRoleByPassword(c.env, password);
-  if (!role) {
+  if (!(await checkRolePassword(c.env, role, password))) {
     await db.batch([
       db.prepare("INSERT INTO login_attempts (ip_hash) VALUES (?1)").bind(ip),
       db.prepare("DELETE FROM login_attempts WHERE created_at < ?1").bind(new Date(Date.now() - 86400_000).toISOString()),
@@ -186,7 +193,7 @@ app.post("/api/admin/logout", (c) => {
 // Everything below requires a session.
 app.use("/api/admin/*", async (c, next) => {
   const p = c.req.path;
-  if (p === "/api/admin/login" || p === "/api/admin/logout") return next();
+  if (p === "/api/admin/login" || p === "/api/admin/logout" || p === "/api/admin/login-roles") return next();
   return requireAdmin(c, next);
 });
 
