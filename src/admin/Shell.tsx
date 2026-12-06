@@ -52,7 +52,7 @@ function Sidebar({ onLogout, onNavigate }: { onLogout: () => void; onNavigate?: 
                 className={({ isActive }) =>
                   cx(
                     "flex min-h-[40px] items-center gap-3 rounded-lg px-2.5 py-1.5 text-[14px] transition-colors",
-                    isActive ? "bg-accent-strong text-white" : "text-fg/90 hover:bg-overlay/[0.06]",
+                    isActive ? "bg-accent-strong text-white" : "text-fg/90 hover:bg-wash/[0.06]",
                   )
                 }
               >
@@ -71,7 +71,7 @@ function Sidebar({ onLogout, onNavigate }: { onLogout: () => void; onNavigate?: 
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[40px] flex-1 items-center justify-between rounded-lg px-2.5 text-[14px] text-fg/90 hover:bg-overlay/[0.06]"
+            className="flex min-h-[40px] flex-1 items-center justify-between rounded-lg px-2.5 text-[14px] text-fg/90 hover:bg-wash/[0.06]"
           >
             View site <ArrowUpRight size={15} />
           </a>
@@ -139,7 +139,7 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
           ref={menuBtn}
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-overlay/10"
+          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-wash/10"
           aria-label="Open menu"
           aria-expanded={open}
           aria-controls="admin-drawer"
@@ -169,7 +169,7 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-overlay/10 hover:text-fg"
+            className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-wash/10 hover:text-fg"
             aria-label="Close menu"
           >
             <Close size={18} />

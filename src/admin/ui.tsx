@@ -339,7 +339,7 @@ export function Toggle({
       onClick={() => onChange(!checked)}
       className={cx(
         "relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50",
-        checked ? "bg-success" : "bg-overlay/20",
+        checked ? "bg-success" : "bg-wash/20",
       )}
     >
       <span
@@ -412,12 +412,12 @@ export function TagInput({
     <FieldShell id={id} label={label} hint={hint ?? "Press Enter or comma to add"} error={error}>
       <div className="field flex min-h-[44px] flex-wrap items-center gap-1.5 !py-1.5">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-overlay/10 py-0.5 pl-2.5 pr-1 text-[13px]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-wash/10 py-0.5 pl-2.5 pr-1 text-[13px]">
             {t}
             <button
               type="button"
               onClick={() => onChange(value.filter((x) => x !== t))}
-              className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-overlay/15"
+              className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-wash/15"
               aria-label={`Remove ${t}`}
             >
               <Close size={11} />
@@ -534,7 +534,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-overlay/10 hover:text-fg disabled:pointer-events-none disabled:opacity-30",
+        "flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-wash/10 hover:text-fg disabled:pointer-events-none disabled:opacity-30",
         danger && "hover:!bg-danger/15 hover:!text-danger",
         className,
       )}
@@ -571,7 +571,7 @@ export function MarkdownField({
         <label htmlFor={id} className="label !mb-0">
           {label}
         </label>
-        <div role="tablist" aria-label={`${label} mode`} className="inline-flex rounded-lg bg-overlay/[0.06] p-0.5">
+        <div role="tablist" aria-label={`${label} mode`} className="inline-flex rounded-lg bg-wash/[0.06] p-0.5">
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -583,7 +583,7 @@ export function MarkdownField({
               onClick={() => setTab(t.key)}
               className={cx(
                 "rounded-md px-3 py-1 text-[13px] font-medium transition-colors",
-                tab === t.key ? "bg-overlay/15 text-fg" : "text-muted hover:text-fg",
+                tab === t.key ? "bg-wash/15 text-fg" : "text-muted hover:text-fg",
               )}
             >
               {t.label}
@@ -678,7 +678,7 @@ export function LoadError({ error, onRetry }: { error?: Error; onRetry: () => vo
 
 export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "green" | "blue" | "amber" | "red"; children: ReactNode }) {
   const map = {
-    neutral: "bg-overlay/10 text-muted",
+    neutral: "bg-wash/10 text-muted",
     green: "bg-success/15 text-success",
     blue: "bg-accent/15 text-accent",
     amber: "bg-warn/15 text-warn",

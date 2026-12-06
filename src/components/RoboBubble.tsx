@@ -77,7 +77,7 @@ export function RoboBubble() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-overlay/10 hover:text-fg"
+                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-wash/10 hover:text-fg"
                 aria-label="Close"
               >
                 <Close size={16} />

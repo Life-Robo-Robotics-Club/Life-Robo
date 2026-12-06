@@ -219,7 +219,7 @@ function Nav() {
             </Link>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-overlay/10 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-wash/10 lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -293,7 +293,7 @@ export function Socials({ socials, className }: { socials: SocialLinks; classNam
           <SmartLink
             href={href}
             ariaLabel={`Life Robo on ${label}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.06] text-muted transition-colors hover:bg-overlay/[0.12] hover:text-fg"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-wash/[0.06] text-muted transition-colors hover:bg-wash/[0.12] hover:text-fg"
           >
             <Icon size={18} />
           </SmartLink>

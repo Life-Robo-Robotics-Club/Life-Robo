@@ -342,10 +342,10 @@ export function Highlights() {
           action={
             <div className="flex items-center gap-4">
               <div className="hidden gap-2 md:flex">
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous photo">
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-wash/[0.08] text-fg hover:bg-wash/[0.14] disabled:opacity-30" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous photo">
                   <ChevronLeft size={20} />
                 </button>
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label="Next photo">
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-wash/[0.08] text-fg hover:bg-wash/[0.14] disabled:opacity-30" onClick={() => go(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label="Next photo">
                   <ChevronRight size={20} />
                 </button>
               </div>
@@ -388,7 +388,7 @@ export function Highlights() {
                 aria-hidden="true"
                 className={cx(
                   "h-2 w-2 rounded-full transition-colors duration-150",
-                  i === active ? "bg-fg" : "bg-overlay/25 group-hover:bg-overlay/45",
+                  i === active ? "bg-fg" : "bg-wash/25 group-hover:bg-wash/45",
                 )}
               />
             </button>

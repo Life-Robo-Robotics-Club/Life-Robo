@@ -143,7 +143,7 @@ export default function Dashboard() {
           {events.loading && !events.data ? (
             <div className="skeleton h-12 w-full" />
           ) : nextEvent ? (
-            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-overlay/[0.04]">
+            <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-wash/[0.04]">
               <p className="text-[16px] font-medium">{nextEvent.title}</p>
               <p className="text-[14px] text-muted">
                 {fmtDate(nextEvent.startsAt, { weekday: "short" })}

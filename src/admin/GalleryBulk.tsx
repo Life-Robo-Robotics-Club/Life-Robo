@@ -135,7 +135,7 @@ export function GalleryBulk({ reload }: { items: GalleryImage[]; reload: () => v
           <p className="mb-2 text-[13px] text-muted" aria-live="polite">
             {done} of {jobs.length} added
           </p>
-          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-overlay/10" role="progressbar" aria-valuemin={0} aria-valuemax={jobs.length} aria-valuenow={done} aria-label="Bulk upload progress">
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-wash/10" role="progressbar" aria-valuemin={0} aria-valuemax={jobs.length} aria-valuenow={done} aria-label="Bulk upload progress">
             <div className="h-full bg-accent transition-[width]" style={{ width: `${(done / jobs.length) * 100}%` }} />
           </div>
           <ul className="max-h-64 space-y-1 overflow-auto text-[13px]">

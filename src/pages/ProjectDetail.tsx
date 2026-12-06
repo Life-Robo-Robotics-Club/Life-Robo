@@ -47,7 +47,7 @@ export default function ProjectDetail() {
             {tags.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tags">
                 {tags.map((t) => (
-                  <li key={t} className="rounded-full bg-overlay/[0.06] px-3 py-1 text-[13px] text-muted">
+                  <li key={t} className="rounded-full bg-wash/[0.06] px-3 py-1 text-[13px] text-muted">
                     {t}
                   </li>
                 ))}

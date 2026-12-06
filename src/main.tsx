@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Navigate, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
+import { AstryxRoot } from "@/lib/astryx";
 import { SiteProvider, preloadSite } from "@/lib/site";
 import { IntroContext } from "@/lib/intro";
 import { SiteLayout } from "@/components/Layout";
@@ -94,8 +95,10 @@ function App() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <SiteProvider>
-      <App />
-    </SiteProvider>
+    <AstryxRoot>
+      <SiteProvider>
+        <App />
+      </SiteProvider>
+    </AstryxRoot>
   </StrictMode>,
 );

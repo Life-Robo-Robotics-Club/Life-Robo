@@ -76,7 +76,7 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
               <SmartLink
                 href={href}
                 ariaLabel={`${member.name} on ${label}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.06] text-muted transition-colors hover:bg-overlay/[0.12] hover:text-fg"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-wash/[0.06] text-muted transition-colors hover:bg-wash/[0.12] hover:text-fg"
               >
                 <Icon size={18} />
               </SmartLink>

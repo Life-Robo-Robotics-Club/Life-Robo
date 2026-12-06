@@ -91,7 +91,7 @@ function Success({ name }: { name: string }) {
           "Pick a track and start building with a team.",
         ].map((s, i) => (
           <li key={i} className="flex gap-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-overlay/[0.08] text-[14px] font-medium tabular-nums text-fg">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wash/[0.08] text-[14px] font-medium tabular-nums text-fg">
               {i + 1}
             </span>
             <span className="text-[15px] text-muted">{s}</span>

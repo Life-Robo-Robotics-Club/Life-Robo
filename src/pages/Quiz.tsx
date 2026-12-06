@@ -180,7 +180,7 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
                         key={j}
                         className={cx(
                           "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[16px] transition-colors",
-                          checked ? "border-accent bg-accent/10" : "border-line-strong hover:bg-overlay/[0.04]",
+                          checked ? "border-accent bg-accent/10" : "border-line-strong hover:bg-wash/[0.04]",
                         )}
                       >
                         <input

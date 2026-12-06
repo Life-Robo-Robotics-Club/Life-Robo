@@ -10,7 +10,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      className={cx("flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-overlay/10 hover:text-fg", className)}
+      className={cx("flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-wash/10 hover:text-fg", className)}
       aria-label={toLight ? "Switch to light mode" : "Switch to dark mode"}
       title={toLight ? "Light mode" : "Dark mode"}
     >

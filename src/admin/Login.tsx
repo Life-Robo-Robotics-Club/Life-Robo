@@ -163,7 +163,7 @@ export default function Login({ onSuccess, expired }: { onSuccess: () => void; e
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[13px] text-accent hover:bg-overlay/5"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[13px] text-accent hover:bg-wash/5"
               aria-pressed={show}
               aria-label={show ? "Hide password" : "Show password"}
             >

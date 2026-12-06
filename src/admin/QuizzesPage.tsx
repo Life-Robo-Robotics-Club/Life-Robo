@@ -67,7 +67,7 @@ function QuizList() {
             <li key={e.eventId}>
               <Link
                 to={`${BASE}/${e.eventId}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-overlay/[0.04]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-wash/[0.04]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ function Editor({ data, onSaved, reloadAttempts }: { data: Data; onSaved: (q: Qu
                         <label
                           className={cx(
                             "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border",
-                            q.answer === j ? "border-success bg-success/15" : "border-line hover:bg-overlay/[0.04]",
+                            q.answer === j ? "border-success bg-success/15" : "border-line hover:bg-wash/[0.04]",
                           )}
                           title="Correct answer"
                         >
