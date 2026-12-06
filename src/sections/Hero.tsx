@@ -52,17 +52,6 @@ export function Hero() {
         )}
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.7)_0%,rgb(0_0_0/0.45)_45%,#000_100%)] light:bg-[linear-gradient(180deg,rgb(255_255_255/0.7)_0%,rgb(255_255_255/0.45)_45%,#fff_100%)]" aria-hidden="true" />
-      <div
-        className="tech-grid absolute inset-0 animate-grid opacity-40 [mask-image:radial-gradient(ellipse_at_center,#000_15%,transparent_70%)]"
-        aria-hidden="true"
-      />
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-48 -top-24 h-[680px] w-[680px] rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(closest-side, rgb(41 151 255 / 0.4), rgb(139 92 246 / 0.16), transparent)" }}
-        animate={reduce ? undefined : { x: [0, -50, 0], y: [0, 40, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-      />
 
       <motion.div className="container-x relative flex flex-col items-center text-center" style={{ y: contentY, opacity: fade }}>
         {settings.heroEyebrow && (

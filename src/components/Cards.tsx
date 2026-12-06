@@ -43,7 +43,7 @@ export function ProjectCard({ project }: { project: Project }) {
     <Link to={`/projects/${project.slug}`} className="card group flex h-full flex-col transition-colors hover:border-line-strong">
       <Img src={project.cover} alt={project.coverAlt || project.title} aspect="4/3" imgClassName="group-hover:scale-[1.04]" />
       <div className="flex flex-1 flex-col p-6">
-        {project.category && <p className="eyebrow !text-accent">{project.category}</p>}
+        {project.category && <p className="eyebrow">{project.category}</p>}
         <h3 className="mt-2 text-[21px] font-semibold leading-tight tracking-tight">{project.title}</h3>
         <p className="mt-2 line-clamp-3 text-[15px] text-muted">{project.summary}</p>
         <span className="link mt-auto pt-5 text-[15px]">

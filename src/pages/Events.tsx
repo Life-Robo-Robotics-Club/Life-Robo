@@ -13,20 +13,17 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
     <Reveal>
       <article className="card grid md:grid-cols-2" aria-labelledby={`fe-${event.id}`}>
         <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-[13px] font-medium text-accent">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            Featured event
-          </span>
+          <p className="eyebrow">Featured event</p>
           <h3 id={`fe-${event.id}`} className="title">
             {event.title}
           </h3>
           <ul className="space-y-2 text-[15px] text-muted">
             <li className="flex items-center gap-3">
-              <Calendar size={18} className="shrink-0 text-accent" />
+              <Calendar size={16} className="shrink-0 text-dim" />
               <span>{fmtDate(event.startsAt, { weekday: "long" })}</span>
             </li>
             <li className="flex items-center gap-3">
-              <Clock size={18} className="shrink-0 text-accent" />
+              <Clock size={16} className="shrink-0 text-dim" />
               <span>
                 {fmtTime(event.startsAt)}
                 {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""}
@@ -34,7 +31,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
             </li>
             {event.venue && (
               <li className="flex items-center gap-3">
-                <Pin size={18} className="shrink-0 text-accent" />
+                <Pin size={16} className="shrink-0 text-dim" />
                 <span>{event.venue}</span>
               </li>
             )}
@@ -144,7 +141,7 @@ export default function Events() {
         eyebrow="Events"
         title={
           <>
-            Build. Compete. <span className="text-gradient">Repeat.</span>
+            Build. Compete. Repeat.
           </>
         }
         intro="Hands-on workshops, robotics competitions and build nights, open to every student at FoET."

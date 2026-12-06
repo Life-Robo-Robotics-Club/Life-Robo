@@ -11,24 +11,6 @@ import { ImageGrid } from "./_shared";
 
 const linkIcon = (label: string) => (/insta/i.test(label) ? Instagram : /linked/i.test(label) ? LinkedIn : ArrowUpRight);
 
-/** Slowly turning conic swirl behind the hero wordmark. */
-function Swirl() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div
-        className="vortex-swirl absolute left-1/2 top-1/2 h-[140vmax] w-[140vmax] -translate-x-1/2 -translate-y-1/2 opacity-50"
-        style={{
-          background:
-            "conic-gradient(from 0deg, transparent 0deg, rgb(41 151 255 / 0.35) 60deg, transparent 120deg, rgb(139 92 246 / 0.3) 200deg, transparent 260deg, rgb(41 151 255 / 0.2) 320deg, transparent 360deg)",
-          maskImage: "radial-gradient(closest-side, black 0%, black 30%, transparent 70%)",
-          WebkitMaskImage: "radial-gradient(closest-side, black 0%, black 30%, transparent 70%)",
-        }}
-      />
-      <div className="tech-grid mask-fade-b absolute inset-0 opacity-40" />
-    </div>
-  );
-}
-
 function SessionRow({ event, index }: { event: ClubEvent; index: number }) {
   const upcoming = event.status === "upcoming";
   return (
@@ -86,9 +68,8 @@ export default function Vortex() {
 
   return (
     <>
-      <header className="relative flex min-h-[88svh] items-center overflow-hidden pb-16 pt-32 md:pt-40">
-        <Swirl />
-        <div className="container-x relative text-center">
+      <header className="flex min-h-[88svh] items-center pb-16 pt-32 md:pt-40">
+        <div className="container-x text-center">
           <Reveal>
             <p className="eyebrow mb-6">{settings.shortName} presents</p>
             <h1 className="font-vortex vortex-word text-[clamp(3.5rem,17vw,13rem)] font-black leading-[0.9] tracking-[0.06em]">
@@ -145,7 +126,7 @@ export default function Vortex() {
         <section className="container-x pb-20 md:pb-28" aria-labelledby="vortex-about">
           <Reveal className="grid gap-8 md:grid-cols-12 md:gap-14">
             <h2 id="vortex-about" className="title md:col-span-4">
-              What is <span className="font-vortex text-gradient">{name}</span>?
+              What is <span className="font-vortex text-violet">{name}</span>?
             </h2>
             <div className="space-y-5 text-[17px] leading-relaxed text-fg/85 md:col-span-8">
               {paragraphs.map((p, i) => (
@@ -191,13 +172,8 @@ export default function Vortex() {
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Reveal className="card relative overflow-hidden p-8 text-center sm:p-14">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{ background: "radial-gradient(80% 120% at 50% 0%, rgb(41 151 255 / 0.35), transparent 70%)" }}
-            aria-hidden="true"
-          />
-          <div className="relative">
+        <Reveal className="card p-8 text-center sm:p-14">
+          <div>
             <p className="font-vortex text-[13px] font-bold tracking-[0.3em] text-accent">BE IN THE NEXT ONE</p>
             <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year. No experience needed.</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">

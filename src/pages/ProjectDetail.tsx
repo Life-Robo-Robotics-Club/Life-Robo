@@ -34,7 +34,7 @@ export default function ProjectDetail() {
             {project.category && (
               <Link
                 to={`/projects?category=${encodeURIComponent(project.category)}`}
-                className="eyebrow !text-accent hover:underline"
+                className="eyebrow hover:text-fg hover:underline"
               >
                 {project.category}
               </Link>

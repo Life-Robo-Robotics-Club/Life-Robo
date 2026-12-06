@@ -24,9 +24,8 @@ export default function ErrorPage() {
   if (import.meta.env.DEV && error) console.error(error);
 
   return (
-    <main id="main" className="relative flex min-h-screen items-center overflow-hidden bg-canvas px-4 py-24 text-fg">
-      <div className="tech-grid mask-fade-b pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
-      <div className="relative mx-auto w-full max-w-xl text-center" role="alert">
+    <main id="main" className="flex min-h-screen items-center bg-canvas px-4 py-24 text-fg">
+      <div className="mx-auto w-full max-w-xl text-center" role="alert">
         <p className="eyebrow mb-4">Life Robo</p>
         <h1 className="headline">{heading}</h1>
         <p className="mx-auto mt-5 max-w-md text-lg text-muted">{detail}</p>

@@ -40,7 +40,7 @@ export default function Projects() {
         eyebrow="Projects"
         title={
           <>
-            Ideas, <span className="text-gradient">built.</span>
+            Ideas, built.
           </>
         }
         intro="From line followers to autonomous rovers: a look at what our members have designed, wired and coded."

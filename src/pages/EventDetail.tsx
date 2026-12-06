@@ -61,14 +61,14 @@ export default function EventDetail() {
               <h1 className="headline">{event.title}</h1>
               <ul className="mt-8 space-y-3 text-[17px] text-muted">
                 <li className="flex items-center gap-3">
-                  <Calendar size={20} className="shrink-0 text-accent" />
+                  <Calendar size={18} className="shrink-0 text-dim" />
                   <span>
                     {fmtDate(event.startsAt, { weekday: "long" })}
                     {event.endsAt && fmtDate(event.endsAt) !== fmtDate(event.startsAt) ? ` – ${fmtDate(event.endsAt)}` : ""}
                   </span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Clock size={20} className="shrink-0 text-accent" />
+                  <Clock size={18} className="shrink-0 text-dim" />
                   <span>
                     {fmtTime(event.startsAt)}
                     {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""} IST
@@ -76,7 +76,7 @@ export default function EventDetail() {
                 </li>
                 {event.venue && (
                   <li className="flex items-center gap-3">
-                    <Pin size={20} className="shrink-0 text-accent" />
+                    <Pin size={18} className="shrink-0 text-dim" />
                     <span>{event.venue}</span>
                   </li>
                 )}

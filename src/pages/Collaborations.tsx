@@ -95,7 +95,7 @@ export default function Collaborations() {
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {settings.collabGoals.map((g, i) => (
               <Reveal as="li" key={i} delay={i * 0.05} className="card p-6">
-                <span className="text-[13px] font-semibold tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[14px] tabular-nums text-dim">{i + 1}</span>
                 <h3 className="mt-3 text-[19px] font-semibold leading-snug tracking-tight">{g.title}</h3>
                 <p className="mt-2 text-[15px] text-muted">{g.description}</p>
               </Reveal>

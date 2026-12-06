@@ -42,9 +42,7 @@
 
   --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-grid: gridpan 24s linear infinite;
 }
 
 /*
@@ -72,45 +70,20 @@
   --color-prose: #333336;
 }
 
-/* Vortex series wordmark: animated blue-violet sheen and a slow swirl behind the hero. */
+/* Vortex series wordmark: a static blue-violet fill (one of the site's three kept gradients). */
 .vortex-word {
-  background: linear-gradient(100deg, #7cc4ff 0%, #2997ff 30%, #8b5cf6 60%, #c4b5fd 80%, #2997ff 100%);
-  background-size: 200% auto;
+  background: linear-gradient(100deg, #7cc4ff 0%, #2997ff 35%, #8b5cf6 70%, #c4b5fd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: vortex-sheen 6s linear infinite;
 }
 [data-theme="light"] .vortex-word {
-  background-image: linear-gradient(100deg, #0a5fc2 0%, #0066cc 30%, #6d28d9 60%, #7c3aed 80%, #0066cc 100%);
-}
-.vortex-swirl {
-  animation: vortex-spin 40s linear infinite;
-}
-@keyframes vortex-sheen {
-  to { background-position: 200% center; }
-}
-@keyframes vortex-spin {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vortex-word, [data-theme="light"] .vortex-word {
-  background-image: linear-gradient(100deg, #0a5fc2 0%, #0066cc 30%, #6d28d9 60%, #7c3aed 80%, #0066cc 100%);
-}
-.vortex-swirl { animation: none; }
+  background-image: linear-gradient(100deg, #0a5fc2 0%, #0066cc 35%, #6d28d9 70%, #7c3aed 100%);
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 @keyframes shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
-}
-@keyframes gridpan {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 64px, 64px 0; }
 }
 
 @layer base {
@@ -190,12 +163,6 @@
     letter-spacing: 0.32em;
     text-transform: uppercase;
   }
-  .text-gradient {
-    background: linear-gradient(100deg, var(--color-accent) 0%, var(--color-violet) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
   .card {
     border-radius: var(--radius-card);
     background: var(--color-elev);
@@ -259,12 +226,6 @@
     border-radius: 16px;
   }
   .hairline { border-color: var(--color-line); }
-  .tech-grid {
-    background-image:
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-overlay) 5%, transparent) 1px, transparent 1px),
-      linear-gradient(to right, color-mix(in srgb, var(--color-overlay) 5%, transparent) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
   .mask-fade-b { mask-image: linear-gradient(to bottom, #000 40%, transparent); }
   .mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
 

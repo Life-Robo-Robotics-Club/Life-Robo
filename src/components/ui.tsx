@@ -210,14 +210,8 @@ export function ErrorState({ error, onRetry, compact }: { error?: Error; onRetry
 
 export function PageHero({ eyebrow, title, intro, children }: { eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="relative overflow-hidden pb-14 pt-36 md:pb-20 md:pt-44">
-      <div className="tech-grid mask-fade-b pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-[120px]"
-        style={{ background: "radial-gradient(closest-side, rgb(41 151 255 / 0.45), rgb(139 92 246 / 0.15), transparent)" }}
-        aria-hidden="true"
-      />
-      <div className="container-x relative">
+    <header className="pb-14 pt-36 md:pb-20 md:pt-44">
+      <div className="container-x">
         <Reveal>
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
           <h1 className="display max-w-5xl">{title}</h1>

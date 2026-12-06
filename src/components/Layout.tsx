@@ -325,7 +325,7 @@ function Footer() {
           <h2 id="footer-title" className="flex items-center gap-4">
             <Badge src={settings.logoUrl} size={64} />
             <span>
-              <Wordmark className="wordmark-gradient block text-[20px]" />
+              <Wordmark className="block text-[20px] text-fg" />
               <span className="mt-1 block text-[13px] text-dim">Robotics Club · FoET, University of Lucknow</span>
             </span>
           </h2>

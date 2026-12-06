@@ -28,7 +28,7 @@ export default function Gallery() {
         eyebrow="Gallery"
         title={
           <>
-            Moments from <span className="text-gradient">the lab.</span>
+            Moments from the lab.
           </>
         }
         intro="Workshops, competitions and late-night builds, captured along the way."

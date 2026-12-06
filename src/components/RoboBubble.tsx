@@ -68,10 +68,10 @@ export function RoboBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_20px_60px_rgb(0_0_0/0.6)] light:shadow-[0_20px_60px_rgb(0_0_0/0.15)]"
+            className="glass w-[min(340px,calc(100vw-40px))] origin-bottom-right rounded-[22px] border border-line p-5 shadow-[0_8px_24px_rgb(0_0_0/0.4)] light:shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
           >
             <div className="flex items-start justify-between gap-3">
-              <p id="robo-fact-title" className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-warn">
+              <p id="robo-fact-title" className="flex items-center gap-2 text-[14px] font-medium text-fg">
                 <Bulb /> Daily Robo-Fact
               </p>
               <button
@@ -118,7 +118,7 @@ export function RoboBubble() {
         aria-expanded={open}
         aria-controls="robo-fact"
         aria-label={open ? "Close Daily Robo-Fact" : "Open Daily Robo-Fact"}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_10px_30px_rgb(0_113_227/0.45)] transition-transform hover:scale-105 active:scale-95"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_4px_12px_rgb(0_0_0/0.3)] transition-[background-color,transform] duration-150 hover:bg-[#0077ed] active:scale-[0.97] light:shadow-[0_4px_12px_rgb(0_0_0/0.12)] light:hover:bg-[#0062c4]"
       >
         {open ? <Close size={22} /> : <RobotIcon size={26} />}
       </button>

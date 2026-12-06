@@ -28,7 +28,7 @@ export function AlertCard() {
       <Reveal className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">
-          <p className="eyebrow !text-accent">Announcement</p>
+          <p className="eyebrow">Announcement</p>
           <p className="title mt-3">{a.message}</p>
           {href && (
             <SmartLink href={href} className="btn btn-primary mt-6">
@@ -53,7 +53,7 @@ export function StatsMarquee() {
         <div className="container-x grid grid-cols-2 gap-y-10 py-14 md:grid-cols-4 md:py-16">
           {settings.stats.map((s, i) => (
             <Reveal key={i} delay={i * 0.08} className="text-center md:text-left">
-              <p className="text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-gradient">{s.value}</p>
+              <p className="text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-fg">{s.value}</p>
               <p className="mt-2 text-[15px] text-muted">{s.label}</p>
             </Reveal>
           ))}
@@ -84,7 +84,7 @@ export function Statement() {
           <p className="eyebrow">About Life Robo</p>
           <h2 id="about-title" className="mt-5 text-[clamp(2.5rem,6.5vw,5.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
             {settings.tagline.split(/(?<=.)s+/).map((part, i) => (
-              <span key={i} className={cx("block", i === 1 && "text-gradient")}>{part}</span>
+              <span key={i} className="block">{part}</span>
             ))}
           </h2>
           <span className="mt-8 block h-1 w-16 rounded-full bg-accent" aria-hidden="true" />
@@ -110,22 +110,19 @@ export function VisionCard() {
   return (
     <section className="pb-24 md:pb-32" aria-labelledby="vision-title">
       <div className="container-x">
-        <Reveal className="relative overflow-hidden rounded-[32px] border border-line-strong p-8 sm:p-12 md:p-16">
-          <div className="absolute inset-0 bg-[linear-gradient(125deg,#0b2a6b_0%,#162457_45%,#4a0f24_100%)]" aria-hidden="true" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgb(255_255_255/0.12),transparent_45%)]" aria-hidden="true" />
-          <div className="glass absolute inset-0 !bg-white/[0.02]" aria-hidden="true" />
-          <div className="relative grid gap-10 md:grid-cols-2 md:gap-16">
+        <Reveal className="card p-8 sm:p-12 md:p-16">
+          <div className="grid gap-10 md:grid-cols-2 md:gap-16">
             {settings.vision && (
               <div>
-                <p className="eyebrow !text-white/70">Our vision</p>
-                <h2 id="vision-title" className="mt-4 text-[clamp(1.6rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">{settings.vision}</h2>
+                <p className="eyebrow">Our vision</p>
+                <h2 id="vision-title" className="mt-4 text-[clamp(1.6rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-fg">{settings.vision}</h2>
               </div>
             )}
             {settings.mission && (
               <div className={cx(!settings.vision && "md:col-span-2")}>
-                <p className="eyebrow !text-white/70">Our mission</p>
+                <p className="eyebrow">Our mission</p>
                 {!settings.vision && <h2 id="vision-title" className="sr-only">Our mission</h2>}
-                <p className="mt-4 text-[17px] leading-relaxed text-white/80 md:text-[19px]">{settings.mission}</p>
+                <p className="mt-4 text-[17px] leading-relaxed text-muted md:text-[19px]">{settings.mission}</p>
               </div>
             )}
           </div>
@@ -157,7 +154,7 @@ export function Tracks() {
   return (
     <section className="py-24 md:py-32" aria-labelledby="tracks-title">
       <div className="container-x">
-        <SectionHeader id="tracks-title" eyebrow="What we do" title={<>Learn it. Build it. <span className="text-gradient">Ship it.</span></>} />
+        <SectionHeader id="tracks-title" eyebrow="What we do" title={<>Learn it. Build it. Ship it.</>} />
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
           {settings.tracks.map((t, i) => (
             <Reveal key={i} delay={i * 0.06} className={cx("card relative flex flex-col justify-end p-7 md:p-9", bentoSpans[i % bentoSpans.length])}>
@@ -195,7 +192,7 @@ export function Process() {
             <p className="eyebrow">How it works</p>
             <h2 id="process-title" className="headline mt-4">From first spark to the arena.</h2>
             <div className="mt-10 hidden items-end gap-4 md:flex" aria-hidden="true">
-              <span className="text-[120px] font-semibold leading-none tracking-[-0.05em] text-gradient tabular-nums">0{active + 1}</span>
+              <span className="text-[120px] font-semibold leading-none tracking-[-0.05em] text-fg tabular-nums">0{active + 1}</span>
               <span className="mb-4 text-dim">/ 0{steps.length}</span>
             </div>
             <div className="mt-6 hidden h-px w-full bg-overlay/10 md:block" aria-hidden="true">
@@ -421,7 +418,7 @@ export function TeamPreview() {
                 <Img src={m.photo} alt={m.name} aspect="1/1" className="mx-auto w-full max-w-[200px] rounded-full" />
               ) : (
                 <div
-                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-[radial-gradient(circle_at_30%_25%,rgb(41_151_255/0.35),rgb(139_92_246/0.15)_55%,var(--color-elev))] text-[clamp(1.5rem,4vw,2.5rem)] font-semibold tracking-tight text-fg/90"
+                  className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center rounded-full border border-line bg-elev-2 text-[clamp(1.5rem,4vw,2.5rem)] font-medium tracking-tight text-muted"
                   role="img"
                   aria-label={m.name}
                 >
@@ -461,14 +458,8 @@ export function LatestPosts() {
 export function JoinCta() {
   const { settings } = useSite();
   return (
-    <section className="relative overflow-hidden border-t border-line py-24 md:py-32" aria-labelledby="join-title">
-      <div className="tech-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]" aria-hidden="true" />
-      <div
-        className="absolute left-1/2 top-1/2 h-[500px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(closest-side, rgb(41 151 255 / 0.35), rgb(139 92 246 / 0.2), transparent)" }}
-        aria-hidden="true"
-      />
-      <Reveal className="container-x relative text-center">
+    <section className="border-t border-line py-24 md:py-32" aria-labelledby="join-title">
+      <Reveal className="container-x text-center">
         <p className="eyebrow">{settings.tagline}</p>
         <h2 id="join-title" className="display mx-auto mt-5 max-w-4xl">
           {settings.joinHeading}
