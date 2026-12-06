@@ -5,8 +5,9 @@ import type { SocialLinks } from "@shared/types";
 import { useSite } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/defaults";
 import { cx, fmtDate, isExternal, safeHref } from "@/lib/format";
+import { logoSources } from "@/lib/logo";
 import { Badge, Wordmark } from "./Brand";
-import { ArrowRight, ArrowUpRight, Close, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
+import { ArrowRight, ArrowUpRight, Close, Transit, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
 import { SmartLink } from "./ui";
 import { RoboBubble } from "./RoboBubble";
 import { ThemeToggle } from "./ThemeToggle";
@@ -24,11 +25,15 @@ export const NAV = [
 ];
 
 // Faculty of Engineering & Technology, University of Lucknow (new campus, Jankipuram Vistar).
-const LAT = 26.9258;
-const LON = 80.9418;
-const D = 0.008;
-const MAP_EMBED = `https://www.openstreetmap.org/export/embed.html?bbox=${LON - D}%2C${LAT - D / 2}%2C${LON + D}%2C${LAT + D / 2}&layer=mapnik&marker=${LAT}%2C${LON}`;
-const MAP_LINK = `https://www.openstreetmap.org/search?query=${encodeURIComponent("Faculty of Engineering and Technology, University of Lucknow")}`;
+// Google Maps, because that's what visitors in Lucknow actually use. These are keyless public
+// URLs (Maps embed + Maps URLs API), so there's no API key or billing to manage.
+// Google's own listing name for FoET (new campus, Jankipuram); it pins the building exactly.
+const PLACE = "Faculty Of Engineering & Technology, University of Lucknow";
+const Q = encodeURIComponent(PLACE);
+const MAP_EMBED = `https://www.google.com/maps?q=${Q}&z=16&output=embed`;
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${Q}`;
+// Live public-transport route (metro, bus, walking legs) from wherever the visitor is.
+const TRANSIT_LINK = `https://www.google.com/maps/dir/?api=1&destination=${Q}&travelmode=transit`;
 
 /* ---------------- Top strip (event alert or default join call-to-action) ---------------- */
 
@@ -106,7 +111,7 @@ function TopStrip() {
   const inner = (
     <span className="flex items-center gap-3 py-2 pr-12 sm:gap-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/20">
-        <img src={strip.image || settings.logoUrl || "/brand/logo-badge.png"} alt="" className="h-full w-full object-cover" width={32} height={32} />
+        <img {...logoSources(strip.image || settings.logoUrl, 32)} alt="" className="h-full w-full object-cover" width={32} height={32} />
       </span>
       <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
         {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}.</span>
@@ -367,9 +372,18 @@ function Footer() {
             </a>
           )}
           {settings.address && <address className="mt-5 max-w-sm text-[15px] not-italic leading-relaxed text-fg/85">{settings.address}</address>}
-          <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="link mt-3 text-[14px]">
-            Open in OpenStreetMap <ArrowUpRight size={14} />
-          </a>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={TRANSIT_LINK} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+              <Transit size={16} /> Directions by bus or metro
+            </a>
+            <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="link text-[14px]">
+              Open in Google Maps <ArrowUpRight size={14} />
+            </a>
+          </div>
+          {/* Confirmed by the club (2026-12-07). Add metro or bus notes here only once someone has checked them. */}
+          <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted">
+            By shared auto or e-rickshaw: ride to Engineering College Chauraha, then on to Jankipuram Extension.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/join" className="btn btn-primary btn-sm">
               {settings.joinOpen ? "Join the club" : "Membership info"} <ArrowRight size={16} />
@@ -378,7 +392,7 @@ function Footer() {
         </div>
         <div className="card relative min-h-[240px] md:col-span-7 md:min-h-[280px]">
           <iframe
-            title="Map: Faculty of Engineering and Technology, University of Lucknow"
+            title="Google Map: Faculty of Engineering and Technology, University of Lucknow, New Campus"
             src={MAP_EMBED}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

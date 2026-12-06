@@ -5,13 +5,31 @@ import sharp from "sharp";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+//        node scripts/prepare-assets.mjs --logo-sizes   (only re-make the small badge copies)
 const SRC = process.argv[2];
 if (!SRC) {
-  console.error("Usage: node scripts/prepare-assets.mjs <old-site/public/photos>");
+  console.error("Usage: node scripts/prepare-assets.mjs <old-site/public/photos> | --logo-sizes");
   process.exit(1);
 }
 const OUT = path.resolve("public/photos");
 const BRAND = path.resolve("public/brand");
+
+// Small copies of the badge for the nav (32px) and footer (64px) at 1x/2x; see src/lib/logo.ts.
+// logo-badge.png itself stays as the large original for OG/JSON-LD.
+async function logoSizes() {
+  const src = path.join(BRAND, "logo-badge.png");
+  for (const px of [64, 128]) {
+    const dest = path.join(BRAND, `logo-badge-${px}.webp`);
+    await sharp(src).resize(px, px, { kernel: "lanczos3" }).webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(dest);
+    const { size } = await fs.stat(dest);
+    console.log(`${path.relative(process.cwd(), dest)} (${(size / 1024).toFixed(1)} KB)`);
+  }
+}
+
+if (SRC === "--logo-sizes") {
+  await logoSizes();
+  process.exit(0);
+}
 
 // Stock / placeholder images from the old site that must NOT be presented as club photos.
 const SKIP = [
@@ -69,6 +87,7 @@ async function logo() {
     .png()
     .toBuffer();
   await sharp(badge).toFile(path.join(BRAND, "logo-badge.png"));
+  await logoSizes();
   await sharp(badge).resize(192, 192).png().toFile(path.join(BRAND, "icon-192.png"));
   await sharp(badge).resize(32, 32).png().toFile(path.join(BRAND, "favicon-32.png"));
   await sharp(badge).resize(16, 16).png().toFile(path.join(BRAND, "favicon-16.png"));

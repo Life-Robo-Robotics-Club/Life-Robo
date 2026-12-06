@@ -116,7 +116,8 @@ export default function Join() {
     const groups = (data?.team ?? []).map((m) => m.group.trim()).filter((g) => g && !NON_JOINABLE_GROUPS.includes(g));
     return [...new Set(groups)];
   }, [data]);
-  usePageMeta(settings.joinHeading || "Join", settings.joinBody || "Sign up to join Life Robo, the robotics club at FoET, University of Lucknow.");
+  // "Join" matches the Worker's title for /join (worker/seo.ts); joinHeading is the on-page h1, not the tab title.
+  usePageMeta("Join",settings.joinBody || "Sign up to join Life Robo, the robotics club at FoET, University of Lucknow.");
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Values>(EMPTY);

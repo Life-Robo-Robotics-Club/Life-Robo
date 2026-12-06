@@ -35,7 +35,6 @@ function SessionRow({ event, index }: { event: ClubEvent; index: number }) {
     <Link
       to={`/events/${event.slug}`}
       className="card group grid gap-0 transition-colors hover:border-line-strong md:grid-cols-12"
-      aria-label={`${event.title}, ${fmtDate(event.startsAt)}`}
     >
       <div className="relative md:col-span-4">
         <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/3" imgClassName="group-hover:scale-[1.04]" className="h-full" />

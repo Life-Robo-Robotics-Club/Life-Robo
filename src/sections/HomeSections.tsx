@@ -59,10 +59,12 @@ export function StatsMarquee() {
           ))}
         </div>
       )}
+      {/* Decorative repeat of the track titles (listed in full in Tracks), so hidden from assistive tech.
+          fg/50 is ~5:1 on ink: AA even at the 20px mobile size, where the text no longer counts as large. */}
       <div className={cx("mask-fade-x overflow-hidden py-6", settings.stats.length > 0 && "border-t border-line")} aria-hidden="true">
         <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
           {[...words, ...words, ...words, ...words].map((w, i) => (
-            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/25">
+            <span key={i} className="flex items-center gap-12 text-[clamp(1.25rem,2.5vw,2rem)] font-semibold tracking-tight text-fg/50">
               {w} <span className="text-accent/60">✦</span>
             </span>
           ))}
@@ -368,8 +370,9 @@ export function Highlights() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex justify-center gap-2" role="tablist" aria-label="Choose photo">
+        <div className="mt-8 flex justify-center gap-1" role="tablist" aria-label="Choose photo">
           {items.map((g, i) => (
+            // 24px tap target around a small visual dot (WCAG 2.5.8).
             <button
               key={g.id}
               type="button"
@@ -377,8 +380,16 @@ export function Highlights() {
               aria-selected={i === active}
               aria-label={`Show photo ${i + 1}`}
               onClick={() => go(i)}
-              className={cx("h-2 rounded-full transition-all duration-300", i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 hover:bg-overlay/45")}
-            />
+              className="group flex h-6 min-w-6 items-center justify-center"
+            >
+              <span
+                aria-hidden="true"
+                className={cx(
+                  "h-2 rounded-full transition-[width,background-color] duration-300",
+                  i === active ? "w-7 bg-fg" : "w-2 bg-overlay/25 group-hover:bg-overlay/45",
+                )}
+              />
+            </button>
           ))}
         </div>
       </Reveal>

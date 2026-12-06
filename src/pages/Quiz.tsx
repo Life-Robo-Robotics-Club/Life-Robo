@@ -20,7 +20,9 @@ export default function QuizPage() {
   const { slug = "" } = useParams();
   const { data, error, loading, retry } = useApi<ItemResponse<PublicQuiz>>(`/api/events/${encodeURIComponent(slug)}/quiz`);
   const quiz = data?.item;
-  usePageMeta(quiz ? quiz.title : "Quiz", quiz ? `Quiz for ${quiz.event.title}` : undefined);
+  // Same title the Worker sends (worker/seo.ts), so the tab does not change once JS runs. Nothing is set while
+  // loading, which keeps the server title rather than flashing a generic one.
+  usePageMeta(quiz ? `${quiz.event.title} quiz` : undefined, quiz ? `Take the quiz for ${quiz.event.title} and get your badge.` : undefined);
 
   if (error && is404(error)) return <NotFound what="quiz" />;
 

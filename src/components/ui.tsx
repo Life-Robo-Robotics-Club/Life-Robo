@@ -122,22 +122,20 @@ export function SectionHeader({
   title,
   intro,
   action,
-  light,
   id,
 }: {
   eyebrow?: string;
   title: ReactNode;
   intro?: ReactNode;
   action?: ReactNode;
-  light?: boolean;
   id?: string;
 }) {
   return (
     <Reveal className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
-        {eyebrow && <p className={cx("eyebrow mb-3", light && "!text-ink-muted")}>{eyebrow}</p>}
-        <h2 id={id} className={cx("headline", light ? "text-ink-fg" : "text-fg")}>{title}</h2>
-        {intro && <p className={cx("mt-5 max-w-2xl text-lg md:text-xl", light ? "text-ink-muted" : "text-muted")}>{intro}</p>}
+        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+        <h2 id={id} className="headline text-fg">{title}</h2>
+        {intro && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{intro}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </Reveal>
