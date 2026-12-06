@@ -168,7 +168,7 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
                 aria-invalid={missing ? true : undefined}
               >
                 <legend className="sr-only">Question {i + 1}</legend>
-                <p className="text-[13px] font-medium uppercase tracking-wide text-dim">
+                <p className="text-[13px] font-medium text-dim">
                   Question {i + 1} of {quiz.questions.length}
                 </p>
                 <p className="mt-2 whitespace-pre-line text-[19px] font-semibold leading-snug">{q.q}</p>

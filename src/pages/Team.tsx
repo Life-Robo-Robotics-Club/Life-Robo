@@ -66,7 +66,7 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
       <div className={compact ? "w-24 sm:w-28" : "w-36 sm:w-40"}>
         <Avatar member={member} />
       </div>
-      <h3 className={cx("font-semibold leading-tight tracking-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
+      <h3 className={cx("font-medium leading-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
       {member.role && <p className={cx("mt-1 text-muted", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
       {member.bio && <p className={cx("line-clamp-4 text-dim", compact ? "mt-2 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
       {socials.length > 0 && (
@@ -130,7 +130,7 @@ export default function Team() {
         eyebrow="The people"
         title={
           <>
-            Meet the Team.
+            Meet the team
           </>
         }
         intro="Mentors, leads and makers who keep the soldering irons warm and the ideas moving."

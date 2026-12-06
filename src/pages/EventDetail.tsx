@@ -85,7 +85,7 @@ export default function EventDetail() {
               {event.quizOpen && (
                 <div className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-[19px] font-semibold">Workshop quiz</p>
+                    <p className="text-[19px] font-medium">Workshop quiz</p>
                     <p className="mt-1 text-[15px] text-muted">Attended the session? Take the quiz, see your score and download your badge.</p>
                   </div>
                   <Link to={`/events/${event.slug}/quiz`} className="btn btn-primary shrink-0">
@@ -124,7 +124,7 @@ export default function EventDetail() {
                       <SmartLink href={r.url} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:bg-overlay/[0.04]">
                         <span className="min-w-0">
                           <span className="block truncate text-[17px] font-semibold">{r.label}</span>
-                          <span className="text-[13px] uppercase tracking-wide text-dim">{fileKind(r.url)}</span>
+                          <span className="font-mono text-[12px] text-dim">{fileKind(r.url)}</span>
                         </span>
                         <ArrowUpRight size={18} className="shrink-0 text-accent" />
                       </SmartLink>

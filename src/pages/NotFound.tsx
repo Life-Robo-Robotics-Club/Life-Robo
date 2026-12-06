@@ -13,7 +13,7 @@ export default function NotFound({ what }: { what?: string }) {
             404
           </p>
           <h1 id="nf-title" className="title mt-4">
-            {what ? `We couldn't find that ${what}.` : "This page wandered off the circuit."}
+            {what ? `We couldn't find that ${what}` : "This page wandered off the circuit"}
           </h1>
           <p className="mx-auto mt-4 max-w-md text-muted">
             The link may be broken or the page may have moved. Let's get you back on track.

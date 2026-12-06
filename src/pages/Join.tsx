@@ -4,7 +4,7 @@ import { NON_JOINABLE_GROUPS, type SignupInput } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
-import { cx } from "@/lib/format";
+import { cx, noStop } from "@/lib/format";
 import { Socials } from "@/components/Layout";
 import { ArrowRight, Check } from "@/components/icons";
 import { EmptyState, PageHero, Reveal } from "@/components/ui";
@@ -82,7 +82,7 @@ function Success({ name }: { name: string }) {
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15 text-success">
         <Check size={30} />
       </div>
-      <h2 className="title mt-6">You're on the list{first ? `, ${first}` : ""}!</h2>
+      <h2 className="title mt-6">You're on the list{first ? `, ${first}` : ""}</h2>
       <p className="mx-auto mt-4 max-w-md text-muted">Thanks for signing up. Here's what happens next:</p>
       <ol className="mx-auto mt-8 max-w-md space-y-4 text-left">
         {[
@@ -161,7 +161,7 @@ export default function Join() {
     try {
       await api<{ ok: true }>("/api/signup", { method: "POST", body: JSON.stringify(body) });
       setStatus("success");
-      setMessage("Sign-up received. Welcome to Life Robo!");
+      setMessage("Sign-up received. Welcome to Life Robo.");
     } catch (err) {
       setStatus("idle");
       if (err instanceof ApiError && err.status === 400 && err.issues?.length) {
@@ -203,7 +203,7 @@ export default function Join() {
 
   return (
     <>
-      <PageHero eyebrow="Membership" title={settings.joinHeading || "Join Life Robo"} intro={settings.joinBody || undefined} />
+      <PageHero eyebrow="Membership" title={noStop(settings.joinHeading) || "Join Life Robo"} intro={settings.joinBody || undefined} />
       <section className="container-x pb-24 md:pb-32" aria-label="Sign-up">
         <div className="mx-auto max-w-2xl">
           <p role="status" aria-live="polite" className={cx(message && status !== "success" ? "mb-6 rounded-2xl border border-line bg-elev px-5 py-4 text-[15px] text-fg" : "sr-only")}>
@@ -292,7 +292,7 @@ export default function Join() {
                 </div>
               </form>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <span className="text-[14px] text-dim">Bring a friend:</span>
+                <span className="text-[14px] text-dim">Bring a friend</span>
                 <ShareButton
                   title="Join Life Robo"
                   text="Join Life Robo, the robotics club at FoET, University of Lucknow."

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { SocialLinks } from "@shared/types";
 import { useSite } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/defaults";
-import { cx, fmtDate, isExternal, safeHref } from "@/lib/format";
+import { cx, fmtDate, isExternal, noStop, safeHref } from "@/lib/format";
 import { logoSources } from "@/lib/logo";
 import { Badge, Wordmark } from "./Brand";
 import { ArrowRight, ArrowUpRight, Close, Transit, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
@@ -81,7 +81,7 @@ function TopStrip() {
     const ev = data.upcomingEvents[0];
     strip = {
       key: `lr-strip-event-${ev.id}-${ev.updatedAt}`,
-      message: `Upcoming: ${ev.title}, ${fmtDate(ev.startsAt, { day: "numeric", month: "short" })}. Register now.`,
+      message: `Upcoming: ${ev.title}, ${fmtDate(ev.startsAt, { day: "numeric", month: "short" })}`,
       href: `/events/${ev.slug}`,
       label: "See details",
       image: ev.cover,
@@ -90,7 +90,7 @@ function TopStrip() {
   } else if (data && settings.joinOpen) {
     strip = {
       key: "lr-strip-join-default",
-      message: "Sign-ups are open. Join Life Robo.",
+      message: "Sign-ups are open for Life Robo",
       href: "/join",
       label: "Join now",
       image: "",
@@ -114,7 +114,7 @@ function TopStrip() {
         <img {...logoSources(strip.image || settings.logoUrl, 32)} alt="" className="h-full w-full object-cover" width={32} height={32} />
       </span>
       <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
-        {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}.</span>
+        {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}</span>
       </span>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#24086e] transition-transform group-hover:translate-x-0.5">
         {ext ? <ArrowUpRight size={15} /> : <ArrowRight size={15} />}
@@ -203,7 +203,7 @@ function Nav() {
                   to={n.to}
                   className={({ isActive }) =>
                     n.vortex
-                      ? cx("font-vortex vortex-word mx-1 rounded-full border px-3 py-1.5 text-[13px] font-bold tracking-[0.2em] transition-colors", isActive ? "border-accent/60" : "border-line-strong hover:border-accent/60")
+                      ? cx("font-vortex vortex-word mx-1 rounded-full border px-3 py-1.5 text-[13px] font-semibold tracking-[0.2em] transition-colors", isActive ? "border-accent/60" : "border-line-strong hover:border-accent/60")
                       : cx("rounded-full px-3 py-2 text-[14px] transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")
                   }
                 >
@@ -255,8 +255,8 @@ function Nav() {
                     end={n.to === "/"}
                     className={({ isActive }) =>
                       "vortex" in n && n.vortex
-                        ? "font-vortex vortex-word block py-4 text-[28px] font-black tracking-[0.12em]"
-                        : cx("block py-4 text-[28px] font-semibold tracking-tight", isActive ? "text-fg" : "text-fg/70 hover:text-fg")
+                        ? "font-vortex vortex-word block py-4 text-[28px] font-semibold tracking-[0.12em]"
+                        : cx("block py-4 text-[28px] font-medium tracking-tight", isActive ? "text-fg" : "text-fg/70 hover:text-fg")
                     }
                   >
                     {"vortex" in n && n.vortex ? n.label.toUpperCase() : n.label}
@@ -326,7 +326,7 @@ function Footer() {
             <Badge src={settings.logoUrl} size={64} />
             <span>
               <Wordmark className="block text-[20px] text-fg" />
-              <span className="mt-1 block text-[13px] text-dim">Robotics Club · FoET, University of Lucknow</span>
+              <span className="mt-1 block text-[13px] text-dim">Robotics club · FoET, University of Lucknow</span>
             </span>
           </h2>
           <p className="mt-6 max-w-sm text-[15px] text-muted">{settings.mission || settings.heroSubhead}</p>
@@ -403,7 +403,7 @@ function Footer() {
       <div className="border-t border-line">
         <div className="container-x flex flex-col gap-2 py-6 text-[12px] text-dim sm:flex-row sm:justify-between">
           <p>© {year} Life Robo, University of Lucknow</p>
-          <p>{settings.tagline}</p>
+          <p>{noStop(settings.tagline)}</p>
         </div>
       </div>
     </footer>

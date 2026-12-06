@@ -17,7 +17,7 @@ export default function Blog() {
         eyebrow="Blog"
         title={
           <>
-            Notes from the workbench.
+            Notes from the workbench
           </>
         }
         intro="Build logs, event recaps and tutorials written by our members."

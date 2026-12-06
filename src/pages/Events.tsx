@@ -77,7 +77,7 @@ function Upcoming() {
 
   return (
     <section className="container-x pb-20 md:pb-28" aria-labelledby="upcoming-title">
-      <SectionHeader eyebrow="Featured / Upcoming" title="What's next." id="upcoming-title" />
+      <SectionHeader eyebrow="Upcoming" title="What's next" id="upcoming-title" />
       {loading ? (
         <FeaturedSkeleton />
       ) : error ? (
@@ -112,7 +112,7 @@ function Past() {
   return (
     <section className="border-t border-line bg-ink py-20 md:py-28" aria-labelledby="past-title">
       <div className="container-x">
-        <SectionHeader eyebrow="Archive" title="Past events." intro="Workshops, competitions and build nights we've run so far." id="past-title" />
+        <SectionHeader eyebrow="Archive" title="Past events" intro="Workshops, competitions and build nights we've run so far." id="past-title" />
         {loading ? (
           <CardSkeletons count={6} aspect="4/5" />
         ) : error ? (
@@ -141,7 +141,7 @@ export default function Events() {
         eyebrow="Events"
         title={
           <>
-            Build. Compete. Repeat.
+            Build, compete, repeat
           </>
         }
         intro="Hands-on workshops, robotics competitions and build nights, open to every student at FoET."

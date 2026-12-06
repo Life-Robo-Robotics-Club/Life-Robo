@@ -72,7 +72,7 @@ export function RoboBubble() {
           >
             <div className="flex items-start justify-between gap-3">
               <p id="robo-fact-title" className="flex items-center gap-2 text-[14px] font-medium text-fg">
-                <Bulb /> Daily Robo-Fact
+                <Bulb /> Daily robo-fact
               </p>
               <button
                 type="button"
@@ -117,7 +117,7 @@ export function RoboBubble() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="robo-fact"
-        aria-label={open ? "Close Daily Robo-Fact" : "Open Daily Robo-Fact"}
+        aria-label={open ? "Close daily robo-fact" : "Open daily robo-fact"}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_4px_12px_rgb(0_0_0/0.3)] transition-[background-color,transform] duration-150 hover:bg-[#0077ed] active:scale-[0.97] light:shadow-[0_4px_12px_rgb(0_0_0/0.12)] light:hover:bg-[#0062c4]"
       >
         {open ? <Close size={22} /> : <RobotIcon size={26} />}

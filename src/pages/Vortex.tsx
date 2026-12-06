@@ -72,11 +72,11 @@ export default function Vortex() {
         <div className="container-x text-center">
           <Reveal>
             <p className="eyebrow mb-6">{settings.shortName} presents</p>
-            <h1 className="font-vortex vortex-word text-[clamp(3.5rem,17vw,13rem)] font-black leading-[0.9] tracking-[0.06em]">
+            <h1 className="font-vortex vortex-word text-[clamp(3.5rem,17vw,13rem)] font-semibold leading-[0.9] tracking-[0.06em]">
               {name.toUpperCase()}
             </h1>
             {settings.seriesTagline && (
-              <p className="font-vortex mt-6 text-[clamp(0.7rem,2.2vw,1rem)] font-semibold uppercase tracking-[0.35em] text-muted">
+              <p className="font-vortex mt-6 text-[clamp(0.875rem,2.2vw,1.125rem)] tracking-[0.04em] text-muted">
                 {settings.seriesTagline}
               </p>
             )}
@@ -106,15 +106,15 @@ export default function Vortex() {
               <dl className="mx-auto mt-14 grid max-w-xl grid-cols-3 gap-4 text-center">
                 <div>
                   <dt className="eyebrow">Sessions</dt>
-                  <dd className="font-vortex mt-2 text-[28px] font-bold md:text-[36px]">{String(done).padStart(2, "0")}</dd>
+                  <dd className="font-vortex mt-2 text-[28px] font-medium tabular-nums md:text-[36px]">{done}</dd>
                 </div>
                 <div>
                   <dt className="eyebrow">Photos</dt>
-                  <dd className="font-vortex mt-2 text-[28px] font-bold md:text-[36px]">{photos.length}</dd>
+                  <dd className="font-vortex mt-2 text-[28px] font-medium tabular-nums md:text-[36px]">{photos.length}</dd>
                 </div>
                 <div>
                   <dt className="eyebrow">Next</dt>
-                  <dd className="font-vortex mt-2 text-[28px] font-bold md:text-[36px]">{next ? fmtDate(next.startsAt, { year: undefined }) : "Soon"}</dd>
+                  <dd className="font-vortex mt-2 text-[28px] font-medium tabular-nums md:text-[36px]">{next ? fmtDate(next.startsAt, { year: undefined }) : "Soon"}</dd>
                 </div>
               </dl>
             )}
@@ -174,8 +174,8 @@ export default function Vortex() {
       <section className="container-x pb-24 md:pb-32">
         <Reveal className="card p-8 text-center sm:p-14">
           <div>
-            <p className="font-vortex text-[13px] font-bold tracking-[0.3em] text-accent">BE IN THE NEXT ONE</p>
-            <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year. No experience needed.</h2>
+            <p className="eyebrow">Be in the next one</p>
+            <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year, no experience needed</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/join" className="btn btn-primary">
                 Join {settings.shortName} <ArrowRight size={18} />

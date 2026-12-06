@@ -101,7 +101,6 @@
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.5;
-    letter-spacing: -0.011em;
     background: var(--color-canvas);
     color: var(--color-fg);
     overflow-x: hidden;
@@ -134,29 +133,37 @@
   @media (min-width: 1024px) { .container-x { padding-inline: 32px; } }
 
   .display {
-    font-size: clamp(3rem, 8vw, 8rem);
-    line-height: 0.95;
+    font-size: clamp(2.75rem, 6.5vw, 5.5rem);
+    line-height: 1;
     letter-spacing: -0.03em;
-    font-weight: 600;
+    font-weight: 500;
   }
   .headline {
     font-size: clamp(2.25rem, 5vw, 4.5rem);
-    line-height: 1.02;
+    line-height: 1.04;
     letter-spacing: -0.03em;
-    font-weight: 600;
+    font-weight: 500;
   }
   .title {
     font-size: clamp(1.5rem, 2.6vw, 2.25rem);
     line-height: 1.1;
-    letter-spacing: -0.022em;
-    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-weight: 500;
   }
+  /* Section label: sentence case at normal tracking, secondary text role. */
   .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
+    font-weight: 500;
     color: var(--color-muted);
+  }
+  /* Schematic part number (WS-03, PRJ-02, STEP-01): the site's signature detail, muted mono. */
+  .part-no {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-dim);
   }
   .wordmark {
     font-weight: 700;
@@ -184,7 +191,6 @@
     border-radius: var(--radius-pill);
     font-size: 1rem;
     font-weight: 500;
-    letter-spacing: -0.01em;
     transition: background-color 0.25s var(--ease-apple), color 0.25s var(--ease-apple), transform 0.25s var(--ease-apple), border-color 0.25s var(--ease-apple);
     white-space: nowrap;
   }
@@ -232,7 +238,7 @@
   /* Long-form markdown */
   .prose-lr { color: var(--color-prose); font-size: 1.0625rem; line-height: 1.65; }
   .prose-lr > * + * { margin-top: 1.1em; }
-  .prose-lr h1, .prose-lr h2, .prose-lr h3 { color: var(--color-fg); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1.8em; }
+  .prose-lr h1, .prose-lr h2, .prose-lr h3 { color: var(--color-fg); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1.8em; }
   .prose-lr h1 { font-size: 2rem; }
   .prose-lr h2 { font-size: 1.6rem; }
   .prose-lr h3 { font-size: 1.25rem; }
