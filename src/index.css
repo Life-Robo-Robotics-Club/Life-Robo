@@ -233,6 +233,28 @@
     border-radius: 16px;
   }
   .hairline { border-color: var(--color-line); }
+
+  /*
+    Hairline figures (src/components/Figure.tsx): quiet 1px line art in the text tokens.
+    Lit strokes take currentColor (text-muted, or accent/violet where a page earns it), silhouettes
+    are dim, and the back strokes fade toward the surface. Plates are filled with the surface colour
+    only so lines behind them stay hidden; they read as no fill at all. Both themes follow the tokens.
+  */
+  .hl-figure {
+    --hl-surface: var(--color-canvas);
+    --hairline-plate: var(--hl-surface);
+    --hairline-hi: currentColor;
+    --hairline-edge: var(--color-dim);
+    --hairline-mid: color-mix(in srgb, var(--color-dim) 55%, var(--hl-surface));
+    --hairline-lo: color-mix(in srgb, var(--color-dim) 28%, var(--hl-surface));
+    --hairline-stroke: 1;
+  }
+  .hl-figure[data-surface="ink"] { --hl-surface: var(--color-ink); }
+  .hl-figure[data-surface="elev"] { --hl-surface: var(--color-elev); }
+  /* Reduced motion: the figure stays a still drawing and stops answering the pointer. */
+  @media (prefers-reduced-motion: reduce) {
+    .hl-figure > * { pointer-events: none; }
+  }
   .mask-fade-b { mask-image: linear-gradient(to bottom, #000 40%, transparent); }
   .mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
 

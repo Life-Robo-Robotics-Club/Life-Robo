@@ -90,6 +90,7 @@ function Upcoming() {
           title="No upcoming events right now"
           body="New workshops and competitions are announced regularly. Follow us so you don't miss the next one."
           instagram={settings.socials?.instagram}
+          figure="plot"
         />
       ) : (
         <>
@@ -148,6 +149,7 @@ export default function Events() {
           </>
         }
         intro="Hands-on workshops, robotics competitions and build nights, open to every student at FoET."
+        figure="keyboard"
       />
       <Upcoming />
       <Past />

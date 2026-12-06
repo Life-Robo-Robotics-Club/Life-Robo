@@ -53,7 +53,7 @@ export default function Collaborations() {
 
   return (
     <>
-      <PageHero eyebrow="Collaborations" title={settings.collabHeading || "Collaborations"} intro={settings.collabIntro || undefined}>
+      <PageHero eyebrow="Collaborations" title={settings.collabHeading || "Collaborations"} intro={settings.collabIntro || undefined} figure="patch">
         {partners.length > 0 && (
           // One row at every width: tiles shrink to share the space instead of wrapping.
           <div className="mt-12 flex max-w-[560px] flex-nowrap items-center gap-2 sm:gap-5" aria-label="Life Robo and its partners">

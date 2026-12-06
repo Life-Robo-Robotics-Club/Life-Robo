@@ -17,6 +17,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@lucasmarkes/hairline": "^0.5.1",
     "dompurify": "^3.4.17",
     "hono": "^4.13.13",
     "marked": "^18.1.1",

@@ -203,7 +203,7 @@ export default function Join() {
 
   return (
     <>
-      <PageHero eyebrow="Membership" title={noStop(settings.joinHeading) || "Join Life Robo"} intro={settings.joinBody || undefined} />
+      <PageHero eyebrow="Membership" title={noStop(settings.joinHeading) || "Join Life Robo"} intro={settings.joinBody || undefined} figure="lockers" figureTone="accent" />
       <section className="container-x pb-24 md:pb-32" aria-label="Sign-up">
         <div className="mx-auto max-w-2xl">
           <p role="status" aria-live="polite" className={cx(message && status !== "success" ? "mb-6 rounded-2xl border border-line bg-elev px-5 py-4 text-[15px] text-fg" : "sr-only")}>
@@ -218,6 +218,7 @@ export default function Join() {
               title="Sign-ups are closed right now"
               body="We open recruitment at the start of each semester. Follow us to hear the moment it reopens."
               instagram={settings.socials?.instagram}
+              figure="padlock"
               action={
                 <Link to="/events" className="btn btn-ghost">
                   See events
