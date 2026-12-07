@@ -1,6 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
+import { Button, type ButtonProps } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Skeleton as AstryxSkeleton } from "@astryxdesign/core/Skeleton";
 import { cx, isExternal, safeHref } from "@/lib/format";
 import { Instagram, Refresh } from "./icons";
 import { Figure, type FigureName } from "./Figure";
@@ -114,6 +117,27 @@ export function SmartLink({
   );
 }
 
+/** Web links and uploaded files open in a new tab; site paths stay in the tab. */
+function newTabProps(h: string): { target?: string; rel?: string } {
+  return /^https?:/i.test(h) || h.startsWith("//") || h.startsWith("/media/") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+}
+
+/**
+ * An Astryx Button that is a link, and only when the link is real (same rules as SmartLink).
+ * Site paths go through the router (LinkProvider); web links and uploads open in a new tab.
+ */
+export function LinkButton({
+  href,
+  download,
+  ...props
+}: Omit<ButtonProps, "href" | "target" | "rel"> & { href: string | null | undefined; download?: string | boolean }) {
+  const h = safeHref(href);
+  if (!h) return null;
+  // `download` is an anchor attribute; Button forwards unknown props to the link it renders.
+  const extra = download ? ({ download: download === true ? "" : download } as Record<string, string>) : null;
+  return <Button href={h} {...newTabProps(h)} {...extra} {...props} />;
+}
+
 /* ---------- Section header ---------- */
 
 export function SectionHeader({
@@ -151,22 +175,26 @@ export function SectionHeader({
 
 /* ---------- States ---------- */
 
+/**
+ * Astryx Skeleton. Size it with classes (h-4 w-1/3) or style; the `skeleton` class is only a hook
+ * for tests that wait for loading to finish.
+ */
 export function Skeleton({ className, style }: { className?: string; style?: CSSProperties }) {
-  return <div className={cx("skeleton", className)} style={style} aria-hidden="true" />;
+  return <AstryxSkeleton className={cx("skeleton", className)} style={style} />;
 }
 
 export function CardSkeletons({ count = 3, aspect = "4/3" }: { count?: number; aspect?: string }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="card p-0">
-          <Skeleton className="!rounded-none" style={{ aspectRatio: aspect }} />
+        <Card key={i} padding={0}>
+          <Skeleton className="!h-auto !rounded-none" style={{ aspectRatio: aspect }} />
           <div className="space-y-3 p-6">
             <Skeleton className="h-4 w-1/3" />
             <Skeleton className="h-6 w-4/5" />
             <Skeleton className="h-4 w-full" />
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -187,33 +215,25 @@ export function EmptyState({
   figure?: FigureName;
 }) {
   return (
-    <div className="card flex flex-col items-center gap-4 px-6 py-12 text-center">
+    <Card padding={0} className="flex flex-col items-center gap-4 px-6 py-12 text-center">
       <Figure name={figure} surface="elev" width={140} className="mb-1" />
       <p className="title text-fg">{title}</p>
       {body && <p className="max-w-md text-muted">{body}</p>}
       <div className="flex flex-wrap justify-center gap-3">
-        {instagram && (
-          <SmartLink href={instagram} className="btn btn-ghost">
-            <Instagram size={18} /> Follow on Instagram
-          </SmartLink>
-        )}
+        {instagram && <LinkButton href={instagram} variant="ghost" icon={<Instagram size={18} />} label="Follow on Instagram" />}
         {action}
       </div>
-    </div>
+    </Card>
   );
 }
 
 export function ErrorState({ error, onRetry, compact }: { error?: Error; onRetry?: () => void; compact?: boolean }) {
   return (
-    <div role="alert" className={cx("card flex flex-col items-center gap-4 text-center", compact ? "px-6 py-8" : "px-6 py-14")}>
+    <Card padding={0} role="alert" className={cx("flex flex-col items-center gap-4 text-center", compact ? "px-6 py-8" : "px-6 py-14")}>
       <p className="title text-fg">Something went wrong</p>
       <p className="max-w-md text-muted">{error?.message || "We couldn't load this right now."}</p>
-      {onRetry && (
-        <button type="button" onClick={onRetry} className="btn btn-ghost">
-          <Refresh size={18} /> Try again
-        </button>
-      )}
-    </div>
+      {onRetry && <Button variant="ghost" onClick={onRetry} icon={<Refresh size={18} />} label="Try again" />}
+    </Card>
   );
 }
 

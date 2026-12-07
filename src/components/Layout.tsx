@@ -8,7 +8,10 @@ import { cx, fmtDate, isExternal, noStop, safeHref } from "@/lib/format";
 import { logoSources } from "@/lib/logo";
 import { Badge, Wordmark } from "./Brand";
 import { ArrowRight, ArrowUpRight, Close, Transit, GitHub, Instagram, LinkedIn, Mail, Menu, XLogo, YouTube } from "./icons";
-import { SmartLink } from "./ui";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { LinkButton, SmartLink } from "./ui";
 import { RoboBubble } from "./RoboBubble";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -134,14 +137,14 @@ function TopStrip() {
             {inner}
           </Link>
         )}
-        <button
-          type="button"
+        <IconButton
+          variant="quiet"
+          size="sm"
           onClick={dismiss}
-          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white sm:right-3"
-          aria-label="Dismiss announcement"
-        >
-          <Close size={14} />
-        </button>
+          className="absolute right-1 top-1/2 -translate-y-1/2 text-white/70 hover:bg-white/15 hover:text-white sm:right-3"
+          label="Dismiss announcement"
+          icon={<Close size={14} />}
+        />
       </div>
     </div>
   );
@@ -214,19 +217,16 @@ function Nav() {
           </ul>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link to="/join" className="btn btn-primary btn-sm hidden sm:inline-flex">
-              Join the club
-            </Link>
-            <button
-              type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-wash/10 lg:hidden"
+            <Button href="/join" variant="primary" size="sm" className="hidden sm:inline-flex" label="Join the club" />
+            <IconButton
+              variant="quiet"
+              className="text-fg lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
+              label={open ? "Close menu" : "Open menu"}
+              icon={open ? <Close size={22} /> : <Menu size={22} />}
               onClick={() => setOpen((o) => !o)}
-            >
-              {open ? <Close size={22} /> : <Menu size={22} />}
-            </button>
+            />
           </div>
         </div>
       </nav>
@@ -290,13 +290,7 @@ export function Socials({ socials, className }: { socials: SocialLinks; classNam
     <ul className={cx("flex flex-wrap gap-2", className)}>
       {items.map(({ key, href, label, Icon }) => (
         <li key={key}>
-          <SmartLink
-            href={href}
-            ariaLabel={`Life Robo on ${label}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-wash/[0.06] text-muted transition-colors hover:bg-wash/[0.12] hover:text-fg"
-          >
-            <Icon size={18} />
-          </SmartLink>
+          <LinkButton href={href} variant="ghost" isIconOnly className="text-muted hover:text-fg" label={`Life Robo on ${label}`} icon={<Icon size={18} />} />
         </li>
       ))}
     </ul>
@@ -373,9 +367,7 @@ function Footer() {
           )}
           {settings.address && <address className="mt-5 max-w-sm text-[15px] not-italic leading-relaxed text-fg/85">{settings.address}</address>}
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={TRANSIT_LINK} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-              <Transit size={16} /> Directions by bus or metro
-            </a>
+            <LinkButton href={TRANSIT_LINK} variant="secondary" size="sm" icon={<Transit size={16} />} label="Directions by bus or metro" />
             <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="link text-[14px]">
               Open in Google Maps <ArrowUpRight size={14} />
             </a>
@@ -385,12 +377,16 @@ function Footer() {
             By shared auto or e-rickshaw: ride to Engineering College Chauraha, then on to Jankipuram Extension.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/join" className="btn btn-primary btn-sm">
-              {settings.joinOpen ? "Join the club" : "Membership info"} <ArrowRight size={16} />
-            </Link>
+            <Button
+              href="/join"
+              variant="primary"
+              size="sm"
+              label={settings.joinOpen ? "Join the club" : "Membership info"}
+              endContent={<ArrowRight size={16} />}
+            />
           </div>
         </div>
-        <div className="card relative min-h-[240px] md:col-span-7 md:min-h-[280px]">
+        <Card padding={0} className="relative min-h-[240px] md:col-span-7 md:min-h-[280px]">
           <iframe
             title="Google Map: Faculty of Engineering and Technology, University of Lucknow, New Campus"
             src={MAP_EMBED}
@@ -398,7 +394,7 @@ function Footer() {
             referrerPolicy="no-referrer-when-downgrade"
             className="absolute inset-0 h-full w-full border-0 dark:[filter:invert(0.92)_hue-rotate(180deg)_saturate(0.7)_brightness(0.95)]"
           />
-        </div>
+        </Card>
       </section>
       <div className="border-t border-line">
         <div className="container-x flex flex-col gap-2 py-6 text-[12px] text-dim sm:flex-row sm:justify-between">

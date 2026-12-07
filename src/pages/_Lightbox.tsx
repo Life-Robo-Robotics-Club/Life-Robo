@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { ChevronLeft, ChevronRight, Close } from "@/components/icons";
 
 export interface LightboxItem {
@@ -133,15 +134,14 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
             <p id={titleId} className="text-[14px] tabular-nums text-muted light:text-white/70" aria-live="polite">
               Image {index + 1} of {count}
             </p>
-            <button
+            <IconButton
               ref={closeRef}
-              type="button"
+              variant="quiet"
               onClick={onClose}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-fg transition-colors hover:bg-white/20 light:text-white"
-              aria-label="Close image viewer"
-            >
-              <Close size={20} />
-            </button>
+              className="bg-white/10 text-fg hover:bg-white/20 light:text-white"
+              label="Close image viewer"
+              icon={<Close size={20} />}
+            />
           </div>
 
           <div
@@ -166,22 +166,22 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
 
             {count > 1 && (
               <>
-                <button
-                  type="button"
+                <IconButton
+                  variant="quiet"
+                  size="lg"
                   onClick={() => go(-1)}
-                  className="glass absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 light:bg-black/60 light:text-white sm:left-6 sm:flex"
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft size={22} />
-                </button>
-                <button
-                  type="button"
+                  className="glass absolute left-2 top-1/2 hidden -translate-y-1/2 text-fg hover:bg-white/20 light:bg-black/60 light:text-white sm:left-6 sm:inline-flex"
+                  label="Previous image"
+                  icon={<ChevronLeft size={22} />}
+                />
+                <IconButton
+                  variant="quiet"
+                  size="lg"
                   onClick={() => go(1)}
-                  className="glass absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-fg transition-colors hover:bg-white/20 light:bg-black/60 light:text-white sm:right-6 sm:flex"
-                  aria-label="Next image"
-                >
-                  <ChevronRight size={22} />
-                </button>
+                  className="glass absolute right-2 top-1/2 hidden -translate-y-1/2 text-fg hover:bg-white/20 light:bg-black/60 light:text-white sm:right-6 sm:inline-flex"
+                  label="Next image"
+                  icon={<ChevronRight size={22} />}
+                />
               </>
             )}
           </div>
@@ -190,12 +190,8 @@ export function Lightbox({ items, index, onClose, onNavigate }: Props) {
             <p className="max-w-3xl text-[15px] text-muted light:text-white/70">{item.caption || item.alt}</p>
             {count > 1 && (
               <div className="flex shrink-0 gap-2 sm:hidden">
-                <button type="button" onClick={() => go(-1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="Previous image">
-                  <ChevronLeft size={20} />
-                </button>
-                <button type="button" onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="Next image">
-                  <ChevronRight size={20} />
-                </button>
+                <IconButton variant="quiet" onClick={() => go(-1)} className="bg-white/10 text-fg light:text-white" label="Previous image" icon={<ChevronLeft size={20} />} />
+                <IconButton variant="quiet" onClick={() => go(1)} className="bg-white/10 text-fg light:text-white" label="Next image" icon={<ChevronRight size={20} />} />
               </div>
             )}
           </div>

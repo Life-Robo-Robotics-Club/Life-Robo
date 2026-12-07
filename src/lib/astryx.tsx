@@ -11,11 +11,12 @@ type AnchorProps = Omit<ComponentProps<"a">, "href"> & { href?: string; to?: str
 
 /**
  * The link component every Astryx Button/Link with an `href` renders through. In-app paths go
- * through the router; web links and uploaded files (/media/…, served by the worker) are plain anchors.
+ * through the router; web links and worker-served paths (/media/… uploads, /api/… exports) are
+ * plain anchors.
  */
 function RouterLink({ href, to, ...rest }: AnchorProps) {
   const h = to ?? href ?? "";
-  if (isExternal(h) || h.startsWith("/media/")) return <a href={h} {...rest} />;
+  if (isExternal(h) || h.startsWith("/media/") || h.startsWith("/api/") || h.startsWith("data:")) return <a href={h} {...rest} />;
   return <Link to={h} {...rest} />;
 }
 
