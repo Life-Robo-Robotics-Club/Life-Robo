@@ -234,10 +234,14 @@ export const liferoboTheme = {
     "--font-weight-bold": "700"
   },
   localTokens: {
-    "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
+    "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
+    "--lr-accent-strong": "#0071e3",
+    "--lr-accent-ink": "#ffffff"
   },
   __localTokenOwners: {
-    "--astryx-theme-neutral-color-status-fill-accent": "neutral"
+    "--astryx-theme-neutral-color-status-fill-accent": "neutral",
+    "--lr-accent-strong": "liferobo",
+    "--lr-accent-ink": "liferobo"
   },
   __localTokenLineage: ["neutral","liferobo"],
   components: {
@@ -378,8 +382,12 @@ export const liferoboTheme = {
         "paddingInline": "1.75rem"
       },
       "variant:primary": {
-        "backgroundColor": "#0071e3",
-        "color": "#ffffff"
+        "backgroundColor": "var(--lr-accent-strong)",
+        "color": "var(--lr-accent-ink)"
+      },
+      "variant:quiet": {
+        "backgroundColor": "transparent",
+        "color": "var(--color-text-secondary)"
       },
       "variant:secondary": {
         "backgroundColor": "transparent",
@@ -607,6 +615,18 @@ export const liferoboTheme = {
               "base": 16,
               "ratio": 1.1736
             }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse"
+        },
+        "value": {
+          "tokens": {
+            "--size-element-sm": "44px",
+            "--text-body-size": "1.0625rem",
+            "--text-body-leading": "1.5"
           }
         }
       }

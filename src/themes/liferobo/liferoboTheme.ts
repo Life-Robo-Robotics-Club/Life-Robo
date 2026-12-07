@@ -50,8 +50,22 @@ export const liferoboTheme = defineTheme({
     code: { family: "ui-monospace", fallbacks: MONO },
   },
 
-  // Neutral floors the type scale on coarse pointers; the site keeps its own sizes everywhere.
-  adaptations: { rules: [] },
+  adaptations: {
+    rules: [
+      // Touch: every control is at least 44px tall, small buttons included. Running text keeps
+      // the site's 17px (Neutral's inherited touch rule re-derives the type scale before this one).
+      {
+        when: { pointer: "coarse" },
+        value: { tokens: { "--size-element-sm": "44px", "--text-body-size": "1.0625rem", "--text-body-leading": "1.5" } },
+      },
+    ],
+  },
+
+  // Site-only tokens: the strong blue fill and the text that sits on it (white in both modes).
+  localTokens: {
+    "--lr-accent-strong": "#0071e3",
+    "--lr-accent-ink": "#ffffff",
+  },
 
   tokens: {
     /* Running text reads at 17px / 1.5 as before; the Theme wrapper sets these on the whole app. */
@@ -158,8 +172,13 @@ export const liferoboTheme = defineTheme({
       "size:sm": { fontSize: "0.875rem", paddingInline: "0.875rem" },
       "size:lg": { fontSize: "1.0625rem", paddingInline: "1.75rem" },
       "variant:primary": {
-        backgroundColor: "#0071e3",
-        color: "#ffffff",
+        backgroundColor: "var(--lr-accent-strong)",
+        color: "var(--lr-accent-ink)",
+      },
+      /* Icon and chrome buttons (theme toggle, menu, close, socials): no fill until hover. */
+      "variant:quiet": {
+        backgroundColor: "transparent",
+        color: "var(--color-text-secondary)",
       },
       "variant:secondary": {
         backgroundColor: "transparent",

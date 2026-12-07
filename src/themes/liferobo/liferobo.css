@@ -318,6 +318,8 @@
     --color-border-warning: var(--color-text-warning);
     --duration-exit: var(--duration-fast);
     --astryx-theme-neutral-color-status-fill-accent: light-dark(#0074e2, #6d9cfe);
+    --lr-accent-strong: #0071e3;
+    --lr-accent-ink: #ffffff;
   }
 
   :scope {
@@ -474,8 +476,13 @@
   }
 
   .astryx-button[data-variant="primary"] {
-    background-color: #0071e3;
-    color: #ffffff;
+    background-color: var(--lr-accent-strong);
+    color: var(--lr-accent-ink);
+  }
+
+  .astryx-button[data-variant="quiet"] {
+    background-color: transparent;
+    color: var(--color-text-secondary);
   }
 
   .astryx-button[data-variant="secondary"] {
@@ -847,6 +854,16 @@
     --font-family-body: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-family-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-family-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  }
+}
+
+@media (pointer: coarse) {
+  @scope ([data-astryx-theme="liferobo"]) to ([data-astryx-theme]) {
+    :scope:where([data-astryx-theme]) {
+    --size-element-sm: 44px;
+    --text-body-size: calc(1.0625rem * var(--_dynamic-type-body, 1));
+    --text-body-leading: 1.5;
   }
   }
 }
