@@ -133,9 +133,9 @@
     --text-large-size: var(--font-size-lg);
     --text-large-weight: var(--font-weight-semibold);
     --text-large-leading: 1.4737;
-    --text-label-size: var(--font-size-base);
+    --text-label-size: calc(0.9375rem * var(--_dynamic-type-body, 1));
     --text-label-weight: var(--font-weight-medium);
-    --text-label-leading: 1.5;
+    --text-label-leading: 1.4;
     --text-code-size: var(--font-size-base);
     --text-code-weight: var(--font-weight-normal);
     --text-code-leading: 1.5;
@@ -864,6 +864,7 @@
     --size-element-sm: 44px;
     --text-body-size: calc(1.0625rem * var(--_dynamic-type-body, 1));
     --text-body-leading: 1.5;
+    --text-label-size: calc(0.9375rem * var(--_dynamic-type-body, 1));
   }
   }
 }

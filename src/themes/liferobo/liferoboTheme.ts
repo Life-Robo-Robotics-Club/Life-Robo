@@ -56,7 +56,7 @@ export const liferoboTheme = defineTheme({
       // the site's 17px (Neutral's inherited touch rule re-derives the type scale before this one).
       {
         when: { pointer: "coarse" },
-        value: { tokens: { "--size-element-sm": "44px", "--text-body-size": "1.0625rem", "--text-body-leading": "1.5" } },
+        value: { tokens: { "--size-element-sm": "44px", "--text-body-size": "1.0625rem", "--text-body-leading": "1.5", "--text-label-size": "0.9375rem" } },
       },
     ],
   },
@@ -71,6 +71,9 @@ export const liferoboTheme = defineTheme({
     /* Running text reads at 17px / 1.5 as before; the Theme wrapper sets these on the whole app. */
     "--text-body-size": "1.0625rem",
     "--text-body-leading": "1.5",
+    /* Field labels at 15px/500, as the site's form labels were (body-size labels read as headings). */
+    "--text-label-size": "0.9375rem",
+    "--text-label-leading": "1.4",
 
     /* Surfaces */
     "--color-background-body": canvas,

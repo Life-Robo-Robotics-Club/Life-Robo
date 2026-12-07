@@ -55,9 +55,9 @@ export const liferoboTheme = {
     "--text-large-size": "var(--font-size-lg)",
     "--text-large-weight": "var(--font-weight-semibold)",
     "--text-large-leading": "1.4737",
-    "--text-label-size": "var(--font-size-base)",
+    "--text-label-size": "0.9375rem",
     "--text-label-weight": "var(--font-weight-medium)",
-    "--text-label-leading": "1.5",
+    "--text-label-leading": "1.4",
     "--text-code-size": "var(--font-size-base)",
     "--text-code-weight": "var(--font-weight-normal)",
     "--text-code-leading": "1.5",
@@ -626,7 +626,8 @@ export const liferoboTheme = {
           "tokens": {
             "--size-element-sm": "44px",
             "--text-body-size": "1.0625rem",
-            "--text-body-leading": "1.5"
+            "--text-body-leading": "1.5",
+            "--text-label-size": "0.9375rem"
           }
         }
       }
