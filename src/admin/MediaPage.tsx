@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
 import { Trash, Upload } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { IMAGE_ACCEPT, UPLOAD_HINT, adminApi, checkImage, errorMessage, fmtBytes, sizeLabel, uploadImage, type MediaItem } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
@@ -74,14 +76,21 @@ export default function MediaPage() {
         title="Media library"
         subtitle={data ? `${items.length} uploaded image${items.length === 1 ? "" : "s"} · ${fmtBytes(total)}` : "Images uploaded to the site."}
         actions={
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => fileRef.current?.click()} disabled={!!uploading}>
-            {uploading ? <Spinner size={14} /> : <Upload size={16} />}
-            {uploading
-              ? uploading.p < 0
-                ? `Compressing ${uploading.i + 1}/${uploading.n}…`
-                : `Uploading ${uploading.i + 1}/${uploading.n} · ${Math.round(uploading.p * 100)}%`
-              : "Upload images"}
-          </button>
+          // Not isLoading: Astryx hides the label behind its spinner, and this label is the progress.
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => fileRef.current?.click()}
+            isDisabled={!!uploading}
+            icon={uploading ? <Spinner size={14} /> : <Upload size={16} />}
+            label={
+              uploading
+                ? uploading.p < 0
+                  ? `Compressing ${uploading.i + 1}/${uploading.n}…`
+                  : `Uploading ${uploading.i + 1}/${uploading.n} · ${Math.round(uploading.p * 100)}%`
+                : "Upload images"
+            }
+          />
         }
       />
       <input
@@ -102,7 +111,7 @@ export default function MediaPage() {
       ) : loading && !data ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="skeleton aspect-square !rounded-xl" />
+            <Skeleton key={i} className="aspect-square !h-auto !rounded-xl" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -119,7 +128,7 @@ export default function MediaPage() {
                 <button
                   type="button"
                   onClick={() => void copy(m.url)}
-                  className="min-w-0 flex-1 rounded-md px-1.5 py-1 text-left hover:bg-overlay/5"
+                  className="min-w-0 flex-1 rounded-md px-1.5 py-1 text-left hover:bg-wash/5"
                   title="Copy path"
                 >
                   <span className="block truncate font-mono text-[11px] text-muted">{m.url.split("/").pop()}</span>

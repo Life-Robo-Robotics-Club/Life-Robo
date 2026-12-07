@@ -12,12 +12,16 @@
     "db:migrate:remote": "wrangler d1 migrations apply life-robo-db --remote",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "assets:prepare": "node scripts/prepare-assets.mjs"
+    "assets:prepare": "node scripts/prepare-assets.mjs",
+    "theme:build": "astryx theme build src/themes/liferobo/liferoboTheme.ts"
   },
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@astryxdesign/core": "0.7.19",
+    "@astryxdesign/theme-neutral": "0.7.19",
     "@lucasmarkes/hairline": "^0.5.1",
+    "@stylexjs/stylex": "0.19.2",
     "dompurify": "^3.4.17",
     "hono": "^4.13.13",
     "marked": "^18.1.1",
@@ -29,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.19",
     "@cloudflare/vite-plugin": "^1.64.0",
     "@cloudflare/workers-types": "^5.20261019.1",
     "@eslint/js": "^10.0.1",

@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useSite } from "@/lib/site";
 import { useIntroDone } from "@/lib/intro";
 import { noStop } from "@/lib/format";
-import { SmartLink } from "@/components/ui";
+import { LinkButton } from "@/components/ui";
 import { ArrowRight } from "@/components/icons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -67,13 +67,13 @@ export function Hero() {
           </motion.p>
 
           <motion.div className="mt-8 flex flex-wrap gap-3" {...enter(3)}>
-            <SmartLink href={settings.heroPrimaryCta.href} className="btn btn-primary">
-              {settings.heroPrimaryCta.label}
-              <ArrowRight size={18} />
-            </SmartLink>
-            <SmartLink href={settings.heroSecondaryCta.href} className="btn btn-ghost border border-line-strong">
-              {settings.heroSecondaryCta.label}
-            </SmartLink>
+            <LinkButton
+              href={settings.heroPrimaryCta.href}
+              variant="primary"
+              label={settings.heroPrimaryCta.label}
+              endContent={<ArrowRight size={18} />}
+            />
+            <LinkButton href={settings.heroSecondaryCta.href} variant="ghost" className="border border-line-strong" label={settings.heroSecondaryCta.label} />
           </motion.div>
         </div>
       </div>

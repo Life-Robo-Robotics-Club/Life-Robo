@@ -1,5 +1,8 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import type { ItemResponse, PublicQuiz, QuizResult } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
@@ -13,8 +16,8 @@ import NotFound from "./NotFound";
 import { BackLink, DetailShell, is404 } from "./_shared";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const inputCls =
-  "w-full rounded-2xl border bg-elev-2 px-4 py-3 text-[17px] text-fg placeholder:text-dim transition-[border-color,box-shadow] duration-200 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25";
+/** Native attributes Astryx forwards to the <input> but does not type (maxLength). */
+const native = (attrs: { maxLength?: number }) => attrs as Record<string, unknown>;
 
 export default function QuizPage() {
   const { slug = "" } = useParams();
@@ -53,9 +56,8 @@ function ShareQuiz({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
         title={quiz.title}
         text={`${quiz.title}\nAttended ${quiz.event.title}? Take the quiz and get your badge.`}
         url={`${window.location.origin}/events/${slug}/quiz`}
-        className="btn-sm"
       />
-      <QrButton path={`/events/${slug}/quiz`} title={quiz.title} fileName={`${slug}-quiz`} className="btn-sm" />
+      <QrButton path={`/events/${slug}/quiz`} title={quiz.title} fileName={`${slug}-quiz`} />
     </span>
   );
 }
@@ -85,8 +87,9 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
     setErrors(errs);
     if (errs.name || errs.email || missing.length) {
       setMessage(missing.length && !errs.name && !errs.email ? `Answer question ${missing[0] + 1} to finish.` : "Please check the highlighted fields.");
+      // By id: Astryx TextInput puts it on its <input>; each question's fieldset carries its own.
       const target = errs.name ? "name" : errs.email ? "email" : `q${missing[0]}`;
-      formRef.current?.querySelector<HTMLElement>(`[data-field="${target}"]`)?.focus();
+      formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${uid}-${target}`)}`)?.focus();
       return;
     }
     setBusy(true);
@@ -119,84 +122,82 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
         <ShareQuiz quiz={quiz} slug={slug} />
       </div>
 
-      <div className="card mt-10 grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
-        <div>
-          <label htmlFor={`${uid}-name`} className="mb-2 block text-[15px] font-medium">
-            Full name
-          </label>
-          <input
+      <Card padding={0} className="mt-10 grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+        <div className="min-w-0">
+          <TextInput
             id={`${uid}-name`}
-            data-field="name"
+            label="Full name"
             autoComplete="name"
-            maxLength={120}
+            {...native({ maxLength: 120 })}
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-invalid={errors.name ? true : undefined}
-            className={cx(inputCls, errors.name ? "border-danger" : "border-line-strong")}
+            onChange={(v) => setName(v)}
+            status={errors.name ? { type: "error", message: errors.name } : undefined}
+            aria-describedby={errors.name ? undefined : `${uid}-name-hint`}
+            width="100%"
           />
-          {errors.name ? <p className="mt-2 text-[14px] text-danger">{errors.name}</p> : <p className="mt-2 text-[13px] text-dim">As it should appear on your badge.</p>}
+          {!errors.name && (
+            <p id={`${uid}-name-hint`} className="mt-2 text-[13px] text-dim">
+              As it should appear on your badge.
+            </p>
+          )}
         </div>
-        <div>
-          <label htmlFor={`${uid}-email`} className="mb-2 block text-[15px] font-medium">
-            Email
-          </label>
-          <input
-            id={`${uid}-email`}
-            data-field="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            maxLength={200}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={errors.email ? true : undefined}
-            className={cx(inputCls, errors.email ? "border-danger" : "border-line-strong")}
-          />
-          {errors.email && <p className="mt-2 text-[14px] text-danger">{errors.email}</p>}
-        </div>
-      </div>
+        <TextInput
+          id={`${uid}-email`}
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          {...native({ maxLength: 200 })}
+          value={email}
+          onChange={(v) => setEmail(v)}
+          status={errors.email ? { type: "error", message: errors.email } : undefined}
+          width="100%"
+        />
+      </Card>
 
       <ol className="mt-8 space-y-5">
         {quiz.questions.map((q, i) => {
           const missing = errors.missing?.includes(i) && answers[i] < 0;
           return (
             <li key={i}>
-              <fieldset
-                data-field={`q${i}`}
-                tabIndex={-1}
-                className={cx("card p-6 focus:outline-none sm:p-8", missing && "!border-danger")}
-                aria-invalid={missing ? true : undefined}
-              >
-                <legend className="sr-only">Question {i + 1}</legend>
-                <p className="text-[13px] font-medium text-dim">
-                  Question {i + 1} of {quiz.questions.length}
-                </p>
-                <p className="mt-2 whitespace-pre-line text-[19px] font-semibold leading-snug">{q.q}</p>
-                <div className="mt-5 grid gap-3">
-                  {q.options.map((opt, j) => {
-                    const checked = answers[i] === j;
-                    return (
-                      <label
-                        key={j}
-                        className={cx(
-                          "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[16px] transition-colors",
-                          checked ? "border-accent bg-accent/10" : "border-line-strong hover:bg-overlay/[0.04]",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name={`${uid}-q${i}`}
-                          checked={checked}
-                          onChange={() => setAnswers((a) => a.map((v, k) => (k === i ? j : v)))}
-                          className="h-4 w-4 shrink-0 accent-[var(--color-accent)]"
-                        />
-                        <span>{opt}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-                {missing && <p className="mt-3 text-[14px] text-danger">Pick an answer.</p>}
-              </fieldset>
+              <Card padding={0} className={cx("p-6 sm:p-8", missing && "!border-danger")}>
+                <fieldset
+                  id={`${uid}-q${i}`}
+                  tabIndex={-1}
+                  className="focus:outline-none"
+                  aria-invalid={missing ? true : undefined}
+                >
+                  <legend className="sr-only">Question {i + 1}</legend>
+                  <p className="text-[13px] font-medium text-dim">
+                    Question {i + 1} of {quiz.questions.length}
+                  </p>
+                  <p className="mt-2 whitespace-pre-line text-[19px] font-semibold leading-snug">{q.q}</p>
+                  <div className="mt-5 grid gap-3">
+                    {q.options.map((opt, j) => {
+                      const checked = answers[i] === j;
+                      return (
+                        <label
+                          key={j}
+                          className={cx(
+                            "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[16px] transition-colors",
+                            checked ? "border-accent bg-accent/10" : "border-line-strong hover:bg-wash/[0.04]",
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name={`${uid}-q${i}`}
+                            checked={checked}
+                            onChange={() => setAnswers((a) => a.map((v, k) => (k === i ? j : v)))}
+                            className="h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                          />
+                          <span>{opt}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {missing && <p className="mt-3 text-[14px] text-danger">Pick an answer.</p>}
+                </fieldset>
+              </Card>
             </li>
           );
         })}
@@ -213,10 +214,13 @@ function QuizForm({ quiz, slug }: { quiz: PublicQuiz; slug: string }) {
           <p className="text-[14px] text-muted" aria-live="polite">
             {message || `${answered} of ${quiz.questions.length} answered`}
           </p>
-          <button type="submit" className="btn btn-primary disabled:opacity-60" disabled={busy}>
-            {busy ? "Submitting…" : "Submit answers"}
-            {!busy && <ArrowRight size={18} />}
-          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            label={busy ? "Submitting…" : "Submit answers"}
+            isLoading={busy}
+            endContent={<ArrowRight size={18} />}
+          />
         </div>
       </div>
     </form>
@@ -229,7 +233,7 @@ function Result({ quiz, answers, result, slug }: { quiz: PublicQuiz; answers: nu
     <div>
       <p className="eyebrow mb-4">{quiz.event.title}</p>
       <h1 className="headline">{result.passed ? "Well done!" : "Thanks for taking the quiz"}</h1>
-      <div className="card mt-10 flex flex-col items-center gap-6 p-8 text-center sm:flex-row sm:text-left">
+      <Card padding={0} className="mt-10 flex flex-col items-center gap-6 p-8 text-center sm:flex-row sm:text-left">
         <div
           className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-full border-4"
           style={{ borderColor: result.passed ? "var(--color-success)" : "var(--color-accent)" }}
@@ -245,47 +249,47 @@ function Result({ quiz, answers, result, slug }: { quiz: PublicQuiz; answers: nu
             Your badge is ready. Download it and share it. Badge ID <span className="font-mono text-fg">{result.code}</span>
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to={`/badges/${result.code}`} className="btn btn-primary">
-              Get your badge <ArrowRight size={18} />
-            </Link>
+            <Button href={`/badges/${result.code}`} variant="primary" label="Get your badge" endContent={<ArrowRight size={18} />} />
             <ShareQuiz quiz={quiz} slug={slug} />
           </div>
         </div>
-      </div>
+      </Card>
 
       <h2 className="title mb-6 mt-16">Your answers</h2>
       <ol className="space-y-4">
         {quiz.questions.map((q, i) => {
           const right = answers[i] === result.answers[i];
           return (
-            <li key={i} className="card p-6">
-              <p className="flex items-start gap-3 text-[17px] font-semibold">
-                <span
-                  className={cx(
-                    "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                    right ? "bg-success/15 text-success" : "bg-danger/15 text-danger",
-                  )}
-                >
-                  {right ? <Check size={14} /> : <Close size={14} />}
-                </span>
-                <span className="whitespace-pre-line">
-                  {i + 1}. {q.q}
-                </span>
-              </p>
-              <ul className="mt-3 space-y-2 pl-9 text-[15px]">
-                {q.options.map((opt, j) => (
-                  <li
-                    key={j}
+            <li key={i}>
+              <Card padding={0} className="p-6">
+                <p className="flex items-start gap-3 text-[17px] font-semibold">
+                  <span
                     className={cx(
-                      j === result.answers[i] ? "font-medium text-success" : j === answers[i] ? "text-danger line-through" : "text-muted",
+                      "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                      right ? "bg-success/15 text-success" : "bg-danger/15 text-danger",
                     )}
                   >
-                    {opt}
-                    {j === result.answers[i] && <span className="sr-only"> (correct answer)</span>}
-                    {j === answers[i] && j !== result.answers[i] && <span className="sr-only"> (your answer)</span>}
-                  </li>
-                ))}
-              </ul>
+                    {right ? <Check size={14} /> : <Close size={14} />}
+                  </span>
+                  <span className="whitespace-pre-line">
+                    {i + 1}. {q.q}
+                  </span>
+                </p>
+                <ul className="mt-3 space-y-2 pl-9 text-[15px]">
+                  {q.options.map((opt, j) => (
+                    <li
+                      key={j}
+                      className={cx(
+                        j === result.answers[i] ? "font-medium text-success" : j === answers[i] ? "text-danger line-through" : "text-muted",
+                      )}
+                    >
+                      {opt}
+                      {j === result.answers[i] && <span className="sr-only"> (correct answer)</span>}
+                      {j === answers[i] && j !== result.answers[i] && <span className="sr-only"> (your answer)</span>}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             </li>
           );
         })}

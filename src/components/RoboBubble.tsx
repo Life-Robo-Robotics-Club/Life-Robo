@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useSite } from "@/lib/site";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { ArrowRight, Close } from "./icons";
 
 const dayOfYear = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86_400_000);
@@ -74,14 +76,7 @@ export function RoboBubble() {
               <p id="robo-fact-title" className="flex items-center gap-2 text-[14px] font-medium text-fg">
                 <Bulb /> Daily robo-fact
               </p>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-overlay/10 hover:text-fg"
-                aria-label="Close"
-              >
-                <Close size={16} />
-              </button>
+              <IconButton variant="quiet" size="sm" onClick={() => setOpen(false)} className="-mr-2 -mt-2" label="Close" icon={<Close size={16} />} />
             </div>
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
@@ -98,9 +93,7 @@ export function RoboBubble() {
             </AnimatePresence>
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-[14px]">
               {facts.length > 1 ? (
-                <button type="button" className="text-muted hover:text-fg" onClick={() => setOffset((o) => o + 1)}>
-                  Another fact
-                </button>
+                <Button variant="quiet" size="sm" className="-ml-3.5 hover:text-fg" onClick={() => setOffset((o) => o + 1)} label="Another fact" />
               ) : (
                 <span />
               )}
@@ -111,17 +104,17 @@ export function RoboBubble() {
           </motion.div>
         )}
       </AnimatePresence>
-      <button
+      <IconButton
         ref={btn}
-        type="button"
+        variant="primary"
+        size="lg"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="robo-fact"
-        aria-label={open ? "Close daily robo-fact" : "Open daily robo-fact"}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_4px_12px_rgb(0_0_0/0.3)] transition-[background-color,transform] duration-150 hover:bg-[#0077ed] active:scale-[0.97] light:shadow-[0_4px_12px_rgb(0_0_0/0.12)] light:hover:bg-[#0062c4]"
-      >
-        {open ? <Close size={22} /> : <RobotIcon size={26} />}
-      </button>
+        label={open ? "Close daily robo-fact" : "Open daily robo-fact"}
+        className="!h-14 !w-14 shadow-[0_4px_12px_rgb(0_0_0/0.3)] light:shadow-[0_4px_12px_rgb(0_0_0/0.12)]"
+        icon={open ? <Close size={22} /> : <RobotIcon size={26} />}
+      />
     </div>
   );
 }

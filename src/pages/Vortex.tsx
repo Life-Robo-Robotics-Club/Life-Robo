@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { ClubEvent, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
@@ -15,37 +17,36 @@ const linkIcon = (label: string) => (/insta/i.test(label) ? Instagram : /linked/
 function SessionRow({ event }: { event: ClubEvent }) {
   const upcoming = event.status === "upcoming";
   return (
-    <Link
-      to={`/events/${event.slug}`}
-      className="card group grid gap-0 transition-colors hover:border-line-strong md:grid-cols-12"
-    >
-      <div className="relative md:col-span-4">
-        <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/3" className="h-full" />
-        {upcoming && (
-          <span className="absolute right-4 top-4 rounded-full bg-accent-strong px-3 py-1 text-[12px] font-medium text-white">Upcoming</span>
-        )}
-      </div>
-      <div className="flex flex-col p-6 sm:p-8 md:col-span-8">
-        <p className="part-no">{partNo("WS", event.id)}</p>
-        <h3 className="mt-2 text-[22px] font-medium leading-tight tracking-tight md:text-[26px]">{event.title.replace(/^Vortex\s+/i, "")}</h3>
-        {event.summary && <p className="mt-3 text-[15px] text-muted md:text-[17px]">{event.summary}</p>}
-        <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-[14px] text-dim">
-          <li className="flex items-center gap-2">
-            <Calendar size={16} /> {fmtDate(event.startsAt)}
-          </li>
-          <li className="flex items-center gap-2">
-            <Clock size={16} /> {fmtTime(event.startsAt)} IST
-          </li>
-          {event.venue && (
-            <li className="flex items-center gap-2">
-              <Pin size={16} /> {event.venue}
-            </li>
+    <Link to={`/events/${event.slug}`} className="group block rounded-[20px]">
+      <Card padding={0} className="grid gap-0 transition-colors group-hover:border-line-strong md:grid-cols-12">
+        <div className="relative md:col-span-4">
+          <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/3" className="h-full" />
+          {upcoming && (
+            <span className="absolute right-4 top-4 rounded-full bg-accent-strong px-3 py-1 text-[12px] font-medium text-white">Upcoming</span>
           )}
-        </ul>
-        <span className="mt-6 inline-flex items-center gap-1 text-[15px] font-medium text-accent">
-          {upcoming && event.registrationOpen ? "Register" : "Read more"} <ArrowRight size={16} />
-        </span>
-      </div>
+        </div>
+        <div className="flex flex-col p-6 sm:p-8 md:col-span-8">
+          <p className="part-no">{partNo("WS", event.id)}</p>
+          <h3 className="mt-2 text-[22px] font-medium leading-tight tracking-tight md:text-[26px]">{event.title.replace(/^Vortex\s+/i, "")}</h3>
+          {event.summary && <p className="mt-3 text-[15px] text-muted md:text-[17px]">{event.summary}</p>}
+          <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-[14px] text-dim">
+            <li className="flex items-center gap-2">
+              <Calendar size={16} /> {fmtDate(event.startsAt)}
+            </li>
+            <li className="flex items-center gap-2">
+              <Clock size={16} /> {fmtTime(event.startsAt)} IST
+            </li>
+            {event.venue && (
+              <li className="flex items-center gap-2">
+                <Pin size={16} /> {event.venue}
+              </li>
+            )}
+          </ul>
+          <span className="mt-6 inline-flex items-center gap-1 text-[15px] font-medium text-accent">
+            {upcoming && event.registrationOpen ? "Register" : "Read more"} <ArrowRight size={16} />
+          </span>
+        </div>
+      </Card>
     </Link>
   );
 }
@@ -88,17 +89,11 @@ export default function Vortex() {
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               {next ? (
                 <>
-                  <Link to={`/events/${next.slug}`} className="btn btn-primary">
-                    Next: {fmtDate(next.startsAt)} <ArrowRight size={18} />
-                  </Link>
-                  <a href="#sessions" className="btn btn-ghost">
-                    See the sessions
-                  </a>
+                  <Button href={`/events/${next.slug}`} variant="primary" label={`Next: ${fmtDate(next.startsAt)}`} endContent={<ArrowRight size={18} />} />
+                  <Button href="#sessions" variant="ghost" label="See the sessions" />
                 </>
               ) : (
-                <a href="#sessions" className="btn btn-primary">
-                  See the sessions <ArrowRight size={18} />
-                </a>
+                <Button href="#sessions" variant="primary" label="See the sessions" endContent={<ArrowRight size={18} />} />
               )}
             </div>
             {events.length > 0 && (
@@ -171,17 +166,13 @@ export default function Vortex() {
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Block className="card p-8 text-center sm:p-12">
+        <Card padding={0} className="p-8 text-center sm:p-12">
           <div>
             <p className="eyebrow">Be in the next one</p>
             <h2 className="title mx-auto mt-4 max-w-xl">Open to every branch and year, no experience needed</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/join" className="btn btn-primary">
-                Join {settings.shortName} <ArrowRight size={18} />
-              </Link>
-              <Link to="/events" className="btn btn-ghost">
-                All events
-              </Link>
+              <Button href="/join" variant="primary" label={`Join ${settings.shortName}`} endContent={<ArrowRight size={18} />} />
+              <Button href="/events" variant="ghost" label="All events" />
             </div>
             {links.length > 0 && (
               <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
@@ -198,7 +189,7 @@ export default function Vortex() {
               </ul>
             )}
           </div>
-        </Block>
+        </Card>
       </section>
     </>
   );

@@ -2,11 +2,16 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type SVGProps } f
 import { Link, Route, Routes, useParams } from "react-router";
 import type { AttendanceEvent, CertificateSendResult, MailStatus, Registration } from "@shared/types";
 import { cx, fmtDate, fmtTime } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Check, ChevronLeft, ChevronRight, Mail, Plus, Refresh, Trash } from "@/components/icons";
+import { LinkButton } from "@/components/ui";
 import { adminApi, errorMessage, fieldErrors } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
-import { Badge, ConfirmDialog, Empty, Grid, Group, IconButton, LoadError, PageHeader, SkeletonRows, Spinner, TextField } from "./ui";
+import { Badge, ConfirmDialog, Empty, Grid, Group, IconButton, LoadError, PageHeader, SkeletonRows, TextField } from "./ui";
 
 const BASE = "/admin/attendance";
 const BATCH_MAX = 50;
@@ -82,9 +87,7 @@ function EventList() {
           title="No events yet"
           body="Create an event first. Its attendance list will show up here."
           action={
-            <Link to="/admin/events/new" className="btn btn-primary btn-sm">
-              <Plus size={16} /> New event
-            </Link>
+            <Button href="/admin/events/new" variant="primary" size="sm" icon={<Plus size={16} />} label="New event" />
           }
         />
       ) : (
@@ -93,7 +96,7 @@ function EventList() {
             <li key={e.id}>
               <Link
                 to={`${BASE}/${e.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-overlay/[0.04]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-wash/[0.04]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -380,7 +383,7 @@ function EventAttendance() {
       className={cx(
         "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-colors disabled:opacity-70",
         wide && "min-w-[148px]",
-        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-overlay/10",
+        r.attended ? "bg-success text-black hover:bg-success/85" : "border border-line-strong text-fg hover:bg-wash/10",
       )}
     >
       {r.attended ? (
@@ -406,18 +409,16 @@ function EventAttendance() {
         }
         actions={
           <>
-            <a href={`${path}/export.csv`} className="btn btn-ghost btn-sm" download>
-              Export CSV
-            </a>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"
+            <LinkButton href={`${path}/export.csv`} download variant="ghost" size="sm" label="Export CSV" />
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => setConfirmSend(true)}
-              disabled={!configured || stats.toSend === 0 || sending}
-            >
-              {sending ? <Spinner size={14} /> : <Mail size={16} />}
-              Send certificates ({stats.toSend})
-            </button>
+              isLoading={sending}
+              isDisabled={!sending && (!configured || stats.toSend === 0)}
+              icon={<Mail size={16} />}
+              label={`Send certificates (${stats.toSend})`}
+            />
           </>
         }
       />
@@ -445,16 +446,17 @@ function EventAttendance() {
 
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="attendance-search" className="sr-only">
-            Search people
-          </label>
-          <input
+          <TextInput
             id="attendance-search"
             type="search"
-            className="field max-w-sm text-[16px]"
+            label="Search people"
+            isLabelHidden
+            containerClassName="w-full max-w-sm"
+            controlClassName="text-[16px]"
+            width="100%"
             placeholder="Search name, email, roll no, phone or ID…"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(v) => setQ(v)}
           />
           {(q || filter !== "all") && (
             <span className="text-[13px] text-dim" aria-live="polite">
@@ -464,9 +466,12 @@ function EventAttendance() {
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter people">
           {filters.map((f) => (
-            <button key={f.key} type="button" className="chip" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
-              {f.label} · {f.count}
-            </button>
+            <ToggleButton
+              key={f.key}
+              label={`${f.label} · ${f.count}`}
+              isPressed={filter === f.key}
+              onPressedChange={() => setFilter(f.key)}
+            />
           ))}
         </div>
       </div>
@@ -493,7 +498,7 @@ function EventAttendance() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((r) => (
-                  <tr key={r.id} className="align-middle hover:bg-overlay/[0.02]">
+                  <tr key={r.id} className="align-middle hover:bg-wash/[0.02]">
                     <td className="px-4 py-2.5">{checkIn(r, true)}</td>
                     <td className="px-4 py-2.5">
                       <p className="font-medium text-fg">{r.name}</p>
@@ -529,20 +534,22 @@ function EventAttendance() {
           {/* Mobile cards */}
           <ul className="flex flex-col gap-2 md:hidden">
             {filtered.map((r) => (
-              <li key={r.id} className="rounded-2xl border border-line bg-elev p-3.5">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1 text-[14px]">
-                    <p className="text-[16px] font-medium text-fg">{r.name}</p>
-                    {r.email && <p className="truncate text-muted">{r.email}</p>}
-                    {(r.phone || studentLine(r)) && <p className="text-muted">{[r.phone, studentLine(r)].filter(Boolean).join(" · ")}</p>}
-                    {r.expectations && <p className="mt-0.5 line-clamp-2 text-[12px] text-dim">Expects: {r.expectations}</p>}
+              <li key={r.id}>
+                <Card padding={0} className="rounded-2xl p-3.5">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1 text-[14px]">
+                      <p className="text-[16px] font-medium text-fg">{r.name}</p>
+                      {r.email && <p className="truncate text-muted">{r.email}</p>}
+                      {(r.phone || studentLine(r)) && <p className="text-muted">{[r.phone, studentLine(r)].filter(Boolean).join(" · ")}</p>}
+                      {r.expectations && <p className="mt-0.5 line-clamp-2 text-[12px] text-dim">Expects: {r.expectations}</p>}
+                    </div>
+                    {checkIn(r)}
                   </div>
-                  {checkIn(r)}
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-wrap gap-1.5">{statusBadges(r)}</div>
-                  <div className="flex shrink-0 gap-0.5">{rowActions(r)}</div>
-                </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap gap-1.5">{statusBadges(r)}</div>
+                    <div className="flex shrink-0 gap-0.5">{rowActions(r)}</div>
+                  </div>
+                </Card>
               </li>
             ))}
           </ul>
@@ -710,10 +717,14 @@ function WalkInForm({
           />
         </Grid>
         <div>
-          <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={saving}>
-            {saving ? <Spinner size={14} /> : <Plus size={16} />}
-            Add and mark present
-          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            className="!w-full sm:!w-auto"
+            isLoading={saving}
+            icon={<Plus size={16} />}
+            label="Add and mark present"
+          />
         </div>
       </Group>
     </form>

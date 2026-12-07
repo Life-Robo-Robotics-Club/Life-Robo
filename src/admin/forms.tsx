@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { Alert, ClubEvent, GalleryImage, Partner, Post, Project, TeamMember } from "@shared/types";
 import type { FormProps } from "./Collection";
 import { AlertStrip } from "./AlertPreview";
@@ -72,9 +74,7 @@ function TitleSlug({
           className="font-mono text-[14px]"
         />
         {!auto && title && slug !== slugify(title) && (
-          <button type="button" className="mt-1 text-[13px] text-accent hover:underline" onClick={() => set({ slug: slugify(title) })}>
-            Reset slug from title
-          </button>
+          <Button variant="quiet" size="sm" className="mt-1 !text-accent" onClick={() => set({ slug: slugify(title) })} label="Reset slug from title" />
         )}
       </div>
     </>
@@ -131,9 +131,7 @@ function FileUploadButton({ onUploaded }: { onUploaded: (url: string, name: stri
   };
   return (
     <div>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => ref.current?.click()} disabled={busy}>
-        {busy ? "Uploading…" : "Upload PDF / PPT"}
-      </button>
+      <Button variant="ghost" size="sm" onClick={() => ref.current?.click()} isDisabled={busy} label={busy ? "Uploading…" : "Upload PDF / PPT"} />
       <span className="ml-2 text-[13px] text-dim">Up to 15 MB.</span>
       <input ref={ref} type="file" accept={DOC_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
     </div>
@@ -468,7 +466,7 @@ export function AlertForm({ draft, set, errors }: FormProps<Alert>) {
   const state = alertState(draft);
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby={`${id}-p`} className="rounded-2xl border border-line bg-elev p-4 sm:p-5">
+      <Card padding={0} role="region" aria-labelledby={`${id}-p`} className="rounded-2xl p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id={`${id}-p`} className="text-[15px] font-semibold">
             Live preview
@@ -480,7 +478,7 @@ export function AlertForm({ draft, set, errors }: FormProps<Alert>) {
           This strip sits above the navigation on every page. If several alerts are live, the highest priority wins. With none live, the site shows a
           default “Join” strip while sign-ups are open.
         </p>
-      </section>
+      </Card>
       <div className={twoCol}>
         <div className="flex min-w-0 flex-col gap-6">
           <Group title="Message">

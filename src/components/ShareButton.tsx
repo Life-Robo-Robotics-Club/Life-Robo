@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cx } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
 import { Check, Share } from "./icons";
 
 /**
@@ -33,9 +33,13 @@ export function ShareButton({ title, text, url, className }: { title: string; te
   };
 
   return (
-    <button type="button" onClick={() => void share()} className={cx("btn btn-ghost", className)}>
-      {copied ? <Check size={18} /> : <Share size={18} />}
-      <span aria-live="polite">{copied ? "Copied" : "Share"}</span>
-    </button>
+    <Button
+      variant="ghost"
+      onClick={() => void share()}
+      className={className}
+      icon={copied ? <Check size={18} /> : <Share size={18} />}
+      label={copied ? "Copied" : "Share"}
+      aria-live="polite"
+    />
   );
 }

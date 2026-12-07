@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { Button } from "@astryxdesign/core/Button";
 import { Download } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { toast } from "./toast";
 import { Modal } from "./ui";
 
@@ -32,9 +34,7 @@ export function QrButton({ path, title, fileName }: { path: string; title: strin
 
   return (
     <>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
-        QR code
-      </button>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} label="QR code" />
       <Modal
         open={open}
         onClose={() => setOpen(false)}
@@ -42,12 +42,19 @@ export function QrButton({ path, title, fileName }: { path: string; title: strin
         description="Scan to open the page. Download it for posters, slides or WhatsApp."
         footer={
           <>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy()}>
-              Copy link
-            </button>
-            <a href={png || undefined} download={`${fileName}-qr.png`} className="btn btn-primary btn-sm" aria-disabled={!png}>
-              <Download size={16} /> Download PNG
-            </a>
+            <Button variant="ghost" size="sm" onClick={() => void copy()} label="Copy link" />
+            {png ? (
+              <Button
+                variant="primary"
+                size="sm"
+                href={png}
+                {...({ download: `${fileName}-qr.png` } as Record<string, string>)}
+                icon={<Download size={16} />}
+                label="Download PNG"
+              />
+            ) : (
+              <Button variant="primary" size="sm" isDisabled icon={<Download size={16} />} label="Download PNG" />
+            )}
           </>
         }
       >
@@ -55,7 +62,9 @@ export function QrButton({ path, title, fileName }: { path: string; title: strin
           {png ? (
             <img src={png} alt={`QR code for ${url}`} className="aspect-square w-full max-w-[300px] rounded-2xl bg-white p-2" />
           ) : (
-            <div className="skeleton aspect-square w-full max-w-[300px] rounded-2xl" role="status" aria-label="Making QR code" />
+            <div role="status" aria-label="Making QR code" className="w-full max-w-[300px]">
+              <Skeleton className="aspect-square !h-auto w-full" />
+            </div>
           )}
           <p className="break-all text-center font-mono text-[13px] text-muted">{url}</p>
         </div>

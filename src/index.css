@@ -1,4 +1,14 @@
+/*
+  Cascade order for Astryx + Tailwind. Must come before the Tailwind import: a @layer line below it
+  can only append, which would put Astryx's reset above every utility class.
+  reset (Astryx) < theme, base (Tailwind) < astryx-base, astryx-theme (components, Life Robo theme)
+  < components, utilities (this file, Tailwind classes).
+*/
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
 
 /* Theme variants: `light:` / `dark:` follow html[data-theme], set before paint in index.html. */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
@@ -31,8 +41,8 @@
   --color-danger: #ff453a;
   --color-success: #30d158;
   --color-warn: #ffd60a;
-  /* Neutral wash for hover/fill layers: white on dark, black on light. Use with opacity (bg-overlay/10). */
-  --color-overlay: #ffffff;
+  /* Neutral wash for hover/fill layers: white on dark, black on light. Use with opacity (bg-wash/10). */
+  --color-wash: #ffffff;
   /* Readable red for error text (danger itself is a fill colour). */
   --color-danger-fg: #ff6961;
   --color-prose: #d2d2d7;
@@ -43,7 +53,6 @@
   /* One easing curve for every transition and entrance. */
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
 /*
@@ -66,7 +75,7 @@
   --color-danger: #d70015;
   --color-success: #1d8a3a;
   --color-warn: #a05a00;
-  --color-overlay: #000000;
+  --color-wash: #000000;
   --color-danger-fg: #c00012;
   --color-prose: #333336;
 }
@@ -80,11 +89,6 @@
 }
 [data-theme="light"] .vortex-word {
   background-image: linear-gradient(100deg, #0a5fc2 0%, #0066cc 35%, #6d28d9 70%, #7c3aed 100%);
-}
-
-@keyframes shimmer {
-  from { background-position: -200% 0; }
-  to { background-position: 200% 0; }
 }
 
 @layer base {
@@ -113,6 +117,13 @@
     border-radius: 6px;
   }
   img { max-width: 100%; }
+  /*
+    The Astryx theme styles bare prose elements (p, small, code) inside its scope. The site sets its
+    type with classes, so bare elements inherit, exactly as they did before Astryx.
+  */
+  :where(p, small, h1, h2, h3, h4, h5, h6) { font: inherit; color: inherit; }
+  :where(small) { font-size: 0.875em; }
+  :where(code, pre) { font-family: var(--font-mono); font-size: 1em; line-height: inherit; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
@@ -171,41 +182,11 @@
     letter-spacing: 0.32em;
     text-transform: uppercase;
   }
-  .card {
-    border-radius: var(--radius-card);
-    background: var(--color-elev);
-    border: 1px solid var(--color-line);
-    overflow: hidden;
-  }
   .glass {
     background: color-mix(in srgb, var(--color-canvas) 90%, transparent);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.625rem 1.375rem;
-    border-radius: var(--radius-pill);
-    font-size: 1rem;
-    font-weight: 500;
-    transition: background-color 0.16s var(--ease-apple), color 0.16s var(--ease-apple), transform 0.16s var(--ease-apple), border-color 0.16s var(--ease-apple);
-    white-space: nowrap;
-  }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--color-accent-strong); color: #fff; }
-  .btn-primary:hover { background: #0077ed; }
-  [data-theme="light"] .btn-primary:hover { background: #0062c4; }
-  .btn-secondary { color: var(--color-accent); border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent); }
-  .btn-secondary:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
-  .btn-ghost { color: var(--color-fg); background: color-mix(in srgb, var(--color-overlay) 8%, transparent); }
-  .btn-ghost:hover { background: color-mix(in srgb, var(--color-overlay) 14%, transparent); }
-  .btn-danger { background: color-mix(in srgb, var(--color-danger) 15%, transparent); color: var(--color-danger-fg); }
-  .btn-danger:hover { background: color-mix(in srgb, var(--color-danger) 25%, transparent); }
-  .btn-sm { min-height: 34px; padding: 0.375rem 0.875rem; font-size: 0.875rem; }
   .link {
     color: var(--color-accent);
     display: inline-flex;
@@ -224,14 +205,20 @@
     color: var(--color-muted);
     transition: color 0.16s var(--ease-apple), background-color 0.16s var(--ease-apple), border-color 0.16s var(--ease-apple);
   }
-  .chip:hover { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-overlay) 30%, transparent); }
-  .chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-canvas); border-color: var(--color-fg); }
-  .skeleton {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--color-overlay) 4%, transparent) 25%, color-mix(in srgb, var(--color-overlay) 9%, transparent) 50%, color-mix(in srgb, var(--color-overlay) 4%, transparent) 75%);
-    background-size: 200% 100%;
-    animation: var(--animate-shimmer);
-    border-radius: 16px;
+  .chip:hover { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-wash) 30%, transparent); }
+  /* .chip is now only the admin settings jump links (#hash anchors); filters use Astryx ToggleButton below. */
+  /* Astryx ToggleButton in the .chip look (filters). It renders a ghost Button, so the chip look is set here, above the theme layer. */
+  .astryx-toggle-button {
+    border-radius: var(--radius-pill);
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    background: transparent;
+    color: var(--color-muted);
+    border: 1px solid var(--color-line-strong);
   }
+  .astryx-toggle-button:hover { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-wash) 30%, transparent); }
+  .astryx-toggle-button[data-is-pressed="true"] { background: var(--color-fg); color: var(--color-canvas); border-color: var(--color-fg); }
   .hairline { border-color: var(--color-line); }
 
   /*
@@ -271,7 +258,7 @@
   .prose-lr li + li { margin-top: 0.35em; }
   .prose-lr strong { color: var(--color-fg); }
   .prose-lr blockquote { border-left: 3px solid var(--color-accent); padding-left: 1em; color: var(--color-muted); }
-  .prose-lr code { font-family: var(--font-mono); font-size: 0.9em; background: color-mix(in srgb, var(--color-overlay) 8%, transparent); padding: 0.1em 0.35em; border-radius: 6px; }
+  .prose-lr code { font-family: var(--font-mono); font-size: 0.9em; background: color-mix(in srgb, var(--color-wash) 8%, transparent); padding: 0.1em 0.35em; border-radius: 6px; }
   .prose-lr pre { background: var(--color-elev); border: 1px solid var(--color-line); padding: 1em; border-radius: 16px; overflow-x: auto; }
   .prose-lr pre code { background: none; padding: 0; }
   .prose-lr img { border-radius: 20px; }
@@ -280,7 +267,7 @@
   .prose-lr table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.95em; }
   .prose-lr th, .prose-lr td { border-bottom: 1px solid var(--color-line); padding: 0.5em; text-align: left; }
 
-  /* Admin form controls */
+  /* Admin controls Astryx can't express (date-time, tag and markdown inputs); everything else is Astryx. */
   .field {
     width: 100%;
     min-height: 40px;

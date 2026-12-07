@@ -1,10 +1,12 @@
 import { Link } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { Partner } from "@shared/types";
 import { useSite } from "@/lib/site";
 import { usePageMeta } from "@/lib/seo";
 import { safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Instagram, LinkedIn } from "@/components/icons";
-import { PageHero, Block, SectionHeader, SmartLink } from "@/components/ui";
+import { PageHero, Block, LinkButton, SectionHeader } from "@/components/ui";
 
 function LogoTile({ src, alt, className = "h-28 w-28 sm:h-32 sm:w-32" }: { src: string; alt: string; className?: string }) {
   return (
@@ -21,27 +23,29 @@ function PartnerCard({ partner }: { partner: Partner }) {
     { href: partner.linkedin, label: "LinkedIn", Icon: LinkedIn },
   ].filter((l) => safeHref(l.href));
   return (
-    <article className="card flex h-full flex-col p-6 sm:p-8">
-      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        {partner.logo && <LogoTile src={partner.logo} alt={`${partner.name} logo`} />}
-        <div className="min-w-0">
-          {partner.shortName && <p className="eyebrow mb-1">{partner.shortName}</p>}
-          <h3 className="text-[22px] font-semibold leading-tight tracking-tight">{partner.name}</h3>
+    <article className="h-full">
+      <Card padding={0} className="flex h-full flex-col p-6 sm:p-8">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          {partner.logo && <LogoTile src={partner.logo} alt={`${partner.name} logo`} />}
+          <div className="min-w-0">
+            {partner.shortName && <p className="eyebrow mb-1">{partner.shortName}</p>}
+            <h3 className="text-[22px] font-semibold leading-tight tracking-tight">{partner.name}</h3>
+          </div>
         </div>
-      </div>
-      {partner.summary && <p className="mt-6 text-[17px] text-fg/90">{partner.summary}</p>}
-      {partner.body && <p className="mt-4 text-[15px] leading-relaxed text-muted">{partner.body}</p>}
-      {links.length > 0 && (
-        <ul className="mt-auto flex flex-wrap gap-2 pt-6">
-          {links.map(({ href, label, Icon }) => (
-            <li key={label}>
-              <SmartLink href={href} className="btn btn-ghost btn-sm" ariaLabel={`${partner.shortName || partner.name} on ${label}`}>
-                <Icon size={16} /> {label}
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
-      )}
+        {partner.summary && <p className="mt-6 text-[17px] text-fg/90">{partner.summary}</p>}
+        {partner.body && <p className="mt-4 text-[15px] leading-relaxed text-muted">{partner.body}</p>}
+        {links.length > 0 && (
+          <ul className="mt-auto flex flex-wrap gap-2 pt-6">
+            {links.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <LinkButton href={href} variant="ghost" size="sm" icon={<Icon size={16} />} label={`${partner.shortName || partner.name} on ${label}`}>
+                  {label}
+                </LinkButton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </article>
   );
 }
@@ -94,10 +98,12 @@ export default function Collaborations() {
           <SectionHeader id="goals-title" eyebrow="Why we partner" title="Room to learn, and room to grow" />
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {settings.collabGoals.map((g, i) => (
-              <Block as="li" key={i} className="card p-6">
-                <span className="text-[14px] tabular-nums text-dim">{i + 1}</span>
-                <h3 className="mt-3 text-[19px] font-medium leading-snug tracking-tight">{g.title}</h3>
-                <p className="mt-2 text-[15px] text-muted">{g.description}</p>
+              <Block as="li" key={i}>
+                <Card padding={0} className="h-full p-6">
+                  <span className="text-[14px] tabular-nums text-dim">{i + 1}</span>
+                  <h3 className="mt-3 text-[19px] font-medium leading-snug tracking-tight">{g.title}</h3>
+                  <p className="mt-2 text-[15px] text-muted">{g.description}</p>
+                </Card>
               </Block>
             ))}
           </ol>
@@ -107,27 +113,29 @@ export default function Collaborations() {
       {settings.seriesName && (
         <section className="container-x pb-20 md:pb-28">
           <Block>
-            <Link
-              to="/vortex"
-              className="card flex flex-col gap-6 p-8 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:justify-between sm:p-12"
-            >
-              <div>
-                <p className="eyebrow mb-2">Our workshop series</p>
-                <p className="font-vortex vortex-word text-[clamp(2.5rem,8vw,4.5rem)] font-semibold leading-none tracking-[0.06em]">
-                  {settings.seriesName.toUpperCase()}
-                </p>
-                {settings.seriesTagline && <p className="mt-3 text-[15px] text-muted">{settings.seriesTagline}</p>}
-              </div>
-              <span className="btn btn-ghost shrink-0">
-                See every session <ArrowRight size={18} />
-              </span>
+            <Link to="/vortex" className="group block rounded-[20px]">
+              <Card
+                padding={0}
+                className="flex flex-col gap-6 p-8 transition-colors group-hover:border-line-strong sm:flex-row sm:items-center sm:justify-between sm:p-12"
+              >
+                <div>
+                  <p className="eyebrow mb-2">Our workshop series</p>
+                  <p className="font-vortex vortex-word text-[clamp(2.5rem,8vw,4.5rem)] font-semibold leading-none tracking-[0.06em]">
+                    {settings.seriesName.toUpperCase()}
+                  </p>
+                  {settings.seriesTagline && <p className="mt-3 text-[15px] text-muted">{settings.seriesTagline}</p>}
+                </div>
+                <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-wash/[0.08] px-[1.375rem] text-[16px] font-medium text-fg transition-colors group-hover:bg-wash/[0.14]">
+                  See every session <ArrowRight size={18} />
+                </span>
+              </Card>
             </Link>
           </Block>
         </section>
       )}
 
       <section className="container-x pb-24 md:pb-32">
-        <Block className="card flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+        <Card padding={0} className="flex flex-col gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
             <h2 className="title">Want to work with us?</h2>
             <p className="mt-3 text-muted">
@@ -136,14 +144,10 @@ export default function Collaborations() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <a href="#contact" className="btn btn-primary">
-              Get in touch <ArrowRight size={18} />
-            </a>
-            <Link to="/join" className="btn btn-ghost">
-              Join the club
-            </Link>
+            <Button href="#contact" variant="primary" label="Get in touch" endContent={<ArrowRight size={18} />} />
+            <Button href="/join" variant="ghost" label="Join the club" />
           </div>
-        </Block>
+        </Card>
       </section>
     </>
   );

@@ -4,7 +4,7 @@ import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { partNo, safeHref } from "@/lib/format";
 import { ArrowUpRight } from "@/components/icons";
-import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, LinkButton } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, Markdown, is404 } from "./_shared";
 
@@ -47,7 +47,7 @@ export default function ProjectDetail() {
             {tags.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tags">
                 {tags.map((t) => (
-                  <li key={t} className="rounded-full bg-overlay/[0.06] px-3 py-1 text-[13px] text-muted">
+                  <li key={t} className="rounded-full bg-wash/[0.06] px-3 py-1 text-[13px] text-muted">
                     {t}
                   </li>
                 ))}
@@ -56,9 +56,13 @@ export default function ProjectDetail() {
             {links.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-3">
                 {links.map((l, i) => (
-                  <SmartLink key={l.url + i} href={l.url} className={i === 0 ? "btn btn-primary" : "btn btn-ghost"}>
-                    {l.label || "Open link"} <ArrowUpRight size={18} />
-                  </SmartLink>
+                  <LinkButton
+                    key={l.url + i}
+                    href={l.url}
+                    variant={i === 0 ? "primary" : "ghost"}
+                    label={l.label || "Open link"}
+                    endContent={<ArrowUpRight size={18} />}
+                  />
                 ))}
               </div>
             )}

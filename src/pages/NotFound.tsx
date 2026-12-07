@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
 import { usePageMeta } from "@/lib/seo";
 import { ArrowRight } from "@/components/icons";
 import { Block } from "@/components/ui";
@@ -21,12 +21,8 @@ export default function NotFound({ what }: { what?: string }) {
             The link may be broken or the page may have moved. Let's get you back on track.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link to="/" className="btn btn-primary">
-              Back to home
-            </Link>
-            <Link to="/events" className="btn btn-ghost">
-              See events <ArrowRight size={18} />
-            </Link>
+            <Button href="/" variant="primary" label="Back to home" />
+            <Button href="/events" variant="ghost" label="See events" endContent={<ArrowRight size={18} />} />
           </div>
         </Block>
       </div>

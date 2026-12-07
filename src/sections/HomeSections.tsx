@@ -5,10 +5,13 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { useSite } from "@/lib/site";
 import { cx, fmtDate, fmtTime, noStop, partNo, safeHref } from "@/lib/format";
 import { EventCard, PostCard, ProjectCard } from "@/components/Cards";
-import { EmptyState, Img, Block, SectionHeader, SmartLink } from "@/components/ui";
+import { EmptyState, Img, Block, LinkButton, SectionHeader } from "@/components/ui";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, Pin } from "@/components/icons";
 
 const MoreLink = ({ to, children }: { to: string; children: string }) => (
@@ -25,18 +28,14 @@ export function AlertCard() {
   const href = safeHref(a.linkUrl);
   return (
     <section className="container-x -mt-4 mb-8 md:mb-16" aria-label="Club announcement">
-      <Block className="card grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Card padding={0} className="grid items-center gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Img src={a.image} alt={a.linkLabel || a.message} aspect="4/3" />
         <div className="p-7 md:p-10">
           <p className="eyebrow">Announcement</p>
           <p className="title mt-3">{a.message}</p>
-          {href && (
-            <SmartLink href={href} className="btn btn-primary mt-6">
-              {a.linkLabel || "Learn more"} <ArrowRight size={18} />
-            </SmartLink>
-          )}
+          <LinkButton href={href} variant="primary" className="mt-6" label={a.linkLabel || "Learn more"} endContent={<ArrowRight size={18} />} />
         </div>
-      </Block>
+      </Card>
     </section>
   );
 }
@@ -93,7 +92,7 @@ export function VisionCard() {
   return (
     <section className="pb-24 md:pb-32" aria-labelledby="vision-title">
       <div className="container-x">
-        <Block className="card p-8 sm:p-12 md:p-16">
+        <Card padding={0} className="p-8 sm:p-12 md:p-16">
           <div className="grid gap-10 md:grid-cols-2 md:gap-16">
             {settings.vision && (
               <div>
@@ -109,7 +108,7 @@ export function VisionCard() {
               </div>
             )}
           </div>
-        </Block>
+        </Card>
       </div>
     </section>
   );
@@ -147,7 +146,7 @@ export function Tracks() {
             // instead of a thin dimmed slice of it behind the text.
             const wide = settings.tracks.length === 4 && i === 3;
             return (
-            <Block key={i} className={cx("card relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length), wide && "md:min-h-[300px] md:justify-center md:pr-[52%]")}>
+            <Card key={i} padding={0} className={cx("relative flex flex-col justify-end p-6 md:p-8", spanFor(i, settings.tracks.length), wide && "md:min-h-[300px] md:justify-center md:pr-[52%]")}>
               {(t.image || TRACK_PHOTOS[i % TRACK_PHOTOS.length]) && (
                 <>
                   <Img
@@ -171,7 +170,7 @@ export function Tracks() {
                 <h3 className={cx("mt-2 font-medium tracking-tight", i === 0 ? "text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05]" : "text-[24px] leading-tight")}>{t.title}</h3>
                 <p className={cx("mt-3 text-muted", i === 0 ? "max-w-md text-[17px]" : "text-[15px]")}>{t.description}</p>
               </div>
-            </Block>
+            </Card>
             );
           })}
         </div>
@@ -203,15 +202,17 @@ export function Process() {
         </div>
         <ol className="space-y-4 md:col-span-6 md:col-start-7">
           {steps.map((s, i) => (
-            <li key={i} className="card flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
-              {STEP_PHOTOS[i] && (
-                <Img src={STEP_PHOTOS[i].src} alt={STEP_PHOTOS[i].alt} aspect="4 / 3" className="w-full shrink-0 rounded-xl sm:w-44" sizes="(min-width: 640px) 176px, 100vw" />
-              )}
-              <div className="px-2 pb-2 sm:px-0 sm:pb-0">
-                <p className="part-no">{partNo("STEP", i + 1)}</p>
-                <h3 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
-                <p className="mt-2 text-[17px] text-muted">{s.description}</p>
-              </div>
+            <li key={i}>
+              <Card padding={0} className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
+                {STEP_PHOTOS[i] && (
+                  <Img src={STEP_PHOTOS[i].src} alt={STEP_PHOTOS[i].alt} aspect="4 / 3" className="w-full shrink-0 rounded-xl sm:w-44" sizes="(min-width: 640px) 176px, 100vw" />
+                )}
+                <div className="px-2 pb-2 sm:px-0 sm:pb-0">
+                  <p className="part-no">{partNo("STEP", i + 1)}</p>
+                  <h3 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-[17px] text-muted">{s.description}</p>
+                </div>
+              </Card>
             </li>
           ))}
         </ol>
@@ -253,22 +254,24 @@ export function EventsSection() {
         <SectionHeader id="events-title" eyebrow="Events" title="On the calendar" figure={{ name: "keyboard", surface: "ink" }} action={<MoreLink to="/events">All events</MoreLink>} />
         {next ? (
           <Block>
-            <Link to={`/events/${next.slug}`} className="card group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-              <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" />
-              <div className="flex flex-col justify-center p-8 md:p-14">
-                <p className="flex items-baseline gap-3">
-                  <span className="eyebrow">Next up</span>
-                  <span className="part-no">{partNo("WS", next.id)}</span>
-                </p>
-                <h3 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">{next.title}</h3>
-                <p className="mt-4 text-[17px] text-muted md:text-[19px]">{next.summary}</p>
-                <dl className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
-                  <div className="flex items-center gap-2 text-fg/85"><Calendar size={16} /><dt className="sr-only">Date</dt><dd>{fmtDate(next.startsAt, { weekday: "short" })}</dd></div>
-                  <div className="flex items-center gap-2 text-fg/85"><Clock size={16} /><dt className="sr-only">Time</dt><dd>{fmtTime(next.startsAt)}{next.endsAt ? ` – ${fmtTime(next.endsAt)}` : ""}</dd></div>
-                  {next.venue && <div className="flex items-center gap-2 text-fg/85 sm:col-span-2"><Pin size={16} /><dt className="sr-only">Venue</dt><dd>{next.venue}</dd></div>}
-                </dl>
-                <span className="link mt-8 text-[17px]">Event details <ArrowRight size={16} /></span>
-              </div>
+            <Link to={`/events/${next.slug}`} className="group block rounded-[20px]">
+              <Card padding={0} className="grid transition-colors group-hover:border-line-strong md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+                <Img src={next.cover} alt={next.coverAlt || next.title} aspect="4/5" />
+                <div className="flex flex-col justify-center p-8 md:p-14">
+                  <p className="flex items-baseline gap-3">
+                    <span className="eyebrow">Next up</span>
+                    <span className="part-no">{partNo("WS", next.id)}</span>
+                  </p>
+                  <h3 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">{next.title}</h3>
+                  <p className="mt-4 text-[17px] text-muted md:text-[19px]">{next.summary}</p>
+                  <dl className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
+                    <div className="flex items-center gap-2 text-fg/85"><Calendar size={16} /><dt className="sr-only">Date</dt><dd>{fmtDate(next.startsAt, { weekday: "short" })}</dd></div>
+                    <div className="flex items-center gap-2 text-fg/85"><Clock size={16} /><dt className="sr-only">Time</dt><dd>{fmtTime(next.startsAt)}{next.endsAt ? ` – ${fmtTime(next.endsAt)}` : ""}</dd></div>
+                    {next.venue && <div className="flex items-center gap-2 text-fg/85 sm:col-span-2"><Pin size={16} /><dt className="sr-only">Venue</dt><dd>{next.venue}</dd></div>}
+                  </dl>
+                  <span className="link mt-8 text-[17px]">Event details <ArrowRight size={16} /></span>
+                </div>
+              </Card>
             </Link>
           </Block>
         ) : (
@@ -342,12 +345,8 @@ export function Highlights() {
           action={
             <div className="flex items-center gap-4">
               <div className="hidden gap-2 md:flex">
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous photo">
-                  <ChevronLeft size={20} />
-                </button>
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.08] text-fg hover:bg-overlay/[0.14] disabled:opacity-30" onClick={() => go(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label="Next photo">
-                  <ChevronRight size={20} />
-                </button>
+                <IconButton variant="ghost" onClick={() => go(Math.max(0, active - 1))} isDisabled={active === 0} label="Previous photo" icon={<ChevronLeft size={20} />} />
+                <IconButton variant="ghost" onClick={() => go(Math.min(items.length - 1, active + 1))} isDisabled={active === items.length - 1} label="Next photo" icon={<ChevronRight size={20} />} />
               </div>
               <MoreLink to="/gallery">Open gallery</MoreLink>
             </div>
@@ -388,7 +387,7 @@ export function Highlights() {
                 aria-hidden="true"
                 className={cx(
                   "h-2 w-2 rounded-full transition-colors duration-150",
-                  i === active ? "bg-fg" : "bg-overlay/25 group-hover:bg-overlay/45",
+                  i === active ? "bg-fg" : "bg-wash/25 group-hover:bg-wash/45",
                 )}
               />
             </button>
@@ -471,10 +470,8 @@ export function JoinCta() {
         </h2>
         {settings.joinBody && <p className="mx-auto mt-6 max-w-xl text-lg text-muted md:text-xl">{settings.joinBody}</p>}
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link to="/join" className="btn btn-primary">
-            {settings.joinOpen ? "Apply to join" : "Register interest"} <ArrowRight size={18} />
-          </Link>
-          <a href="#contact" className="btn btn-secondary">Talk to us</a>
+          <Button href="/join" variant="primary" label={settings.joinOpen ? "Apply to join" : "Register interest"} endContent={<ArrowRight size={18} />} />
+          <Button href="#contact" variant="secondary" label="Talk to us" />
         </div>
       </Block>
     </section>

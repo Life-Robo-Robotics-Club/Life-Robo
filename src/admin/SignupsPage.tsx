@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import type { Signup } from "@shared/types";
 import { fmtDate, fmtTime } from "@/lib/format";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { Trash } from "@/components/icons";
+import { LinkButton } from "@/components/ui";
 import { adminApi, errorMessage } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
@@ -46,23 +49,21 @@ export default function SignupsPage() {
         title="Signups"
         subtitle={data ? `${items.length} total · ${recent} in the last 7 days` : "People who joined through the website."}
         actions={
-          <a href="/api/admin/signups.csv" className="btn btn-primary btn-sm" download>
-            Export CSV
-          </a>
+          <LinkButton href="/api/admin/signups.csv" download variant="primary" size="sm" label="Export CSV" />
         }
       />
       {items.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <label htmlFor="signup-search" className="sr-only">
-            Search signups
-          </label>
-          <input
+          <TextInput
             id="signup-search"
             type="search"
-            className="field max-w-sm"
+            label="Search signups"
+            isLabelHidden
+            containerClassName="w-full max-w-sm"
+            width="100%"
             placeholder="Search name, roll no, department, team…"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(v) => setQ(v)}
           />
           {q && (
             <span className="text-[13px] text-dim" aria-live="polite">
@@ -98,7 +99,7 @@ export default function SignupsPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((s) => (
-                  <tr key={s.id} className="align-top hover:bg-overlay/[0.02]">
+                  <tr key={s.id} className="align-top hover:bg-wash/[0.02]">
                     <td className="px-4 py-3 font-medium text-fg">{s.name}</td>
                     <td className="px-4 py-3">
                       <a href={`mailto:${s.email}`} className="text-accent hover:underline">{s.email}</a>
@@ -126,18 +127,20 @@ export default function SignupsPage() {
           {/* Mobile cards */}
           <ul className="flex flex-col gap-2 md:hidden">
             {filtered.map((s) => (
-              <li key={s.id} className="flex gap-2 rounded-2xl border border-line bg-elev p-3.5">
-                <div className="min-w-0 flex-1 text-[14px]">
-                  <p className="font-medium text-fg">{s.name}</p>
-                  <a href={`mailto:${s.email}`} className="block truncate text-accent">{s.email}</a>
-                  <p className="text-muted">{[s.phone, studentLine(s)].filter(Boolean).join(" · ")}</p>
-                  {s.team && <p className="text-fg">{s.team}</p>}
-                  {s.interests && <p className="mt-1 line-clamp-2 text-dim">{s.interests}</p>}
-                  <p className="mt-1 text-[12px] text-dim">{fmtDate(s.createdAt)} · {fmtTime(s.createdAt)}</p>
-                </div>
-                <IconButton label={`Delete signup from ${s.name}`} onClick={() => setTarget(s)} danger>
-                  <Trash size={16} />
-                </IconButton>
+              <li key={s.id}>
+                <Card padding={0} className="flex gap-2 rounded-2xl p-3.5">
+                  <div className="min-w-0 flex-1 text-[14px]">
+                    <p className="font-medium text-fg">{s.name}</p>
+                    <a href={`mailto:${s.email}`} className="block truncate text-accent">{s.email}</a>
+                    <p className="text-muted">{[s.phone, studentLine(s)].filter(Boolean).join(" · ")}</p>
+                    {s.team && <p className="text-fg">{s.team}</p>}
+                    {s.interests && <p className="mt-1 line-clamp-2 text-dim">{s.interests}</p>}
+                    <p className="mt-1 text-[12px] text-dim">{fmtDate(s.createdAt)} · {fmtTime(s.createdAt)}</p>
+                  </div>
+                  <IconButton label={`Delete signup from ${s.name}`} onClick={() => setTarget(s)} danger>
+                    <Trash size={16} />
+                  </IconButton>
+                </Card>
               </li>
             ))}
           </ul>

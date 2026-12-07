@@ -1,16 +1,20 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type InputHTMLAttributes,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useBlocker } from "react-router";
+import { Badge as AstryxBadge, type BadgeProps } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { IconButton as AstryxIconButton } from "@astryxdesign/core/IconButton";
+import { NumberInput } from "@astryxdesign/core/NumberInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Spinner as AstryxSpinner } from "@astryxdesign/core/Spinner";
+import { Switch } from "@astryxdesign/core/Switch";
+import { TextArea as AstryxTextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { cx } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
 import { Check, ChevronDown, ChevronUp, Close, Plus, Trash } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { dismissToast, useToasts } from "./toast";
 import { useBeforeUnload } from "./hooks";
 import { fromLocalInput, toLocalInput } from "./utils";
@@ -67,7 +71,9 @@ export function Group({
           {actions}
         </div>
       )}
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-elev p-4 sm:p-5">{children}</div>
+      <Card padding={0} className="flex flex-col gap-4 rounded-2xl p-4 sm:p-5">
+        {children}
+      </Card>
       {footer && <div className="mt-2 px-1 text-[13px] text-dim">{footer}</div>}
     </section>
   );
@@ -117,29 +123,96 @@ function FieldShell({
 const describedBy = (id: string, error?: string, hint?: ReactNode) =>
   error ? `${id}-err` : hint ? `${id}-hint` : undefined;
 
-interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> {
-  label: ReactNode;
+/** Hint or error text under an Astryx field, linked to it through aria-describedby. */
+function FieldNote({ id, hint, error }: { id: string; hint?: ReactNode; error?: string }) {
+  if (error) {
+    return (
+      <p id={`${id}-err`} className="mt-1.5 text-[13px] text-danger" role="alert">
+        {error}
+      </p>
+    );
+  }
+  if (!hint) return null;
+  return (
+    <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-dim">
+      {hint}
+    </p>
+  );
+}
+
+/** Red edge and aria-invalid on an Astryx field; the message itself is the FieldNote below it. */
+const errorStatus = (error?: string) => (error ? { type: "error" as const } : undefined);
+
+type TextInputType = "text" | "password" | "email" | "search" | "tel" | "url";
+type InputMode = "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+type EnterKeyHint = "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
+type AutoCapitalize = "off" | "none" | "on" | "sentences" | "words" | "characters";
+
+interface TextFieldProps
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "onChange" | "value" | "type" | "inputMode" | "enterKeyHint" | "autoCapitalize" | "name" | "size"
+  > {
+  label: string;
   value: string;
   onChange: (v: string) => void;
   hint?: ReactNode;
   error?: string;
   optional?: boolean;
+  type?: TextInputType;
+  inputMode?: InputMode;
+  enterKeyHint?: EnterKeyHint;
+  autoCapitalize?: AutoCapitalize;
+  name?: string;
 }
 
-export function TextField({ label, value, onChange, hint, error, optional, className, ...rest }: TextFieldProps) {
-  const id = useId();
+export function TextField({
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  optional,
+  className,
+  id: idProp,
+  type,
+  inputMode,
+  enterKeyHint,
+  autoCapitalize,
+  autoComplete,
+  spellCheck,
+  placeholder,
+  name,
+  ...rest
+}: TextFieldProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  // maxLength, list, required and the like go straight to the <input> (TextInput forwards them).
+  const native = rest as Record<string, unknown>;
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional}>
-      <input
+    <div className="min-w-0">
+      <TextInput
         id={id}
-        className={cx("field", error && "border-danger", className)}
+        label={label}
+        isOptional={optional}
+        type={type}
+        inputMode={inputMode}
+        enterKeyHint={enterKeyHint}
+        autoCapitalize={autoCapitalize}
+        autoComplete={autoComplete}
+        hasSpellCheck={spellCheck === undefined ? undefined : spellCheck === true || spellCheck === "true"}
+        placeholder={placeholder}
+        htmlName={name}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? true : undefined}
+        onChange={(v) => onChange(v)}
+        status={errorStatus(error)}
         aria-describedby={describedBy(id, error, hint)}
-        {...rest}
+        width="100%"
+        controlClassName={className}
+        {...native}
       />
-    </FieldShell>
+      <FieldNote id={id} hint={hint} error={error} />
+    </div>
   );
 }
 
@@ -154,7 +227,7 @@ export function TextArea({
   optional,
   placeholder,
 }: {
-  label: ReactNode;
+  label: string;
   value: string;
   onChange: (v: string) => void;
   hint?: ReactNode;
@@ -165,21 +238,25 @@ export function TextArea({
   placeholder?: string;
 }) {
   const id = useId();
-  const counter = maxLength ? `${value.length}/${maxLength}` : undefined;
   return (
-    <FieldShell id={id} label={label} hint={hint ?? counter} error={error} optional={optional}>
-      <textarea
+    <div className="min-w-0">
+      {/* Astryx draws the x/max counter itself; htmlMaxLength keeps the browser's hard stop. */}
+      <AstryxTextArea
         id={id}
+        label={label}
+        isOptional={optional}
         rows={rows}
         maxLength={maxLength}
+        htmlMaxLength={maxLength}
         placeholder={placeholder}
-        className={cx("field", error && "border-danger")}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, error, hint ?? counter)}
+        onChange={(v) => onChange(v)}
+        status={errorStatus(error)}
+        aria-describedby={describedBy(id, error, hint)}
+        width="100%"
       />
-    </FieldShell>
+      <FieldNote id={id} hint={hint} error={error} />
+    </div>
   );
 }
 
@@ -190,7 +267,7 @@ export function NumberField({
   hint,
   error,
 }: {
-  label: ReactNode;
+  label: string;
   value: number;
   onChange: (v: number) => void;
   hint?: ReactNode;
@@ -198,21 +275,24 @@ export function NumberField({
 }) {
   const id = useId();
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error}>
-      <input
+    <div className="min-w-0">
+      <NumberInput
         id={id}
-        type="number"
-        inputMode="numeric"
+        label={label}
+        isIntegerOnly
         step={1}
-        className={cx("field", error && "border-danger")}
         value={Number.isFinite(value) ? value : 0}
-        onChange={(e) => onChange(Math.trunc(Number(e.target.value) || 0))}
-        aria-invalid={error ? true : undefined}
+        onChange={(v) => onChange(Math.trunc(Number(v) || 0))}
+        status={errorStatus(error)}
         aria-describedby={describedBy(id, error, hint)}
+        width="100%"
       />
-    </FieldShell>
+      <FieldNote id={id} hint={hint} error={error} />
+    </div>
   );
 }
+
+const EMPTY_OPTION = "__lr-empty__";
 
 export function SelectField<V extends string>({
   label,
@@ -222,7 +302,7 @@ export function SelectField<V extends string>({
   hint,
   error,
 }: {
-  label: ReactNode;
+  label: string;
   value: V;
   onChange: (v: V) => void;
   options: { value: V; label: string }[];
@@ -230,27 +310,31 @@ export function SelectField<V extends string>({
   error?: string;
 }) {
   const id = useId();
+  // Astryx Selector reads "" as "nothing picked", so an empty-string option travels under a stand-in.
+  const enc = (v: string) => (v === "" ? EMPTY_OPTION : v);
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error}>
-      <select
+    <div className="min-w-0">
+      <Selector
         id={id}
-        className={cx("field appearance-auto", error && "border-danger")}
-        value={value}
-        onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value as V)}
-        aria-invalid={error ? true : undefined}
+        label={label}
+        options={options.map((o) => ({ value: enc(o.value), label: o.label }))}
+        value={enc(value)}
+        onChange={(v) => {
+          if (v != null) onChange((v === EMPTY_OPTION ? "" : v) as V);
+        }}
+        status={errorStatus(error)}
         aria-describedby={describedBy(id, error, hint)}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </FieldShell>
+        width="100%"
+      />
+      <FieldNote id={id} hint={hint} error={error} />
+    </div>
   );
 }
 
-/** datetime-local bound to an ISO string (or null when empty and `nullable`). */
+/**
+ * datetime-local bound to an ISO string (or null when empty and `nullable`). The input stays native:
+ * Astryx's DateTimeInput has its own value model, and this one has to round-trip local time and ISO.
+ */
 export function DateTimeField({
   label,
   value,
@@ -293,24 +377,24 @@ export function DateTimeField({
           aria-describedby={describedBy(id, error, hintText)}
         />
         {nullable && value && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm shrink-0"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 self-center"
             onClick={() => {
               setRaw("");
               onChange(null);
             }}
             aria-label={`Clear ${typeof label === "string" ? label : "date"}`}
-          >
-            Clear
-          </button>
+            label="Clear"
+          />
         )}
       </div>
     </FieldShell>
   );
 }
 
-/** iOS-style switch. */
+/** On/off switch (Astryx Switch): label left, switch right; `compact` hides the label visually. */
 export function Toggle({
   label,
   description,
@@ -319,64 +403,27 @@ export function Toggle({
   disabled,
   compact,
 }: {
-  label: ReactNode;
-  description?: ReactNode;
+  label: string;
+  description?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
   compact?: boolean;
 }) {
-  const id = useId();
-  const sw = (
-    <button
-      id={id}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-labelledby={`${id}-l`}
-      aria-describedby={description ? `${id}-d` : undefined}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cx(
-        "relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50",
-        checked ? "bg-success" : "bg-overlay/20",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cx(
-          "absolute left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform duration-200",
-          checked && "translate-x-5",
-        )}
-      />
-    </button>
-  );
   if (compact) {
-    return (
-      <span className="inline-flex items-center gap-2">
-        <span id={`${id}-l`} className="sr-only">
-          {label}
-        </span>
-        {sw}
-      </span>
-    );
+    return <Switch label={label} isLabelHidden value={checked} onChange={(v) => onChange(v)} isDisabled={disabled} />;
   }
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="min-w-0">
-        <span id={`${id}-l`} className="block text-[15px] text-fg">
-          <label htmlFor={id} className="cursor-pointer">
-            {label}
-          </label>
-        </span>
-        {description && (
-          <span id={`${id}-d`} className="block text-[13px] text-dim">
-            {description}
-          </span>
-        )}
-      </div>
-      {sw}
-    </div>
+    <Switch
+      label={label}
+      description={description}
+      value={checked}
+      onChange={(v) => onChange(v)}
+      isDisabled={disabled}
+      labelPosition="start"
+      labelSpacing="spread"
+      width="100%"
+    />
   );
 }
 
@@ -412,12 +459,12 @@ export function TagInput({
     <FieldShell id={id} label={label} hint={hint ?? "Press Enter or comma to add"} error={error}>
       <div className="field flex min-h-[44px] flex-wrap items-center gap-1.5 !py-1.5">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-overlay/10 py-0.5 pl-2.5 pr-1 text-[13px]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-wash/10 py-0.5 pl-2.5 pr-1 text-[13px]">
             {t}
             <button
               type="button"
               onClick={() => onChange(value.filter((x) => x !== t))}
-              className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-overlay/15"
+              className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-wash/15"
               aria-label={`Remove ${t}`}
             >
               <Close size={11} />
@@ -503,14 +550,23 @@ export function ListEditor<T>({
         </p>
       )}
       <div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange([...items, blank()])} disabled={items.length >= max}>
-          <Plus size={16} /> {addLabel}
-        </button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onChange([...items, blank()])}
+          isDisabled={items.length >= max}
+          icon={<Plus size={16} />}
+          label={addLabel}
+        />
       </div>
     </div>
   );
 }
 
+/**
+ * Square icon-only Astryx IconButton (variant "quiet") with the label as its name and tooltip.
+ * `danger` turns the hover red; size and colour tweaks still come through className.
+ */
 export function IconButton({
   label,
   onClick,
@@ -527,20 +583,16 @@ export function IconButton({
   className?: string;
 }) {
   return (
-    <button
-      type="button"
+    <AstryxIconButton
+      variant="quiet"
+      size="sm"
       onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={cx(
-        "flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-overlay/10 hover:text-fg disabled:pointer-events-none disabled:opacity-30",
-        danger && "hover:!bg-danger/15 hover:!text-danger",
-        className,
-      )}
-    >
-      {children}
-    </button>
+      isDisabled={disabled}
+      label={label}
+      tooltip={label}
+      icon={children}
+      className={cx("!rounded-lg", danger && "hover:!bg-danger/15 hover:!text-danger", className)}
+    />
   );
 }
 
@@ -571,7 +623,7 @@ export function MarkdownField({
         <label htmlFor={id} className="label !mb-0">
           {label}
         </label>
-        <div role="tablist" aria-label={`${label} mode`} className="inline-flex rounded-lg bg-overlay/[0.06] p-0.5">
+        <div role="tablist" aria-label={`${label} mode`} className="inline-flex rounded-lg bg-wash/[0.06] p-0.5">
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -583,7 +635,7 @@ export function MarkdownField({
               onClick={() => setTab(t.key)}
               className={cx(
                 "rounded-md px-3 py-1 text-[13px] font-medium transition-colors",
-                tab === t.key ? "bg-overlay/15 text-fg" : "text-muted hover:text-fg",
+                tab === t.key ? "bg-wash/15 text-fg" : "text-muted hover:text-fg",
               )}
             >
               {t.label}
@@ -627,28 +679,23 @@ export function MarkdownField({
 
 /* ---------- Feedback ---------- */
 
+/** Astryx Spinner in the current text colour; `size` in px picks the nearest Astryx size. */
 export function Spinner({ size = 16, className }: { size?: number; className?: string }) {
-  return (
-    <span
-      role="status"
-      aria-label="Loading"
-      className={cx("inline-block shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent", className)}
-      style={{ width: size, height: size }}
-    />
-  );
+  const s = size <= 12 ? "sm" : size <= 16 ? "md" : size <= 22 ? "lg" : "xl";
+  return <AstryxSpinner size={s} shade="inherit" className={cx("shrink-0", className)} />;
 }
 
 export function SkeletonRows({ count = 5 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-3">
-          <div className="skeleton h-12 w-12 shrink-0 !rounded-lg" />
+        <Card key={i} padding={0} className="flex items-center gap-3 rounded-2xl p-3">
+          <Skeleton className="h-12 w-12 shrink-0 !rounded-lg" />
           <div className="flex-1 space-y-2">
-            <div className="skeleton h-4 w-2/5 !rounded-md" />
-            <div className="skeleton h-3 w-1/4 !rounded-md" />
+            <Skeleton className="h-4 w-2/5 !rounded-md" />
+            <Skeleton className="h-3 w-1/4 !rounded-md" />
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -669,22 +716,22 @@ export function LoadError({ error, onRetry }: { error?: Error; onRetry: () => vo
     <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 px-6 py-10 text-center">
       <p className="text-[17px] font-semibold text-fg">Couldn't load this</p>
       <p className="text-[15px] text-muted">{error?.message || "Something went wrong."}</p>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={onRetry}>
-        Try again
-      </button>
+      <Button variant="ghost" size="sm" onClick={onRetry} label="Try again" />
     </div>
   );
 }
 
-export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "green" | "blue" | "amber" | "red"; children: ReactNode }) {
-  const map = {
-    neutral: "bg-overlay/10 text-muted",
-    green: "bg-success/15 text-success",
-    blue: "bg-accent/15 text-accent",
-    amber: "bg-warn/15 text-warn",
-    red: "bg-danger/15 text-danger-fg",
-  };
-  return <span className={cx("inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium", map[tone])}>{children}</span>;
+const BADGE_TONE: Record<"neutral" | "green" | "blue" | "amber" | "red", BadgeProps["variant"]> = {
+  neutral: "neutral",
+  green: "success",
+  blue: "info",
+  amber: "warning",
+  red: "error",
+};
+
+/** Astryx Badge; the old tone names map onto its status variants. */
+export function Badge({ tone = "neutral", children }: { tone?: keyof typeof BADGE_TONE; children: ReactNode }) {
+  return <AstryxBadge variant={BADGE_TONE[tone]} label={children} />;
 }
 
 export function ErrorSummary({ errors }: { errors: Record<string, string> }) {
@@ -710,6 +757,11 @@ export function ErrorSummary({ errors }: { errors: Record<string, string> }) {
 
 /* ---------- Toasts ---------- */
 
+/*
+  Kept on the admin's own toast store (./toast): Astryx Toast has only info/error types (no
+  success) and is shown through a useToast() hook, while admin code fires toasts from plain
+  functions outside React. The dismiss control is an Astryx IconButton.
+*/
 export function Toaster() {
   const items = useToasts();
   return (
@@ -733,16 +785,21 @@ export function Toaster() {
             {t.kind === "error" ? "!" : t.kind === "success" ? <Check size={12} strokeWidth={3} /> : "i"}
           </span>
           <p className="min-w-0 flex-1 text-fg">{t.message}</p>
-          <button type="button" onClick={() => dismissToast(t.id)} className="-m-1 rounded p-1 text-muted hover:text-fg" aria-label="Dismiss notification">
-            <Close size={14} />
-          </button>
+          <AstryxIconButton
+            variant="quiet"
+            size="sm"
+            onClick={() => dismissToast(t.id)}
+            className="-my-1.5 -mr-2"
+            label="Dismiss notification"
+            icon={<Close size={14} />}
+          />
         </div>
       ))}
     </div>
   );
 }
 
-/* ---------- Modal (native <dialog>: focus trap, Esc, inert background) ---------- */
+/* ---------- Modal (Astryx Dialog: native <dialog>, focus trap, Esc, inert background) ---------- */
 
 export function Modal({
   open,
@@ -761,56 +818,46 @@ export function Modal({
   wide?: boolean;
   description?: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    else if (!open && d.open) d.close();
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
+    <Dialog
+      isOpen={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      width={wide ? "min(calc(100vw - 24px), 56rem)" : "min(calc(100vw - 24px), 28rem)"}
+      maxHeight="min(88vh, 900px)"
+      padding={0}
       aria-labelledby={`${id}-t`}
       aria-describedby={description ? `${id}-d` : undefined}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className={cx(
-        "m-auto max-h-[min(88vh,900px)] w-[calc(100vw-24px)] overflow-hidden rounded-[20px] border border-line-strong bg-elev p-0 text-fg shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm",
-        wide ? "max-w-4xl" : "max-w-md",
-      )}
     >
-      {open && (
-        <div className="flex max-h-[min(88vh,900px)] flex-col">
-          <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-            <div className="min-w-0">
-              <h2 id={`${id}-t`} className="text-[17px] font-semibold">
-                {title}
-              </h2>
-              {description && (
-                <p id={`${id}-d`} className="mt-0.5 text-[14px] text-muted">
-                  {description}
-                </p>
-              )}
-            </div>
-            <IconButton label="Close" onClick={onClose} className="-mr-2 -mt-1">
-              <Close size={16} />
-            </IconButton>
+      <div className="flex max-h-[min(88vh,900px)] flex-col">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="min-w-0">
+            <h2 id={`${id}-t`} className="text-[17px] font-semibold">
+              {title}
+            </h2>
+            {description && (
+              <p id={`${id}-d`} className="mt-0.5 text-[14px] text-muted">
+                {description}
+              </p>
+            )}
           </div>
-          <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+          <IconButton label="Close" onClick={onClose} className="-mr-2 -mt-1">
+            <Close size={16} />
+          </IconButton>
         </div>
-      )}
-    </dialog>
+        <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+      </div>
+    </Dialog>
   );
 }
 
+/*
+  Confirmations stay on Modal rather than Astryx AlertDialog: several bodies are rich text (a bold
+  name, a list) and AlertDialog's description is a plain string.
+*/
 export function ConfirmDialog({
   open,
   title,
@@ -839,13 +886,8 @@ export function ConfirmDialog({
       title={title}
       footer={
         <>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={busy} autoFocus>
-            {cancelLabel}
-          </button>
-          <button type="button" className={cx("btn btn-sm", danger ? "btn-danger" : "btn-primary")} onClick={onConfirm} disabled={busy}>
-            {busy && <Spinner size={14} />}
-            {confirmLabel}
-          </button>
+          <Button variant="ghost" size="sm" onClick={onCancel} isDisabled={busy} data-autofocus="true" label={cancelLabel} />
+          <Button variant={danger ? "destructive" : "primary"} size="sm" onClick={onConfirm} isLoading={busy} label={confirmLabel} />
         </>
       }
     >
@@ -908,15 +950,15 @@ export function SaveBar({
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {extra}
-          {onDiscard && dirty && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onDiscard} disabled={saving}>
-              Discard
-            </button>
-          )}
-          <button type="button" className="btn btn-primary btn-sm" onClick={onSave} disabled={saving || !dirty}>
-            {saving && <Spinner size={14} />}
-            {saving ? "Saving…" : label}
-          </button>
+          {onDiscard && dirty && <Button variant="ghost" size="sm" onClick={onDiscard} isDisabled={saving} label="Discard" />}
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onSave}
+            isLoading={saving}
+            isDisabled={!saving && !dirty}
+            label={saving ? "Saving…" : label}
+          />
         </div>
       </div>
     </div>

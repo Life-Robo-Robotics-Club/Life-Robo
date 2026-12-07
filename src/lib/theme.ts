@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
@@ -16,43 +16,48 @@ function saved(): Theme | null {
 
 const system = (): Theme => (mq().matches ? "light" : "dark");
 
-function apply(t: Theme) {
+/*
+  One shared store, so the sun/moon toggle and the Astryx <Theme> provider always agree.
+  index.html applies the same rule before first paint (a saved choice wins, otherwise the OS), so
+  there is no flash; this module takes over from whatever that script set.
+*/
+let current: Theme = (document.documentElement.dataset.theme as Theme) || saved() || system();
+const listeners = new Set<() => void>();
+
+function set(t: Theme) {
+  current = t;
   document.documentElement.dataset.theme = t;
+  listeners.forEach((l) => l());
+}
+
+// Track OS changes only while the visitor hasn't chosen.
+mq().addEventListener("change", () => {
+  if (!saved()) set(system());
+});
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
 }
 
 /**
  * Light/dark theme. Follows the OS until the visitor picks one with the toggle; the pick is remembered.
- * index.html applies the same rule before first paint, so there is no flash.
+ * Always resolves to "light" or "dark" (never "system"): the root Astryx Theme writes the same
+ * html[data-theme] attribute, and in its system mode it would remove it.
  */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme as Theme) || saved() || system());
-
-  // Track OS changes only while the visitor hasn't chosen.
-  useEffect(() => {
-    const m = mq();
-    const onChange = () => {
-      if (saved()) return;
-      const t = system();
-      apply(t);
-      setTheme(t);
-    };
-    m.addEventListener("change", onChange);
-    return () => m.removeEventListener("change", onChange);
-  }, []);
+  const theme = useSyncExternalStore(subscribe, () => current);
 
   const toggle = useCallback(() => {
-    setTheme((cur) => {
-      const next: Theme = cur === "dark" ? "light" : "dark";
-      try {
-        // Choosing the OS theme again clears the override, so the site goes back to following the OS.
-        if (next === system()) localStorage.removeItem(KEY);
-        else localStorage.setItem(KEY, next);
-      } catch {
-        /* ignore */
-      }
-      apply(next);
-      return next;
-    });
+    const next: Theme = current === "dark" ? "light" : "dark";
+    try {
+      // Choosing the OS theme again clears the override, so the site goes back to following the OS.
+      if (next === system()) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
+    } catch {
+      /* ignore */
+    }
+    set(next);
   }, []);
 
   return { theme, toggle };

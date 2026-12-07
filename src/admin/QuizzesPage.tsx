@@ -2,6 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, Route, Routes, useParams } from "react-router";
 import type { Quiz, QuizAttempt, QuizEventSummary, QuizQuestion } from "@shared/types";
 import { cx, fmtDate } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { LinkButton } from "@/components/ui";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash } from "@/components/icons";
 import { adminApi, errorMessage } from "./adminApi";
 import { useAdminData } from "./hooks";
@@ -50,9 +54,7 @@ function QuizList() {
         title="Quizzes"
         subtitle="One multiple-choice quiz per workshop. Participants see their score at the end and download a badge."
         actions={
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAll((v) => !v)}>
-            {showAll ? "Workshops only" : "Show all events"}
-          </button>
+          <Button variant="ghost" size="sm" onClick={() => setShowAll((v) => !v)} label={showAll ? "Workshops only" : "Show all events"} />
         }
       />
       {error && !data ? (
@@ -67,7 +69,7 @@ function QuizList() {
             <li key={e.eventId}>
               <Link
                 to={`${BASE}/${e.eventId}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-overlay/[0.04]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:bg-wash/[0.04]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -176,9 +178,15 @@ function Editor({ data, onSaved, reloadAttempts }: { data: Data; onSaved: (q: Qu
         actions={
           data.quiz?.open && (
             <>
-              <a href={`/events/${data.event.slug}/quiz`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-                Open quiz <ArrowUpRight size={15} />
-              </a>
+              <Button
+                href={`/events/${data.event.slug}/quiz`}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                size="sm"
+                endContent={<ArrowUpRight size={15} />}
+                label="Open quiz"
+              />
               <QrButton path={`/events/${data.event.slug}/quiz`} title={`Quiz QR: ${data.event.title}`} fileName={`${data.event.slug}-quiz`} />
             </>
           )
@@ -215,80 +223,94 @@ function Editor({ data, onSaved, reloadAttempts }: { data: Data; onSaved: (q: Qu
           </div>
           <ol className="flex flex-col gap-4">
             {draft.questions.map((q, i) => (
-              <li key={i} className="rounded-2xl border border-line bg-elev p-4 sm:p-5">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <p className="text-[13px] font-semibold uppercase tracking-wide text-dim">Question {i + 1}</p>
-                  <div className="flex">
-                    <IconButton label="Move up" onClick={() => move(i, -1)} disabled={i === 0}>
-                      <ChevronUp size={16} />
-                    </IconButton>
-                    <IconButton label="Move down" onClick={() => move(i, 1)} disabled={i === draft.questions.length - 1}>
-                      <ChevronDown size={16} />
-                    </IconButton>
-                    <IconButton label="Delete question" danger onClick={() => setDraft((d) => ({ ...d, questions: d.questions.filter((_, k) => k !== i) }))}>
-                      <Trash size={16} />
-                    </IconButton>
+              <li key={i}>
+                <Card padding={0} className="rounded-2xl p-4 sm:p-5">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <p className="text-[13px] font-semibold uppercase tracking-wide text-dim">Question {i + 1}</p>
+                    <div className="flex">
+                      <IconButton label="Move up" onClick={() => move(i, -1)} disabled={i === 0}>
+                        <ChevronUp size={16} />
+                      </IconButton>
+                      <IconButton label="Move down" onClick={() => move(i, 1)} disabled={i === draft.questions.length - 1}>
+                        <ChevronDown size={16} />
+                      </IconButton>
+                      <IconButton label="Delete question" danger onClick={() => setDraft((d) => ({ ...d, questions: d.questions.filter((_, k) => k !== i) }))}>
+                        <Trash size={16} />
+                      </IconButton>
+                    </div>
                   </div>
-                </div>
-                <TextArea label="Question" value={q.q} onChange={(v) => setQ(i, (x) => ({ ...x, q: v }))} rows={2} maxLength={1000} />
-                <fieldset className="mt-4">
-                  <legend className="label">Options</legend>
-                  <ul className="flex flex-col gap-2">
-                    {q.options.map((opt, j) => (
-                      <li key={j} className="flex items-center gap-2">
-                        <label
-                          className={cx(
-                            "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border",
-                            q.answer === j ? "border-success bg-success/15" : "border-line hover:bg-overlay/[0.04]",
-                          )}
-                          title="Correct answer"
-                        >
-                          <input
-                            type="radio"
-                            name={`q${i}-answer`}
-                            checked={q.answer === j}
-                            onChange={() => setQ(i, (x) => ({ ...x, answer: j }))}
-                            className="h-4 w-4 accent-[var(--color-success)]"
-                            aria-label={`Option ${j + 1} is correct`}
+                  <TextArea label="Question" value={q.q} onChange={(v) => setQ(i, (x) => ({ ...x, q: v }))} rows={2} maxLength={1000} />
+                  <fieldset className="mt-4">
+                    <legend className="label">Options</legend>
+                    <ul className="flex flex-col gap-2">
+                      {q.options.map((opt, j) => (
+                        <li key={j} className="flex items-center gap-2">
+                          <label
+                            className={cx(
+                              "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border",
+                              q.answer === j ? "border-success bg-success/15" : "border-line hover:bg-wash/[0.04]",
+                            )}
+                            title="Correct answer"
+                          >
+                            <input
+                              type="radio"
+                              name={`q${i}-answer`}
+                              checked={q.answer === j}
+                              onChange={() => setQ(i, (x) => ({ ...x, answer: j }))}
+                              className="h-4 w-4 accent-[var(--color-success)]"
+                              aria-label={`Option ${j + 1} is correct`}
+                            />
+                          </label>
+                          <TextInput
+                            label={`Question ${i + 1}, option ${j + 1}`}
+                            isLabelHidden
+                            containerClassName="min-w-0 flex-1"
+                            width="100%"
+                            value={opt}
+                            {...({ maxLength: 300 } as Record<string, number>)}
+                            placeholder={`Option ${j + 1}`}
+                            onChange={(v) => setQ(i, (x) => ({ ...x, options: x.options.map((o, k) => (k === j ? v : o)) }))}
                           />
-                        </label>
-                        <input
-                          className="field min-w-0 flex-1"
-                          value={opt}
-                          maxLength={300}
-                          placeholder={`Option ${j + 1}`}
-                          aria-label={`Question ${i + 1}, option ${j + 1}`}
-                          onChange={(e) => setQ(i, (x) => ({ ...x, options: x.options.map((o, k) => (k === j ? e.target.value : o)) }))}
-                        />
-                        <IconButton
-                          label="Remove option"
-                          danger
-                          disabled={q.options.length <= 2}
-                          onClick={() =>
-                            setQ(i, (x) => ({
-                              ...x,
-                              options: x.options.filter((_, k) => k !== j),
-                              answer: x.answer === j ? 0 : x.answer > j ? x.answer - 1 : x.answer,
-                            }))
-                          }
-                        >
-                          <Trash size={15} />
-                        </IconButton>
-                      </li>
-                    ))}
-                  </ul>
-                  {q.options.length < 8 && (
-                    <button type="button" className="mt-2 inline-flex items-center gap-1 text-[14px] text-accent hover:underline" onClick={() => setQ(i, (x) => ({ ...x, options: [...x.options, ""] }))}>
-                      <Plus size={14} /> Add option
-                    </button>
-                  )}
-                </fieldset>
+                          <IconButton
+                            label="Remove option"
+                            danger
+                            disabled={q.options.length <= 2}
+                            onClick={() =>
+                              setQ(i, (x) => ({
+                                ...x,
+                                options: x.options.filter((_, k) => k !== j),
+                                answer: x.answer === j ? 0 : x.answer > j ? x.answer - 1 : x.answer,
+                              }))
+                            }
+                          >
+                            <Trash size={15} />
+                          </IconButton>
+                        </li>
+                      ))}
+                    </ul>
+                    {q.options.length < 8 && (
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        className="mt-2 !text-accent"
+                        onClick={() => setQ(i, (x) => ({ ...x, options: [...x.options, ""] }))}
+                        icon={<Plus size={14} />}
+                        label="Add option"
+                      />
+                    )}
+                  </fieldset>
+                </Card>
               </li>
             ))}
           </ol>
-          <button type="button" className="btn btn-ghost btn-sm mt-4" onClick={() => setDraft((d) => ({ ...d, questions: [...d.questions, blankQuestion()] }))}>
-            <Plus size={16} /> Add question
-          </button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-4"
+            onClick={() => setDraft((d) => ({ ...d, questions: [...d.questions, blankQuestion()] }))}
+            icon={<Plus size={16} />}
+            label="Add question"
+          />
         </section>
 
         <Results eventId={data.event.id} attempts={data.attempts} onChange={reloadAttempts} />
@@ -332,13 +354,13 @@ function Results({ eventId, attempts, onChange }: { eventId: number; attempts: Q
           </p>
         </div>
         {attempts.length > 0 && (
-          <a href={`/api/admin/quizzes/${eventId}/export.csv`} className="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
+          <LinkButton href={`/api/admin/quizzes/${eventId}/export.csv`} variant="ghost" size="sm" label="Export CSV" />
         )}
       </div>
       {attempts.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-elev px-4 py-8 text-center text-[14px] text-dim">No one has taken this quiz yet.</div>
+        <Card padding={0} className="rounded-2xl px-4 py-8 text-center text-[14px] text-dim">
+          No one has taken this quiz yet.
+        </Card>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-elev">
           {attempts.map((a) => (

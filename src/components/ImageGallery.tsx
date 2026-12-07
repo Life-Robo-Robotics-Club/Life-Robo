@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "@/lib/format";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { ChevronLeft, ChevronRight, Close } from "./icons";
 import { Img } from "./ui";
 
@@ -359,7 +360,7 @@ function LightboxSurface({ item, index, total, direction, sharedId, reduce, onSt
 
   const slide = reduce ? 0 : 48 * direction;
   // The viewer is always dark (photos read best on black), so its controls use fixed colours.
-  const ctrl = "grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20";
+  const ctrl = "border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20";
 
   return (
     <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`${item.title}, photo ${index + 1} of ${total}`} className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -378,9 +379,7 @@ function LightboxSurface({ item, index, total, direction, sharedId, reduce, onSt
         <p aria-live="polite" className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[12px] tabular-nums text-white backdrop-blur">
           {index + 1} / {total}
         </p>
-        <button ref={closeRef} type="button" aria-label="Close photo" onClick={onClose} className={cx("pointer-events-auto", ctrl)}>
-          <Close size={18} />
-        </button>
+        <IconButton ref={closeRef} variant="quiet" label="Close photo" onClick={onClose} className={cx("pointer-events-auto", ctrl)} icon={<Close size={18} />} />
       </motion.div>
 
       <figure className="pointer-events-none relative z-0 m-0 flex max-h-full flex-col items-center gap-3">
@@ -401,12 +400,8 @@ function LightboxSurface({ item, index, total, direction, sharedId, reduce, onSt
 
       {multiple && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: EXIT }} transition={FADE} className="pointer-events-none absolute inset-x-0 top-1/2 z-10">
-          <button type="button" aria-label="Previous photo" onClick={() => onStep(-1)} className={cx("pointer-events-auto absolute left-3 -translate-y-1/2 sm:left-6", ctrl)}>
-            <ChevronLeft size={18} />
-          </button>
-          <button type="button" aria-label="Next photo" onClick={() => onStep(1)} className={cx("pointer-events-auto absolute right-3 -translate-y-1/2 sm:right-6", ctrl)}>
-            <ChevronRight size={18} />
-          </button>
+          <IconButton variant="quiet" label="Previous photo" onClick={() => onStep(-1)} className={cx("pointer-events-auto absolute left-3 -translate-y-1/2 sm:left-6", ctrl)} icon={<ChevronLeft size={18} />} />
+          <IconButton variant="quiet" label="Next photo" onClick={() => onStep(1)} className={cx("pointer-events-auto absolute right-3 -translate-y-1/2 sm:right-6", ctrl)} icon={<ChevronRight size={18} />} />
         </motion.div>
       )}
     </div>
