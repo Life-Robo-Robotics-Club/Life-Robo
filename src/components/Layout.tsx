@@ -112,22 +112,23 @@ function TopStrip() {
   };
   const ext = isExternal(strip.href);
   const inner = (
-    <span className="flex items-center gap-3 py-2 pr-12 sm:gap-4">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/20">
-        <img {...logoSources(strip.image || settings.logoUrl, 32)} alt="" className="h-full w-full object-cover" width={32} height={32} />
+    <span className="flex items-center gap-3 py-2 pr-12 sm:gap-4 sm:py-2.5 sm:pr-14">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/20 sm:h-10 sm:w-10">
+        <img {...logoSources(strip.image || settings.logoUrl, 40)} alt="" className="h-full w-full object-cover" width={40} height={40} />
       </span>
-      <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
+      <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-white sm:text-[17px] lg:text-[18px]">
         {strip.message} <span className="hidden font-normal text-white/80 underline-offset-2 group-hover:underline sm:inline">{strip.label}</span>
       </span>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#24086e] transition-transform group-hover:translate-x-0.5">
-        {ext ? <ArrowUpRight size={15} /> : <ArrowRight size={15} />}
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#24086e] transition-transform group-hover:translate-x-0.5 sm:h-9 sm:w-9">
+        {ext ? <ArrowUpRight size={17} /> : <ArrowRight size={17} />}
       </span>
     </span>
   );
 
   return (
     <div className={cx("relative z-[60] text-white", toneClass[strip.tone])} role="region" aria-label="Site announcement">
-      <div className="container-x relative">
+      {/* Full bleed on purpose: logo hugs the left edge, arrow and close hug the right. */}
+      <div className="relative px-4 sm:px-6 lg:px-8">
         {ext ? (
           <a href={strip.href} target="_blank" rel="noopener noreferrer" className="group block">
             {inner}
@@ -141,9 +142,9 @@ function TopStrip() {
           variant="quiet"
           size="sm"
           onClick={dismiss}
-          className="absolute right-1 top-1/2 -translate-y-1/2 text-white/70 hover:bg-white/15 hover:text-white sm:right-3"
+          className="absolute right-1 top-1/2 -translate-y-1/2 text-white/70 hover:bg-white/15 hover:text-white sm:right-3 lg:right-5"
           label="Dismiss announcement"
-          icon={<Close size={14} />}
+          icon={<Close size={16} />}
         />
       </div>
     </div>
