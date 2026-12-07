@@ -1,5 +1,9 @@
-import { useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router";
+import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Selector } from "@astryxdesign/core/Selector";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { NON_JOINABLE_GROUPS, type SignupInput } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
 import { useSite } from "@/lib/site";
@@ -35,50 +39,14 @@ function validate(v: Values): Errors {
   return e;
 }
 
-const inputCls =
-  "w-full rounded-2xl border bg-elev-2 px-4 py-3 text-[17px] text-fg placeholder:text-dim transition-[border-color,box-shadow] duration-200 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25";
-
-function FormField({
-  id,
-  label,
-  hint,
-  error,
-  optional,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  optional?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-[15px] font-medium text-fg">
-        {label}
-        {optional && <span className="ml-2 font-normal text-dim">Optional</span>}
-      </label>
-      {children}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="mt-2 text-[13px] text-dim">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="mt-2 text-[14px] text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
+/** Native attributes Astryx forwards to the <input> but does not type (maxLength, required). */
+const native = (attrs: { maxLength?: number; required?: boolean }) => attrs as Record<string, unknown>;
 
 function Success({ name }: { name: string }) {
   const { settings } = useSite();
   const first = name.trim().split(/\s+/)[0];
   return (
-    <div className="card px-6 py-12 text-center sm:px-12 sm:py-16">
+    <Card padding={0} className="px-6 py-12 text-center sm:px-12 sm:py-16">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15 text-success">
         <Check size={30} />
       </div>
@@ -101,11 +69,9 @@ function Success({ name }: { name: string }) {
       <div className="mt-10 flex flex-col items-center gap-4">
         <p className="text-[14px] text-dim">Follow along for announcements</p>
         <Socials socials={settings.socials} className="justify-center" />
-        <Link to="/events" className="btn btn-ghost mt-2">
-          See upcoming events <ArrowRight size={18} />
-        </Link>
+        <Button href="/events" variant="ghost" className="mt-2" label="See upcoming events" endContent={<ArrowRight size={18} />} />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -128,13 +94,13 @@ export default function Join() {
   const [closed, setClosed] = useState(false);
 
   const id = (f: Field) => `${uid}-${f}`;
-  const focusField = (f: Field) => formRef.current?.querySelector<HTMLElement>(`[name="${f}"]`)?.focus();
+  // By id: Astryx puts it on the focusable element (the <input>/<textarea>, or a Selector's trigger button).
+  const focusField = (f: Field) => formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id(f))}`)?.focus();
 
   const setField = (f: Field, value: string) => {
     setValues((v) => ({ ...v, [f]: value }));
     if (errors[f]) setErrors((er) => ({ ...er, [f]: undefined }));
   };
-  const onChange = (f: Field) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setField(f, e.target.value);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -185,17 +151,14 @@ export default function Join() {
     }
   };
 
-  const describedBy = (f: Field, hint?: boolean) =>
-    errors[f] ? `${id(f)}-error` : hint ? `${id(f)}-hint` : undefined;
-  const fieldProps = (f: Field, hint?: boolean) => ({
+  const fieldProps = (f: Field) => ({
     id: id(f),
-    name: f,
+    htmlName: f,
     value: values[f],
-    onChange: onChange(f),
-    "aria-invalid": errors[f] ? true : undefined,
-    "aria-describedby": describedBy(f, hint),
-    className: cx(inputCls, errors[f] ? "border-danger" : "border-line-strong"),
-    readOnly: status === "submitting",
+    onChange: (v: string) => setField(f, v),
+    status: errors[f] ? { type: "error" as const, message: errors[f] } : undefined,
+    isReadOnly: status === "submitting",
+    width: "100%",
   });
 
   const isClosed = !settings.joinOpen || closed;
@@ -220,77 +183,75 @@ export default function Join() {
               instagram={settings.socials?.instagram}
               figure="padlock"
               action={
-                <Link to="/events" className="btn btn-ghost">
-                  See events
-                </Link>
+                <Button href="/events" variant="ghost" label="See events" />
               }
             />
           ) : (
             <Block>
-              <form ref={formRef} onSubmit={onSubmit} noValidate className="card space-y-6 p-6 sm:p-10" aria-busy={submitting}>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <FormField id={id("name")} label="Full name" error={errors.name}>
-                    <input type="text" autoComplete="name" required maxLength={120} {...fieldProps("name")} />
-                  </FormField>
-                  <FormField id={id("email")} label="Email" error={errors.email}>
-                    <input type="email" autoComplete="email" inputMode="email" required maxLength={200} {...fieldProps("email")} />
-                  </FormField>
-                  <StudentFields uid={uid} values={values} errors={errors} onChange={setField} disabled={submitting} inputCls={inputCls} />
-                  <div className="sm:col-span-2">
-                    <FormField id={id("team")} label="Team you're interested in" error={errors.team}>
-                      <select {...fieldProps("team")} className={cx(fieldProps("team").className, "appearance-auto")}>
-                        <option value="" disabled>
-                          Select a team
-                        </option>
-                        {teams.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                        <option value="Not sure yet">Not sure yet</option>
-                      </select>
-                    </FormField>
+              <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={submitting}>
+                <Card padding={0} className="space-y-6 p-6 sm:p-10">
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <TextInput label="Full name" type="text" autoComplete="name" {...native({ maxLength: 120, required: true })} {...fieldProps("name")} />
+                    <TextInput
+                      label="Email"
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      {...native({ maxLength: 200, required: true })}
+                      {...fieldProps("email")}
+                    />
+                    <StudentFields uid={uid} values={values} errors={errors} onChange={setField} disabled={submitting} />
+                    <div className="min-w-0 sm:col-span-2">
+                      <Selector
+                        label="Team you're interested in"
+                        placeholder="Select a team"
+                        options={[...teams, "Not sure yet"]}
+                        {...fieldProps("team")}
+                      />
+                    </div>
                   </div>
-                </div>
-                <FormField
-                  id={id("interests")}
-                  label="What are you interested in?"
-                  optional
-                  hint="Robotics, embedded, AI, design, events: anything goes."
-                  error={errors.interests}
-                >
-                  <textarea rows={4} maxLength={1500} {...fieldProps("interests", true)} />
-                </FormField>
-
-                {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
-                <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-                  <label htmlFor={`${uid}-website`}>Website</label>
-                  <input
-                    id={`${uid}-website`}
-                    type="text"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                  />
-                </div>
-
-                <div className="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-[13px] text-dim">We only use your details to contact you about the club.</p>
-                  <button type="submit" className="btn btn-primary min-w-[160px] disabled:opacity-60" disabled={submitting}>
-                    {submitting ? (
-                      <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />
-                        Sending…
-                      </>
-                    ) : (
-                      <>
-                        Sign me up <ArrowRight size={18} />
-                      </>
+                  <div>
+                    <TextArea
+                      label="What are you interested in?"
+                      isOptional
+                      rows={4}
+                      htmlMaxLength={1500}
+                      {...fieldProps("interests")}
+                      aria-describedby={errors.interests ? undefined : `${id("interests")}-hint`}
+                    />
+                    {!errors.interests && (
+                      <p id={`${id("interests")}-hint`} className="mt-2 text-[13px] text-dim">
+                        Robotics, embedded, AI, design, events: anything goes.
+                      </p>
                     )}
-                  </button>
-                </div>
+                  </div>
+
+                  {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
+                  <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                    <label htmlFor={`${uid}-website`}>Website</label>
+                    <input
+                      id={`${uid}-website`}
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-[13px] text-dim">We only use your details to contact you about the club.</p>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      className="min-w-[160px]"
+                      label={submitting ? "Sending…" : "Sign me up"}
+                      isLoading={submitting}
+                      endContent={<ArrowRight size={18} />}
+                    />
+                  </div>
+                </Card>
               </form>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <span className="text-[14px] text-dim">Bring a friend</span>
@@ -298,9 +259,8 @@ export default function Join() {
                   title="Join Life Robo"
                   text="Join Life Robo, the robotics club at FoET, University of Lucknow."
                   url={`${window.location.origin}/join`}
-                  className="btn-sm"
                 />
-                <QrButton path="/join" title="Join Life Robo" fileName="life-robo-join" className="btn-sm" />
+                <QrButton path="/join" title="Join Life Robo" fileName="life-robo-join" />
               </div>
             </Block>
           )}

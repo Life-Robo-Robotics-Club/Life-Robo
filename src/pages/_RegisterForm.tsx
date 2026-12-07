@@ -1,7 +1,10 @@
-import { useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import type { ClubEvent, RegistrationInput } from "@shared/types";
 import { ApiError, api } from "@/lib/api";
-import { cx } from "@/lib/format";
 import { ArrowRight, Check } from "@/components/icons";
 import { EMPTY_STUDENT, STUDENT_FIELDS, studentPayload, validateStudent, type StudentField, type StudentValues } from "@/lib/student";
 import { StudentFields } from "./_StudentFields";
@@ -22,8 +25,8 @@ function validate(v: Values): Errors {
   return e;
 }
 
-const inputCls =
-  "w-full rounded-2xl border bg-elev-2 px-4 py-3 text-[17px] text-fg placeholder:text-dim transition-[border-color,box-shadow] duration-200 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25";
+/** Native attributes Astryx forwards to the <input> but does not type (maxLength, required). */
+const native = (attrs: { maxLength?: number; required?: boolean }) => attrs as Record<string, unknown>;
 
 /** On-site registration for one event. Confirmation goes out by email from the Worker. */
 export function RegisterForm({ event, aside }: { event: ClubEvent; aside?: ReactNode }) {
@@ -41,8 +44,8 @@ export function RegisterForm({ event, aside }: { event: ClubEvent; aside?: React
     setValues((v) => ({ ...v, [f]: value }));
     if (errors[f]) setErrors((er) => ({ ...er, [f]: undefined }));
   };
-  const onChange = (f: Field) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setField(f, e.target.value);
-  const focus = (f: Field) => formRef.current?.querySelector<HTMLElement>(`[name="${f}"]`)?.focus();
+  // By id: Astryx puts it on the focusable element (the <input>/<textarea>, or a Selector's trigger button).
+  const focus = (f: Field) => formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id(f))}`)?.focus();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -91,7 +94,7 @@ export function RegisterForm({ event, aside }: { event: ClubEvent; aside?: React
 
   if (done) {
     return (
-      <div className="card flex gap-4 p-6" role="status">
+      <Card padding={0} className="flex gap-4 p-6" role="status">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
           <Check size={20} />
         </span>
@@ -104,85 +107,87 @@ export function RegisterForm({ event, aside }: { event: ClubEvent; aside?: React
             Attendance is taken at the venue, and everyone marked present gets a certificate by email.
           </p>
         </div>
-      </div>
+      </Card>
     );
   }
 
   const props = (f: Field) => ({
     id: id(f),
-    name: f,
+    htmlName: f,
     value: values[f],
-    onChange: onChange(f),
-    readOnly: busy,
-    "aria-invalid": errors[f] ? true : undefined,
-    "aria-describedby": errors[f] ? `${id(f)}-error` : undefined,
-    className: cx(inputCls, errors[f] ? "border-danger" : "border-line-strong"),
+    onChange: (v: string) => setField(f, v),
+    isReadOnly: busy,
+    status: errors[f] ? { type: "error" as const, message: errors[f] } : undefined,
+    width: "100%",
   });
-  const err = (f: Field) =>
-    errors[f] ? (
-      <p id={`${id(f)}-error`} className="mt-2 text-[14px] text-danger">
-        {errors[f]}
-      </p>
-    ) : null;
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="card space-y-5 p-6 sm:p-8" aria-busy={busy} aria-labelledby={`${uid}-title`}>
-      <div>
-        <h2 id={`${uid}-title`} className="text-[21px] font-semibold tracking-tight">
-          Register for this event
-        </h2>
-        <p className="mt-1 text-[14px] text-dim">Free. You'll get a confirmation email, and a certificate after you attend.</p>
-      </div>
-      {message && (
-        <p role="alert" className="rounded-2xl border border-line bg-elev-2 px-4 py-3 text-[15px]">
-          {message}
-        </p>
-      )}
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={submit} noValidate aria-busy={busy} aria-labelledby={`${uid}-title`}>
+      <Card padding={0} className="space-y-5 p-6 sm:p-8">
         <div>
-          <label htmlFor={id("name")} className="mb-2 block text-[15px] font-medium">
-            Full name
-          </label>
-          <input type="text" autoComplete="name" maxLength={120} required {...props("name")} />
-          {err("name")}
-          {!errors.name && <p className="mt-2 text-[13px] text-dim">As it should appear on your certificate.</p>}
+          <h2 id={`${uid}-title`} className="text-[21px] font-semibold tracking-tight">
+            Register for this event
+          </h2>
+          <p className="mt-1 text-[14px] text-dim">Free. You'll get a confirmation email, and a certificate after you attend.</p>
         </div>
-        <div>
-          <label htmlFor={id("email")} className="mb-2 block text-[15px] font-medium">
-            Email
-          </label>
-          <input type="email" autoComplete="email" inputMode="email" maxLength={200} required {...props("email")} />
-          {err("email")}
+        {message && (
+          <p role="alert" className="rounded-2xl border border-line bg-elev-2 px-4 py-3 text-[15px]">
+            {message}
+          </p>
+        )}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="min-w-0">
+            <TextInput
+              label="Full name"
+              type="text"
+              autoComplete="name"
+              {...native({ maxLength: 120, required: true })}
+              {...props("name")}
+              aria-describedby={errors.name ? undefined : `${id("name")}-hint`}
+            />
+            {!errors.name && (
+              <p id={`${id("name")}-hint`} className="mt-2 text-[13px] text-dim">
+                As it should appear on your certificate.
+              </p>
+            )}
+          </div>
+          <TextInput
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            {...native({ maxLength: 200, required: true })}
+            {...props("email")}
+          />
+          <StudentFields uid={uid} values={values} errors={errors} onChange={setField} disabled={busy} />
+          <div className="min-w-0 sm:col-span-2">
+            <TextArea
+              label="Minimum expectations"
+              isOptional
+              rows={3}
+              htmlMaxLength={1000}
+              placeholder="What do you want to get out of this session at the very least?"
+              {...props("expectations")}
+            />
+          </div>
         </div>
-        <StudentFields uid={uid} values={values} errors={errors} onChange={setField} disabled={busy} inputCls={inputCls} />
-        <div className="sm:col-span-2">
-          <label htmlFor={id("expectations")} className="mb-2 block text-[15px] font-medium">
-            Minimum expectations <span className="ml-1 font-normal text-dim">Optional</span>
-          </label>
-          <textarea rows={3} maxLength={1000} placeholder="What do you want to get out of this session at the very least?" {...props("expectations")} />
-          {err("expectations")}
+        {/* Honeypot */}
+        <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+          <label htmlFor={`${uid}-website`}>Website</label>
+          <input id={`${uid}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
         </div>
-      </div>
-      {/* Honeypot */}
-      <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor={`${uid}-website`}>Website</label>
-        <input id={`${uid}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" className="btn btn-primary w-full disabled:opacity-60 sm:w-auto" disabled={busy}>
-          {busy ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />
-              Registering…
-            </>
-          ) : (
-            <>
-              Register <ArrowRight size={18} />
-            </>
-          )}
-        </button>
-        {aside}
-      </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full sm:w-auto"
+            label={busy ? "Registering…" : "Register"}
+            isLoading={busy}
+            endContent={<ArrowRight size={18} />}
+          />
+          {aside}
+        </div>
+      </Card>
     </form>
   );
 }
