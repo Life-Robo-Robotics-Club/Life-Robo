@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { AdminMe, AdminSection } from "@shared/types";
 import { AccessContext, useAccess } from "./access";
-import { Link, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
 import { Collection } from "./Collection";
 import QuizzesPage from "./QuizzesPage";
 import RolesPage from "./RolesPage";
@@ -50,9 +51,7 @@ function Gate({ section, children }: { section: AdminSection | "developer"; chil
       title="No access"
       body={`The ${me?.role.name ?? "current"} role can't open this section. Ask the developer to give it access.`}
       action={
-        <Link to="/admin" className="btn btn-ghost btn-sm">
-          Go to dashboard
-        </Link>
+        <Button href="/admin" variant="ghost" size="sm" label="Go to dashboard" />
       }
     />
   );
@@ -113,16 +112,15 @@ export default function AdminApp() {
             title="Can't reach the server"
             body="Check your connection and try again."
             action={
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setAuth("checking");
                   setAttempt((n) => n + 1);
                 }}
-              >
-                Retry
-              </button>
+                label="Retry"
+              />
             }
           />
         </div>
@@ -163,9 +161,7 @@ export default function AdminApp() {
                 title="Page not found"
                 body="That admin page doesn't exist."
                 action={
-                  <Link to="/admin" className="btn btn-ghost btn-sm">
-                    Go to dashboard
-                  </Link>
+                  <Button href="/admin" variant="ghost" size="sm" label="Go to dashboard" />
                 }
               />
             }

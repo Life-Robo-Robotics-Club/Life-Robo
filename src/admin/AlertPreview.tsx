@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Card } from "@astryxdesign/core/Card";
 import type { Alert, AlertTone } from "@shared/types";
 import { pickLiveAlert } from "./utils";
 
@@ -6,7 +7,7 @@ import { pickLiveAlert } from "./utils";
 export function AlertsLiveNow({ items }: { items: Alert[] }) {
   const live = pickLiveAlert(items);
   return (
-    <section aria-labelledby="alerts-live" className="mb-8 rounded-2xl border border-line bg-elev p-4 sm:p-5">
+    <Card padding={0} role="region" aria-labelledby="alerts-live" className="mb-8 rounded-2xl p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="alerts-live" className="text-[15px] font-semibold">
           On the site right now
@@ -28,7 +29,7 @@ export function AlertsLiveNow({ items }: { items: Alert[] }) {
         </>
       )}
       <p className="mt-2 text-[13px] text-dim">Changes reach the site within ~30 seconds.</p>
-    </section>
+    </Card>
   );
 }
 import { cx, isExternal } from "@/lib/format";

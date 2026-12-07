@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { cx } from "@/lib/format";
 import { Badge } from "@/components/Brand";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -135,17 +136,16 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
 
       {/* Mobile top bar */}
       <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line px-2 lg:hidden">
-        <button
+        <IconButton
           ref={menuBtn}
-          type="button"
+          variant="quiet"
           onClick={() => setOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-wash/10"
-          aria-label="Open menu"
+          className="shrink-0 !rounded-lg !text-fg"
+          label="Open menu"
           aria-expanded={open}
           aria-controls="admin-drawer"
-        >
-          <Menu size={20} />
-        </button>
+          icon={<Menu size={20} />}
+        />
         <p className="min-w-0 flex-1 truncate text-[16px] font-semibold">{current?.label ?? "Admin"}</p>
         <ThemeToggle className="shrink-0" />
         <Badge size={28} className="mr-2" />
@@ -166,14 +166,13 @@ export default function Shell({ onLogout }: { onLogout: () => void }) {
             open ? "translate-x-0 shadow-2xl" : "-translate-x-full",
           )}
         >
-          <button
-            type="button"
+          <IconButton
+            variant="quiet"
             onClick={() => setOpen(false)}
-            className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-wash/10 hover:text-fg"
-            aria-label="Close menu"
-          >
-            <Close size={18} />
-          </button>
+            className="!absolute right-2 top-4 !rounded-lg"
+            label="Close menu"
+            icon={<Close size={18} />}
+          />
           <Sidebar onLogout={onLogout} onNavigate={() => setOpen(false)} />
         </div>
       </div>

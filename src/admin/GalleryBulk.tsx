@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { GalleryImage } from "@shared/types";
 import { cx } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
 import { Check, Upload } from "@/components/icons";
 import { IMAGE_ACCEPT, UPLOAD_HINT, adminApi, checkImage, errorMessage, sizeLabel, uploadImage } from "./adminApi";
 import { EventSelect } from "./forms";
@@ -75,9 +76,7 @@ export function GalleryBulk({ reload }: { items: GalleryImage[]; reload: () => v
   if (!open) {
     return (
       <div className="mb-6">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
-          <Upload size={16} /> Bulk upload photos
-        </button>
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)} icon={<Upload size={16} />} label="Bulk upload photos" />
       </div>
     );
   }
@@ -89,9 +88,7 @@ export function GalleryBulk({ reload }: { items: GalleryImage[]; reload: () => v
       description="Pick several photos; each is uploaded and added to the gallery in turn. Add captions afterwards."
       actions={
         !running && (
-          <button type="button" className="text-[14px] text-accent hover:underline" onClick={() => setOpen(false)}>
-            Close
-          </button>
+          <Button variant="quiet" size="sm" className="!text-accent" onClick={() => setOpen(false)} label="Close" />
         )
       }
     >
@@ -115,9 +112,14 @@ export function GalleryBulk({ reload }: { items: GalleryImage[]; reload: () => v
         }}
       >
         <p className="text-[15px] text-muted">Drop photos here or</p>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => fileRef.current?.click()} disabled={running}>
-          {running ? <Spinner size={14} /> : <Upload size={16} />} {running ? "Uploading…" : "Select photos"}
-        </button>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => fileRef.current?.click()}
+          isLoading={running}
+          icon={<Upload size={16} />}
+          label={running ? "Uploading…" : "Select photos"}
+        />
         <p className="max-w-md text-[12px] text-dim">{UPLOAD_HINT}</p>
         <input
           ref={fileRef}

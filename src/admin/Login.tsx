@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/Brand";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Skeleton } from "@/components/ui";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { ApiError, adminApi } from "./adminApi";
-import { Spinner } from "./ui";
 
 interface SignInRole {
   key: string;
@@ -97,94 +100,103 @@ export default function Login({ onSuccess, expired }: { onSuccess: () => void; e
           <h1 className="mt-5 text-[26px] font-semibold tracking-[-0.02em]">Life Robo Admin</h1>
           <p className="mt-1 text-[15px] text-muted">Pick your role, then enter its password</p>
         </div>
-        <form onSubmit={submit} className="rounded-[22px] border border-line bg-elev p-5 shadow-2xl sm:p-6" noValidate>
-          {expired && !error && (
-            <p className="mb-4 rounded-xl bg-warn/10 px-3 py-2 text-[14px] text-warn" role="status">
-              Your session expired. Please sign in again.
-            </p>
-          )}
-          <fieldset disabled={busy}>
-            <legend className="label">Your role</legend>
-            {!roles && !rolesError && (
-              <div className="space-y-2" aria-hidden="true">
-                <div className="skeleton h-[60px] rounded-xl" />
-                <div className="skeleton h-[60px] rounded-xl" />
-              </div>
-            )}
-            {rolesError && (
-              <p className="rounded-xl bg-danger/10 px-3 py-2 text-[14px] text-danger-fg" role="alert">
-                Couldn't load the roles. Check your connection and reload the page.
+        <Card padding={0} className="rounded-[22px] shadow-2xl">
+          <form onSubmit={submit} className="p-5 sm:p-6" noValidate>
+            {expired && !error && (
+              <p className="mb-4 rounded-xl bg-warn/10 px-3 py-2 text-[14px] text-warn" role="status">
+                Your session expired. Please sign in again.
               </p>
             )}
-            {roles && (
-              <div className="space-y-2">
-                {roles.map((r) => (
-                  <label
-                    key={r.key}
-                    className={`flex min-h-[60px] cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
-                      role === r.key ? "border-accent bg-accent/5" : "border-line hover:border-line-strong"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={`${id}-role`}
-                      value={r.key}
-                      checked={role === r.key}
-                      onChange={() => choose(r.key)}
-                      className="size-4 shrink-0 accent-[var(--color-accent)]"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-medium">{r.name}</span>
-                      {ROLE_HINTS[r.key] && <span className="block text-[13px] text-muted">{ROLE_HINTS[r.key]}</span>}
-                    </span>
-                  </label>
-                ))}
+            <fieldset disabled={busy}>
+              <legend className="label">Your role</legend>
+              {!roles && !rolesError && (
+                <div className="space-y-2" aria-hidden="true">
+                  <Skeleton className="h-[60px] !rounded-xl" />
+                  <Skeleton className="h-[60px] !rounded-xl" />
+                </div>
+              )}
+              {rolesError && (
+                <p className="rounded-xl bg-danger/10 px-3 py-2 text-[14px] text-danger-fg" role="alert">
+                  Couldn't load the roles. Check your connection and reload the page.
+                </p>
+              )}
+              {roles && (
+                <div className="space-y-2">
+                  {roles.map((r) => (
+                    <label
+                      key={r.key}
+                      className={`flex min-h-[60px] cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
+                        role === r.key ? "border-accent bg-accent/5" : "border-line hover:border-line-strong"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={`${id}-role`}
+                        value={r.key}
+                        checked={role === r.key}
+                        onChange={() => choose(r.key)}
+                        className="size-4 shrink-0 accent-[var(--color-accent)]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-medium">{r.name}</span>
+                        {ROLE_HINTS[r.key] && <span className="block text-[13px] text-muted">{ROLE_HINTS[r.key]}</span>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+            {/* The Show/Hide toggle sits over the end of the 44px control, under the label. */}
+            <div className="relative mt-5">
+              <TextInput
+                id={id}
+                type={show ? "text" : "password"}
+                ref={passwordRef}
+                label={roleName ? `${roleName} password` : "Password"}
+                autoComplete="current-password"
+                {...({ required: true } as Record<string, boolean>)}
+                controlClassName="pr-16"
+                width="100%"
+                value={password}
+                onChange={(v) => setPassword(v)}
+                status={error && !error.locked ? { type: "error" } : undefined}
+                aria-describedby={error ? `${id}-err` : undefined}
+                isDisabled={busy || !role}
+                placeholder={role ? undefined : "Choose a role first"}
+              />
+              <div className="absolute bottom-0 right-2 flex h-11 items-center">
+                <button
+                  type="button"
+                  onClick={() => setShow((s) => !s)}
+                  className="rounded-md px-2 py-1 text-[13px] text-accent hover:bg-wash/5"
+                  aria-pressed={show}
+                  aria-label={show ? "Hide password" : "Show password"}
+                >
+                  {show ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+            {error && (
+              <div
+                id={`${id}-err`}
+                role="alert"
+                className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${error.locked ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger-fg"}`}
+              >
+                {error.locked && <strong className="block">Sign-in temporarily locked</strong>}
+                {error.message}
               </div>
             )}
-          </fieldset>
-          <label htmlFor={id} className="label mt-5">
-            {roleName ? `${roleName} password` : "Password"}
-          </label>
-          <div className="relative">
-            <input
-              id={id}
-              type={show ? "text" : "password"}
-              ref={passwordRef}
-              autoComplete="current-password"
-              required
-              className={`field !min-h-[44px] pr-16 ${error && !error.locked ? "border-danger" : ""}`}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${id}-err` : undefined}
-              disabled={busy || !role}
-              placeholder={role ? undefined : "Choose a role first"}
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-5"
+              width="100%"
+              isLoading={busy}
+              isDisabled={!busy && (!role || !password)}
+              label={busy ? "Signing in…" : "Sign in"}
             />
-            <button
-              type="button"
-              onClick={() => setShow((s) => !s)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[13px] text-accent hover:bg-wash/5"
-              aria-pressed={show}
-              aria-label={show ? "Hide password" : "Show password"}
-            >
-              {show ? "Hide" : "Show"}
-            </button>
-          </div>
-          {error && (
-            <div
-              id={`${id}-err`}
-              role="alert"
-              className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${error.locked ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger-fg"}`}
-            >
-              {error.locked && <strong className="block">Sign-in temporarily locked</strong>}
-              {error.message}
-            </div>
-          )}
-          <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy || !role || !password}>
-            {busy && <Spinner size={16} />}
-            {busy ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
+          </form>
+        </Card>
         <p className="mt-6 text-center text-[13px] text-dim">
           <a href="/" className="hover:text-fg">
             ← Back to the site

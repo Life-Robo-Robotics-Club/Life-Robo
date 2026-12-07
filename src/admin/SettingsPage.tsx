@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Settings, SocialLinks, Track } from "@shared/types";
+import { Skeleton } from "@/components/ui";
 import { ApiError, adminApi, errorMessage, fieldErrors } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { ImagePicker, MultiImageField } from "./ImagePicker";
@@ -39,9 +40,9 @@ export default function SettingsPage() {
   if (loading || !data)
     return (
       <div aria-busy="true" className="space-y-6">
-        <div className="skeleton h-9 w-56" />
+        <Skeleton className="h-9 w-56" />
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="skeleton h-52 w-full" />
+          <Skeleton key={i} className="h-52 w-full" />
         ))}
       </div>
     );

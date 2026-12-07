@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from
 import { Link, Route, Routes, useNavigate, useParams } from "react-router";
 import type { AdminTable, Editable } from "@shared/types";
 import { cx } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronUp, Grip, Plus } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { ApiError, adminApi, errorMessage, fieldErrors, tablePath } from "./adminApi";
 import { QrButton } from "./QrButton";
 import { useAdminData } from "./hooks";
@@ -119,25 +122,23 @@ function CollectionList<T extends Base>({ config }: { config: CollectionConfig<T
         title={config.title}
         subtitle={config.subtitle}
         actions={
-          <Link to={`${config.base}/new`} className="btn btn-primary btn-sm">
-            <Plus size={16} /> New {config.singular}
-          </Link>
+          <Button href={`${config.base}/new`} variant="primary" size="sm" icon={<Plus size={16} />} label={`New ${config.singular}`} />
         }
       />
       {config.ListTop && data && <config.ListTop items={items} reload={reload} />}
 
       {items.length > 3 && (
         <div className="mb-4">
-          <label htmlFor="list-search" className="sr-only">
-            Search {config.title.toLowerCase()}
-          </label>
-          <input
+          <TextInput
             id="list-search"
             type="search"
-            className="field max-w-sm"
+            label={`Search ${config.title.toLowerCase()}`}
+            isLabelHidden
+            containerClassName="max-w-sm"
+            width="100%"
             placeholder={`Search ${config.title.toLowerCase()}…`}
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(v) => setQ(v)}
           />
         </div>
       )}
@@ -151,9 +152,7 @@ function CollectionList<T extends Base>({ config }: { config: CollectionConfig<T
           title={`No ${config.title.toLowerCase()} yet`}
           body={config.emptyBody}
           action={
-            <Link to={`${config.base}/new`} className="btn btn-primary btn-sm">
-              <Plus size={16} /> New {config.singular}
-            </Link>
+            <Button href={`${config.base}/new`} variant="primary" size="sm" icon={<Plus size={16} />} label={`New ${config.singular}`} />
           }
         />
       ) : filtered.length === 0 ? (
@@ -262,9 +261,9 @@ function EditorById<T extends Base>({ config }: { config: CollectionConfig<T> })
   if (loading && !data)
     return (
       <div aria-busy="true" className="space-y-4">
-        <div className="skeleton h-9 w-64" />
-        <div className="skeleton h-64 w-full" />
-        <div className="skeleton h-40 w-full" />
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-40 w-full" />
       </div>
     );
   if (!item)
@@ -273,9 +272,7 @@ function EditorById<T extends Base>({ config }: { config: CollectionConfig<T> })
         title={`${config.singular[0].toUpperCase()}${config.singular.slice(1)} not found`}
         body="It may have been deleted."
         action={
-          <Link to={config.base} className="btn btn-ghost btn-sm">
-            Back to {config.title.toLowerCase()}
-          </Link>
+          <Button href={config.base} variant="ghost" size="sm" label={`Back to ${config.title.toLowerCase()}`} />
         }
       />
     );
@@ -384,15 +381,19 @@ function CollectionEditor<T extends Base>({ config, item }: { config: Collection
         actions={
           <>
             {viewUrl && (
-              <a href={viewUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-                View on site <ArrowUpRight size={15} />
-              </a>
+              <Button
+                href={viewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                size="sm"
+                endContent={<ArrowUpRight size={15} />}
+                label="View on site"
+              />
             )}
             {viewUrl && config.qr && <QrButton path={viewUrl} title={`QR code: ${label}`} fileName={viewUrl.split("/").pop() || config.singular} />}
             {!isNew && (
-              <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirmDelete(true)}>
-                Delete
-              </button>
+              <Button variant="destructive" size="sm" onClick={() => setConfirmDelete(true)} label="Delete" />
             )}
           </>
         }

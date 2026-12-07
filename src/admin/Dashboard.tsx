@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { Alert, ClubEvent, GalleryImage, Signup, TeamMember } from "@shared/types";
 import { fmtDate } from "@/lib/format";
 import { ArrowRight, Plus } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { useAccess } from "./access";
 import { useAdminData } from "./hooks";
 import { AlertStrip } from "./AlertPreview";
@@ -13,14 +16,18 @@ type L<T> = { items: T[] };
 
 function Stat({ label, value, sub, to, loading }: { label: string; value: ReactNode; sub?: ReactNode; to: string; loading: boolean }) {
   return (
-    <Link to={to} className="group flex flex-col rounded-2xl border border-line bg-elev p-4 transition-colors hover:border-line-strong sm:p-5">
-      <span className="text-[13px] font-medium text-muted">{label}</span>
-      {loading ? (
-        <span className="skeleton mt-2 h-9 w-16 !rounded-md" aria-label="Loading" />
-      ) : (
-        <span className="mt-1 text-[34px] font-semibold leading-tight tracking-[-0.02em] tabular-nums">{value}</span>
-      )}
-      <span className="mt-1 min-h-[1.25rem] text-[13px] text-dim">{loading ? "" : sub}</span>
+    <Link to={to} className="group block h-full rounded-2xl">
+      <Card padding={0} className="flex h-full flex-col rounded-2xl p-4 transition-colors group-hover:border-line-strong sm:p-5">
+        <span className="text-[13px] font-medium text-muted">{label}</span>
+        {loading ? (
+          <div role="status" aria-label="Loading" className="mt-2">
+            <Skeleton className="h-9 w-16 !rounded-md" />
+          </div>
+        ) : (
+          <span className="mt-1 text-[34px] font-semibold leading-tight tracking-[-0.02em] tabular-nums">{value}</span>
+        )}
+        <span className="mt-1 min-h-[1.25rem] text-[13px] text-dim">{loading ? "" : sub}</span>
+      </Card>
     </Link>
   );
 }
@@ -54,19 +61,13 @@ export default function Dashboard() {
         actions={
           <>
             {can("events") && (
-              <Link to="/admin/events/new" className="btn btn-primary btn-sm">
-                <Plus size={16} /> New event
-              </Link>
+              <Button href="/admin/events/new" variant="primary" size="sm" icon={<Plus size={16} />} label="New event" />
             )}
             {!can("events") && can("blog") && (
-              <Link to="/admin/blog/new" className="btn btn-primary btn-sm">
-                <Plus size={16} /> New blog post
-              </Link>
+              <Button href="/admin/blog/new" variant="primary" size="sm" icon={<Plus size={16} />} label="New blog post" />
             )}
             {can("alerts") && (
-              <Link to="/admin/alerts" className="btn btn-ghost btn-sm">
-                Edit alert banner
-              </Link>
+              <Button href="/admin/alerts" variant="ghost" size="sm" label="Edit alert banner" />
             )}
           </>
         }
@@ -112,7 +113,7 @@ export default function Dashboard() {
       {(can("alerts") || can("events")) && (
       <div className={stats > 0 ? "mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-6 lg:grid-cols-2"}>
         {can("alerts") && (
-        <section className="rounded-2xl border border-line bg-elev p-4 sm:p-5" aria-labelledby="dash-alert">
+        <Card padding={0} role="region" className="rounded-2xl p-4 sm:p-5" aria-labelledby="dash-alert">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="dash-alert" className="text-[15px] font-semibold">
               Alert banner
@@ -122,16 +123,16 @@ export default function Dashboard() {
             </Link>
           </div>
           {alerts.loading && !alerts.data ? (
-            <div className="skeleton h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
           ) : live ? (
             <AlertStrip message={live.message} linkLabel={live.linkLabel} linkUrl={live.linkUrl} image={live.image} tone={live.tone} />
           ) : (
             <p className="text-[14px] text-muted">No alert is live, so the site shows the default “Join” strip while sign-ups are open.</p>
           )}
-        </section>
+        </Card>
         )}
         {can("events") && (
-        <section className="rounded-2xl border border-line bg-elev p-4 sm:p-5" aria-labelledby="dash-next">
+        <Card padding={0} role="region" className="rounded-2xl p-4 sm:p-5" aria-labelledby="dash-next">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="dash-next" className="text-[15px] font-semibold">
               Next event
@@ -141,7 +142,7 @@ export default function Dashboard() {
             </Link>
           </div>
           {events.loading && !events.data ? (
-            <div className="skeleton h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
           ) : nextEvent ? (
             <Link to={`/admin/events/${nextEvent.id}`} className="block rounded-xl p-2 -m-2 hover:bg-wash/[0.04]">
               <p className="text-[16px] font-medium">{nextEvent.title}</p>
@@ -159,7 +160,7 @@ export default function Dashboard() {
               </Link>
             </p>
           )}
-        </section>
+        </Card>
         )}
       </div>
       )}

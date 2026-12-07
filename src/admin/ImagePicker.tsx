@@ -1,6 +1,9 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { Close, Plus, Upload } from "@/components/icons";
+import { Skeleton } from "@/components/ui";
 import { IMAGE_ACCEPT, UPLOAD_HINT, adminApi, checkImage, errorMessage, fmtBytes, sizeLabel, uploadImage, type MediaItem } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
@@ -145,22 +148,19 @@ export function ImagePicker({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()} disabled={progress !== null}>
-              <Upload size={16} /> Upload
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLibraryOpen(true)}>
-              Choose from library
-            </button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fileRef.current?.click()}
+              isDisabled={progress !== null}
+              icon={<Upload size={16} />}
+              label="Upload"
+            />
+            <Button variant="ghost" size="sm" onClick={() => setLibraryOpen(true)} label="Choose from library" />
             {isRemote(value.trim()) && (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void importRemote()} disabled={importing}>
-                {importing && <Spinner size={14} />} Save a copy
-              </button>
+              <Button variant="ghost" size="sm" onClick={() => void importRemote()} isLoading={importing} label="Save a copy" />
             )}
-            {value && (
-              <button type="button" className="btn btn-sm text-muted hover:text-fg" onClick={() => onChange("")}>
-                Remove
-              </button>
-            )}
+            {value && <Button variant="quiet" size="sm" className="hover:!text-fg" onClick={() => onChange("")} label="Remove" />}
           </div>
           <input
             ref={fileRef}
@@ -331,23 +331,27 @@ export function MultiImageField({
         </p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()} disabled={!!busy || value.length >= max}>
-          <Upload size={16} /> Upload images
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLibraryOpen(true)} disabled={value.length >= max}>
-          Choose from library
-        </button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => fileRef.current?.click()}
+          isDisabled={!!busy || value.length >= max}
+          icon={<Upload size={16} />}
+          label="Upload images"
+        />
+        <Button variant="ghost" size="sm" onClick={() => setLibraryOpen(true)} isDisabled={value.length >= max} label="Choose from library" />
       </div>
       <div className="mt-2 flex gap-2">
-        <label className="sr-only" htmlFor={pasteId}>
-          Add image by URL
-        </label>
-        <input
+        <TextInput
           id={pasteId}
-          className="field text-[14px]"
+          label="Add image by URL"
+          isLabelHidden
+          containerClassName="min-w-0 flex-1"
+          controlClassName="text-[14px]"
+          width="100%"
           placeholder="Paste /photos/… or https://…"
           value={pasted}
-          onChange={(e) => setPasted(e.target.value)}
+          onChange={(v) => setPasted(v)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -355,9 +359,15 @@ export function MultiImageField({
             }
           }}
         />
-        <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={addPasted} disabled={!pasted.trim() || !isUrlish(pasted.trim())}>
-          <Plus size={16} /> Add
-        </button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 self-center"
+          onClick={addPasted}
+          isDisabled={!pasted.trim() || !isUrlish(pasted.trim())}
+          icon={<Plus size={16} />}
+          label="Add"
+        />
       </div>
       <input
         ref={fileRef}
@@ -420,7 +430,7 @@ function MediaGrid({
     return (
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-busy="true">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="skeleton aspect-square !rounded-xl" />
+          <Skeleton key={i} className="aspect-square !h-auto !rounded-xl" />
         ))}
       </div>
     );
@@ -461,9 +471,13 @@ function MediaGrid({
       {multiple && onSelectMany && (
         <div className="glass sticky bottom-0 -mx-5 -mb-4 mt-4 flex items-center justify-between gap-2 border-t border-line px-5 py-3">
           <span className="text-[14px] text-muted">{picked.length} selected</span>
-          <button type="button" className="btn btn-primary btn-sm" disabled={!picked.length} onClick={() => onSelectMany(picked)}>
-            Add {picked.length || ""} image{picked.length === 1 ? "" : "s"}
-          </button>
+          <Button
+            variant="primary"
+            size="sm"
+            isDisabled={!picked.length}
+            onClick={() => onSelectMany(picked)}
+            label={picked.length ? `Add ${picked.length} image${picked.length === 1 ? "" : "s"}` : "Add images"}
+          />
         </div>
       )}
     </div>

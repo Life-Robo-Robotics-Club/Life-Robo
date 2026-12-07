@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { ADMIN_SECTIONS, type AdminRole, type AdminSection } from "@shared/types";
 import { cx } from "@/lib/format";
+import { Button } from "@astryxdesign/core/Button";
 import { Check } from "@/components/icons";
 import { adminApi, errorMessage, fieldErrors } from "./adminApi";
 import { useAdminData } from "./hooks";
 import { toast } from "./toast";
-import { Badge, ConfirmDialog, Group, LoadError, PageHeader, SkeletonRows, Spinner, TextField } from "./ui";
+import { Badge, ConfirmDialog, Group, LoadError, PageHeader, SkeletonRows, TextField } from "./ui";
 
 export default function RolesPage() {
   const { data, error, loading, reload, mutate } = useAdminData<{ items: AdminRole[] }>("/api/admin/roles");
@@ -107,13 +108,9 @@ function RoleCard({ role, onSaved }: { role: AdminRole; onSaved: (r: AdminRole) 
       }
       actions={
         <span className="flex gap-1">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirm("signout")} disabled={saving}>
-            Sign out all
-          </button>
+          <Button variant="ghost" size="sm" onClick={() => setConfirm("signout")} isDisabled={saving} label="Sign out all" />
           {role.hasPassword && (
-            <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirm("remove")} disabled={saving}>
-              Remove password
-            </button>
+            <Button variant="destructive" size="sm" onClick={() => setConfirm("remove")} isDisabled={saving} label="Remove password" />
           )}
         </span>
       }
@@ -135,13 +132,9 @@ function RoleCard({ role, onSaved }: { role: AdminRole; onSaved: (r: AdminRole) 
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
           <p className="label !mb-0">Can open</p>
-          <span className="flex gap-3 text-[13px]">
-            <button type="button" className="text-accent hover:underline" onClick={() => setPerms(ADMIN_SECTIONS.map((s) => s.key))}>
-              All
-            </button>
-            <button type="button" className="text-accent hover:underline" onClick={() => setPerms([])}>
-              None
-            </button>
+          <span className="flex gap-1">
+            <Button variant="quiet" size="sm" className="!text-accent" onClick={() => setPerms(ADMIN_SECTIONS.map((s) => s.key))} label="All" />
+            <Button variant="quiet" size="sm" className="!text-accent" onClick={() => setPerms([])} label="None" />
           </span>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -173,24 +166,27 @@ function RoleCard({ role, onSaved }: { role: AdminRole; onSaved: (r: AdminRole) 
 
       <div className="flex justify-end gap-2">
         {dirty && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={saving}
+          <Button
+            variant="ghost"
+            size="sm"
+            isDisabled={saving}
             onClick={() => {
               setName(role.name);
               setPerms(role.permissions);
               setPassword("");
               setErrors({});
             }}
-          >
-            Discard
-          </button>
+            label="Discard"
+          />
         )}
-        <button type="button" className="btn btn-primary btn-sm" onClick={onSave} disabled={saving || !dirty || !name.trim()}>
-          {saving && <Spinner size={14} />}
-          Save
-        </button>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={onSave}
+          isLoading={saving}
+          isDisabled={!saving && (!dirty || !name.trim())}
+          label="Save"
+        />
       </div>
 
       <ConfirmDialog
