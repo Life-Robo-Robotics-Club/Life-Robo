@@ -1,4 +1,6 @@
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { ClubEvent, ItemResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
@@ -6,7 +8,7 @@ import { fmtDate, fmtTime, partNo, safeHref } from "@/lib/format";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, Pin } from "@/components/icons";
 import { ShareButton } from "@/components/ShareButton";
 import { QrButton } from "@/components/QrButton";
-import { ErrorState, Img, Block, SmartLink } from "@/components/ui";
+import { ErrorState, Img, Block, LinkButton, SmartLink } from "@/components/ui";
 import NotFound from "./NotFound";
 import { BackLink, DetailShell, DetailSkeleton, ImageGrid, Markdown, is404 } from "./_shared";
 import { RegisterForm } from "./_RegisterForm";
@@ -86,15 +88,13 @@ export default function EventDetail() {
               </ul>
               {event.summary && <p className="mt-8 text-lg text-fg/90 md:text-xl">{event.summary}</p>}
               {event.quizOpen && (
-                <div className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <Card padding={0} className="mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-[19px] font-medium">Workshop quiz</p>
                     <p className="mt-1 text-[15px] text-muted">Attended the session? Take the quiz, see your score and download your badge.</p>
                   </div>
-                  <Link to={`/events/${event.slug}/quiz`} className="btn btn-primary shrink-0">
-                    Take the quiz <ArrowRight size={18} />
-                  </Link>
-                </div>
+                  <Button href={`/events/${event.slug}/quiz`} variant="primary" className="shrink-0" label="Take the quiz" endContent={<ArrowRight size={18} />} />
+                </Card>
               )}
               {event.registrationOpen && event.status === "upcoming" ? (
                 <div className="mt-8" id="register">
@@ -102,11 +102,7 @@ export default function EventDetail() {
                 </div>
               ) : (
                 <div className="mt-8 flex flex-wrap gap-3">
-                  {safeHref(event.registerUrl) && (
-                    <SmartLink href={event.registerUrl} className="btn btn-primary">
-                      Register now <ArrowUpRight size={18} />
-                    </SmartLink>
-                  )}
+                  <LinkButton href={event.registerUrl} variant="primary" label="Register now" endContent={<ArrowUpRight size={18} />} />
                   {share}
                 </div>
               )}
@@ -124,12 +120,14 @@ export default function EventDetail() {
                   .filter((r) => safeHref(r.url))
                   .map((r) => (
                     <li key={r.url}>
-                      <SmartLink href={r.url} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:bg-wash/[0.04]">
-                        <span className="min-w-0">
-                          <span className="block truncate text-[17px] font-semibold">{r.label}</span>
-                          <span className="font-mono text-[12px] text-dim">{fileKind(r.url)}</span>
-                        </span>
-                        <ArrowUpRight size={18} className="shrink-0 text-accent" />
+                      <SmartLink href={r.url} className="group block rounded-[20px]">
+                        <Card padding={0} className="flex items-center justify-between gap-4 p-5 transition-colors group-hover:border-line-strong">
+                          <span className="min-w-0">
+                            <span className="block truncate text-[17px] font-semibold">{r.label}</span>
+                            <span className="font-mono text-[12px] text-dim">{fileKind(r.url)}</span>
+                          </span>
+                          <ArrowUpRight size={18} className="shrink-0 text-accent" />
+                        </Card>
                       </SmartLink>
                     </li>
                   ))}

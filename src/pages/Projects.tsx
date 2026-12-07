@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router";
 import type { ListResponse, Project } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
+import { Button } from "@astryxdesign/core/Button";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { ProjectCard } from "@/components/Cards";
 import { CardSkeletons, EmptyState, ErrorState, PageHero, Block, Skeleton } from "@/components/ui";
 
@@ -68,9 +70,7 @@ export default function Projects() {
             {categories.length > 1 && (
               <div role="group" aria-label="Filter projects by category" className="mb-10 flex flex-wrap gap-2">
                 {categories.map((c) => (
-                  <button key={c} type="button" className="chip" aria-pressed={c === active} onClick={() => select(c)}>
-                    {c}
-                  </button>
+                  <ToggleButton key={c} size="sm" label={c} isPressed={c === active} onPressedChange={() => select(c)} />
                 ))}
               </div>
             )}
@@ -83,9 +83,7 @@ export default function Projects() {
                 title={`No ${active} projects yet`}
                 figure="basket"
                 action={
-                  <button type="button" className="btn btn-ghost" onClick={() => select(ALL)}>
-                    Show all projects
-                  </button>
+                  <Button variant="ghost" onClick={() => select(ALL)} label="Show all projects" />
                 }
               />
             ) : (

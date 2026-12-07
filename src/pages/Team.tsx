@@ -3,8 +3,9 @@ import type { ListResponse, TeamMember } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { usePageMeta } from "@/lib/seo";
 import { cx, safeHref } from "@/lib/format";
+import { Card } from "@astryxdesign/core/Card";
 import { GitHub, Instagram, LinkedIn } from "@/components/icons";
-import { EmptyState, ErrorState, Img, PageHero, Block, Skeleton, SmartLink } from "@/components/ui";
+import { EmptyState, ErrorState, Img, PageHero, Block, LinkButton, Skeleton } from "@/components/ui";
 
 const ORDER = [
   "faculty",
@@ -62,28 +63,24 @@ function MemberCard({ member, compact }: { member: TeamMember; compact?: boolean
     { href: member.instagram, label: "Instagram", Icon: Instagram },
   ].filter((s) => safeHref(s.href));
   return (
-    <article className={cx("card flex h-full flex-col items-center text-center", compact ? "px-4 pb-6 pt-6" : "px-6 pb-8 pt-8")}>
-      <div className={compact ? "w-24 sm:w-28" : "w-36 sm:w-40"}>
-        <Avatar member={member} />
-      </div>
-      <h3 className={cx("font-medium leading-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
-      {member.role && <p className={cx("mt-1 text-muted", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
-      {member.bio && <p className={cx("line-clamp-4 text-dim", compact ? "mt-2 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
-      {socials.length > 0 && (
-        <ul className={cx("mt-auto flex gap-2", compact ? "pt-4" : "pt-6")}>
-          {socials.map(({ href, label, Icon }) => (
-            <li key={label}>
-              <SmartLink
-                href={href}
-                ariaLabel={`${member.name} on ${label}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-wash/[0.06] text-muted transition-colors hover:bg-wash/[0.12] hover:text-fg"
-              >
-                <Icon size={18} />
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
-      )}
+    <article className="h-full">
+      <Card padding={0} className={cx("flex h-full flex-col items-center text-center", compact ? "px-4 pb-6 pt-6" : "px-6 pb-8 pt-8")}>
+        <div className={compact ? "w-24 sm:w-28" : "w-36 sm:w-40"}>
+          <Avatar member={member} />
+        </div>
+        <h3 className={cx("font-medium leading-tight", compact ? "mt-4 text-[17px]" : "mt-6 text-[21px]")}>{member.name}</h3>
+        {member.role && <p className={cx("mt-1 text-muted", compact ? "text-[14px]" : "text-[15px]")}>{member.role}</p>}
+        {member.bio && <p className={cx("line-clamp-4 text-dim", compact ? "mt-2 text-[13px]" : "mt-3 text-[15px]")}>{member.bio}</p>}
+        {socials.length > 0 && (
+          <ul className={cx("mt-auto flex gap-2", compact ? "pt-4" : "pt-6")}>
+            {socials.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <LinkButton href={href} variant="ghost" isIconOnly className="text-muted hover:text-fg" label={`${member.name} on ${label}`} icon={<Icon size={18} />} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </article>
   );
 }
@@ -92,12 +89,12 @@ function TeamSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="card flex flex-col items-center gap-4 px-6 py-8">
+        <Card key={i} padding={0} className="flex flex-col items-center gap-4 px-6 py-8">
           <Skeleton className="h-36 w-36 !rounded-full sm:h-40 sm:w-40" />
           <Skeleton className="h-6 w-2/3" />
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="h-4 w-4/5" />
-        </div>
+        </Card>
       ))}
     </div>
   );

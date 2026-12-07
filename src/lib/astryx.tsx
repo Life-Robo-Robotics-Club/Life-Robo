@@ -16,7 +16,7 @@ type AnchorProps = Omit<ComponentProps<"a">, "href"> & { href?: string; to?: str
  */
 function RouterLink({ href, to, ...rest }: AnchorProps) {
   const h = to ?? href ?? "";
-  if (isExternal(h) || h.startsWith("/media/") || h.startsWith("/api/") || h.startsWith("data:")) return <a href={h} {...rest} />;
+  if (isExternal(h) || h.startsWith("/media/") || h.startsWith("/api/") || h.startsWith("data:") || h.startsWith("#")) return <a href={h} {...rest} />;
   return <Link to={h} {...rest} />;
 }
 

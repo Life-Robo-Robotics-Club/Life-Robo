@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import type { ClubEvent, ListResponse } from "@shared/types";
 import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
@@ -11,45 +12,46 @@ import { CardSkeletons, EmptyState, ErrorState, Img, PageHero, Block, SectionHea
 function FeaturedEvent({ event }: { event: ClubEvent }) {
   return (
     <Block>
-      <article className="card grid md:grid-cols-2" aria-labelledby={`fe-${event.id}`}>
-        <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
-          <p className="flex items-baseline gap-3">
-            <span className="eyebrow">Featured event</span>
-            <span className="part-no">{partNo("WS", event.id)}</span>
-          </p>
-          <h3 id={`fe-${event.id}`} className="title">
-            {event.title}
-          </h3>
-          <ul className="space-y-2 text-[15px] text-muted">
-            <li className="flex items-center gap-3">
-              <Calendar size={16} className="shrink-0 text-dim" />
-              <span>{fmtDate(event.startsAt, { weekday: "long" })}</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Clock size={16} className="shrink-0 text-dim" />
-              <span>
-                {fmtTime(event.startsAt)}
-                {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""}
-              </span>
-            </li>
-            {event.venue && (
+      <article aria-labelledby={`fe-${event.id}`}>
+        <Card padding={0} className="grid md:grid-cols-2">
+          <div className="order-2 flex flex-col justify-center gap-6 p-6 sm:p-10 md:order-1 md:p-12">
+            <p className="flex items-baseline gap-3">
+              <span className="eyebrow">Featured event</span>
+              <span className="part-no">{partNo("WS", event.id)}</span>
+            </p>
+            <h3 id={`fe-${event.id}`} className="title">
+              {event.title}
+            </h3>
+            <ul className="space-y-2 text-[15px] text-muted">
               <li className="flex items-center gap-3">
-                <Pin size={16} className="shrink-0 text-dim" />
-                <span>{event.venue}</span>
+                <Calendar size={16} className="shrink-0 text-dim" />
+                <span>{fmtDate(event.startsAt, { weekday: "long" })}</span>
               </li>
-            )}
-          </ul>
-          {event.summary && <p className="text-[17px] text-muted">{event.summary}</p>}
-          <div>
-            <Link to={`/events/${event.slug}`} className="btn btn-primary">
-              Details <ArrowRight size={18} />
-              <span className="sr-only">: {event.title}</span>
-            </Link>
+              <li className="flex items-center gap-3">
+                <Clock size={16} className="shrink-0 text-dim" />
+                <span>
+                  {fmtTime(event.startsAt)}
+                  {event.endsAt ? ` – ${fmtTime(event.endsAt)}` : ""}
+                </span>
+              </li>
+              {event.venue && (
+                <li className="flex items-center gap-3">
+                  <Pin size={16} className="shrink-0 text-dim" />
+                  <span>{event.venue}</span>
+                </li>
+              )}
+            </ul>
+            {event.summary && <p className="text-[17px] text-muted">{event.summary}</p>}
+            <div>
+              <Button href={`/events/${event.slug}`} variant="primary" label={`Details: ${event.title}`} endContent={<ArrowRight size={18} />}>
+                Details
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="order-1 md:order-2">
-          <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="h-full" />
-        </div>
+          <div className="order-1 md:order-2">
+            <Img src={event.cover} alt={event.coverAlt || event.title} aspect="4/5" priority className="h-full" />
+          </div>
+        </Card>
       </article>
     </Block>
   );
@@ -57,7 +59,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
 
 function FeaturedSkeleton() {
   return (
-    <div className="card grid md:grid-cols-2" role="status" aria-label="Loading">
+    <Card padding={0} className="grid md:grid-cols-2" role="status" aria-label="Loading">
       <div className="order-2 space-y-5 p-6 sm:p-10 md:order-1 md:p-12">
         <Skeleton className="h-7 w-36" />
         <Skeleton className="h-12 w-4/5" />
@@ -66,8 +68,8 @@ function FeaturedSkeleton() {
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-11 w-32" />
       </div>
-      <Skeleton className="order-1 !rounded-none md:order-2" style={{ aspectRatio: "4/5" }} />
-    </div>
+      <Skeleton className="order-1 !h-auto !rounded-none md:order-2" style={{ aspectRatio: "4/5" }} />
+    </Card>
   );
 }
 

@@ -5,7 +5,9 @@ import { useApi } from "@/lib/useApi";
 import { fmtDate } from "@/lib/format";
 import { ChevronLeft, Download } from "@/components/icons";
 import { ShareButton } from "@/components/ShareButton";
-import { ErrorState } from "@/components/ui";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { ErrorState, Skeleton } from "@/components/ui";
 import { is404 } from "./_shared";
 
 // Rendered outside the site layout, like certificates. The badge is drawn on a canvas so the
@@ -205,9 +207,7 @@ function BadgeCanvas({ badge }: { badge: QuizBadge }) {
   return (
     <>
       <div className="mx-auto mb-6 flex max-w-[560px] flex-wrap items-center justify-center gap-3">
-        <button type="button" className="btn btn-primary" onClick={download} disabled={!ready}>
-          <Download size={18} /> Download badge
-        </button>
+        <Button variant="primary" onClick={download} isDisabled={!ready} icon={<Download size={18} />} label="Download badge" />
         <ShareButton
           title={`My badge: ${badge.event.title}`}
           text={`I scored ${badge.score}/${badge.total} in the ${badge.event.title} quiz by Life Robo.`}
@@ -241,12 +241,14 @@ export default function BadgePage() {
         </Link>
       </div>
       {loading ? (
-        <div className="skeleton mx-auto aspect-square w-full max-w-[560px] rounded-[28px]" role="status" aria-label="Loading badge" />
+        <div className="mx-auto w-full max-w-[560px]" role="status" aria-label="Loading badge">
+          <Skeleton className="aspect-square !h-auto w-full !rounded-[28px]" />
+        </div>
       ) : error && is404(error) ? (
-        <div className="card mx-auto max-w-lg px-6 py-14 text-center">
+        <Card padding={0} className="mx-auto max-w-lg px-6 py-14 text-center">
           <h1 className="title">Badge not found</h1>
           <p className="mt-3 text-muted">Check the link or the badge ID.</p>
-        </div>
+        </Card>
       ) : error || !badge ? (
         <div className="mx-auto max-w-lg">
           <ErrorState error={error} onRetry={retry} />

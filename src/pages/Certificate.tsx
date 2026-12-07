@@ -5,7 +5,9 @@ import { useApi } from "@/lib/useApi";
 import { useSite } from "@/lib/site";
 import { fmtDate } from "@/lib/format";
 import { ChevronLeft } from "@/components/icons";
-import { ErrorState } from "@/components/ui";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { ErrorState, Skeleton } from "@/components/ui";
 import { is404 } from "./_shared";
 
 // Rendered outside the site layout so it prints cleanly. The sheet is sized in container
@@ -95,22 +97,22 @@ export default function CertificatePage() {
         {cert && (
           <div className="flex items-center gap-3">
             <p className="hidden text-[13px] text-dim sm:block">In the print window, pick “Save as PDF”.</p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
-              Download PDF
-            </button>
+            <Button variant="primary" size="sm" onClick={() => window.print()} label="Download PDF" />
           </div>
         )}
       </div>
 
       {loading ? (
-        <div className="skeleton mx-auto aspect-[297/210] w-full max-w-[1123px]" role="status" aria-label="Loading certificate" />
+        <div className="mx-auto w-full max-w-[1123px]" role="status" aria-label="Loading certificate">
+          <Skeleton className="aspect-[297/210] !h-auto w-full" />
+        </div>
       ) : error && is404(error) ? (
-        <div className="card mx-auto max-w-lg px-6 py-14 text-center">
+        <Card padding={0} className="mx-auto max-w-lg px-6 py-14 text-center">
           <h1 className="title">Certificate not found</h1>
           <p className="mt-3 text-muted">
             Check the link or the certificate ID. Certificates appear once attendance for the event has been marked.
           </p>
-        </div>
+        </Card>
       ) : error || !cert ? (
         <div className="mx-auto max-w-lg">
           <ErrorState error={error} onRetry={retry} />

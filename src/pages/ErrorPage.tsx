@@ -1,4 +1,6 @@
+import type { ComponentProps } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
+import { Button } from "@astryxdesign/core/Button";
 import { usePageMeta } from "@/lib/seo";
 import { Refresh } from "@/components/icons";
 
@@ -30,14 +32,15 @@ export default function ErrorPage() {
         <h1 className="headline">{heading}</h1>
         <p className="mx-auto mt-5 max-w-md text-lg text-muted">{detail}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-            <Refresh size={18} /> Try again
-          </button>
-          <a href="/" className="btn btn-ghost">
-            Go home
-          </a>
+          <Button variant="primary" onClick={() => window.location.reload()} icon={<Refresh size={18} />} label="Try again" />
+          <Button href="/" as={FullPageLink} variant="ghost" label="Go home" />
         </div>
       </div>
     </main>
   );
+}
+
+/** After an error, "Go home" loads the page fresh instead of reusing the broken router state. */
+function FullPageLink(props: ComponentProps<"a">) {
+  return <a {...props} />;
 }
