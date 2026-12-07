@@ -104,7 +104,17 @@ The remote D1 database `life-robo-db` already exists, and its id is set in `wran
 4. **Deploy:** `npm run deploy`. Wrangler prints the `https://life-robo.<your-subdomain>.workers.dev` URL.
 5. **Custom domain (optional).** In the Cloudflare dashboard, go to Workers & Pages → `life-robo` → Settings → Domains & Routes → Add → Custom domain. The domain’s DNS must be on Cloudflare.
 
-Later deploys need only `npm run deploy`. When you add a new SQL file to `migrations/`, run `npm run db:migrate:remote` first.
+### Automatic deploys
+
+Cloudflare Workers Builds is connected to this repo (Workers & Pages → `life-robo` → Settings → Builds). Every merge to `main` builds and deploys the site on its own:
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler d1 migrations apply life-robo-db --remote && npx wrangler deploy`, so new SQL files in `migrations/` are applied before the new code goes live
+- Node version: 22, pinned in `.node-version`
+
+Pull requests and other branches get a preview build instead, with no migrations. Previews use the live database, so look around in a preview's admin but don't save anything there.
+
+`npm run deploy` still works for a manual deploy from your own machine. When you add a new SQL file to `migrations/`, run `npm run db:migrate:remote` first.
 
 > Note: `vite build` copies `.dev.vars` into `dist/` for local preview. It is git-ignored, and production uses the secrets set with `wrangler secret put`. Never put production passwords in `.dev.vars`.
 
